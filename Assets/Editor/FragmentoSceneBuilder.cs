@@ -130,6 +130,13 @@ public static partial class FragmentoSceneBuilder
         BuildNivel4();
     }
 
+    /// <summary>Punto de entrada para regenerar por consola los niveles 7 y 8 (Fase 2C).</summary>
+    public static void BuildLevels7And8FromCommandLine()
+    {
+        BuildNivel7();
+        BuildNivel8();
+    }
+
     // ------------------------------------------------------------------ Materiales
 
     private class Materials
@@ -1272,8 +1279,7 @@ public static partial class FragmentoSceneBuilder
             Nivel05ScenePath,
             Nivel06ScenePath,
             Nivel07ScenePath,
-            Nivel09ScenePath,
-            Nivel10ScenePath,
+            Nivel08ScenePath,
         };
         var scenes = new System.Collections.Generic.List<EditorBuildSettingsScene>();
         foreach (string path in paths)
