@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 5
   displayName: Fragmento del Cauce
-  message: Otro puente de luz cruza el abismo hacia el oeste.
+  message: 'Otro puente se enciende entre la bruma: tus sentidos buscan reconectarse.'
   eventId: puente_5
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

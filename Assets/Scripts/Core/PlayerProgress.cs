@@ -19,6 +19,13 @@ public static class PlayerProgress
     /// <summary>Muertes acumuladas en esta partida (se conservan entre escenas).</summary>
     public static int Deaths { get; set; }
 
+    /// <summary>Alias narrativo de <see cref="Deaths"/>: número de intentos acumulados en la partida.</summary>
+    public static int Attempts
+    {
+        get => Deaths;
+        set => Deaths = value;
+    }
+
     public static void Reset()
     {
         Deaths = 0;

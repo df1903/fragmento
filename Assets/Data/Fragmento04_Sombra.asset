@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 4
   displayName: Fragmento de la Sombra
-  message: "La compuerta sellada por las sombras se hunde: el camino al norte est\xE1
-    libre."
+  message: "El bloqueo cede ante tu presencia. Todav\xEDa hay camino m\xE1s all\xE1
+    del miedo."
   eventId: puerta_4
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

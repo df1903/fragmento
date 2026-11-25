@@ -79,6 +79,7 @@ public class PlayerController : MonoBehaviour
     private float timeSinceGrounded = 999f;
     private float timeSinceJumpPressed = 999f;
     private bool inputLocked;
+    private bool frozen;
     private bool isGrounded;
     private bool jumpCutAllowed;
     private Collider groundCollider;
@@ -150,6 +151,7 @@ public class PlayerController : MonoBehaviour
         GameEvents.CinematicStarted += LockInput;
         GameEvents.CinematicEnded += UnlockInput;
         GameEvents.PlayerRespawned += TeleportTo;
+        GameEvents.LevelRestarting += OnLevelRestarting;
     }
 
     private void OnDisable()
@@ -160,6 +162,7 @@ public class PlayerController : MonoBehaviour
         GameEvents.CinematicStarted -= LockInput;
         GameEvents.CinematicEnded -= UnlockInput;
         GameEvents.PlayerRespawned -= TeleportTo;
+        GameEvents.LevelRestarting -= OnLevelRestarting;
     }
 
     private void OnDestroy()
@@ -171,6 +174,11 @@ public class PlayerController : MonoBehaviour
 
     private void Update()
     {
+        if (frozen)
+        {
+            return;
+        }
+
         float dt = Time.deltaTime;
 
         Vector2 input = Vector2.zero;
@@ -352,6 +360,22 @@ public class PlayerController : MonoBehaviour
 
     private void LockInput() => inputLocked = true;
     private void UnlockInput() => inputLocked = false;
+
+    private void OnLevelRestarting(string message, float fadeSeconds)
+    {
+        frozen = true;
+        inputLocked = true;
+        MoveInput = Vector2.zero;
+        MoveDirection = Vector3.zero;
+        IsSprinting = false;
+        horizontalVelocity = Vector3.zero;
+        verticalVelocity = 0f;
+        ExternalVelocity = Vector3.zero;
+        if (controller != null)
+        {
+            controller.enabled = false;
+        }
+    }
 
     private void CreateInputActions()
     {

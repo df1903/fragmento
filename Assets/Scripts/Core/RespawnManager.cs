@@ -53,6 +53,13 @@ public class RespawnManager : MonoBehaviour
 
     private void OnPlayerDied()
     {
+        // Si se agotaron las vidas, el nivel se va a recargar tras el fundido a negro: no reaparecer en el inicio.
+        LivesManager lives = FindFirstObjectByType<LivesManager>();
+        if (lives != null && lives.isActiveAndEnabled && lives.IsRestarting)
+        {
+            return;
+        }
+
         // Dificultad por reintentos: toda muerte devuelve al inicio del nivel, no al último checkpoint.
         // En los niveles grandes (6 y 7) se vuelve al último faro encendido.
         bool useCheckpoint = respawnAtCheckpoint || initialSpawn == null;

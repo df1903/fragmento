@@ -15,7 +15,14 @@ using UnityEngine;
 public class LevelHint : MonoBehaviour
 {
     [SerializeField] private string[] hints = new string[0];
+
+    [Tooltip("Segundos de espera antes de mostrar la primera pista del nivel.")]
+    [SerializeField] private float initialDelay = 2f;
+
     [SerializeField] private float secondsBetween = 5f;
+
+    private Coroutine hintRoutine;
+    private bool cancelled;
 
     /// <summary>Configura los mensajes desde código (lo usa el constructor de escena).</summary>
     public void Setup(params string[] texts)
@@ -23,13 +30,55 @@ public class LevelHint : MonoBehaviour
         hints = texts;
     }
 
-    private IEnumerator Start()
+    /// <summary>Configura el retardo inicial y los mensajes desde código.</summary>
+    public void Setup(float delaySeconds, params string[] texts)
     {
-        yield return new WaitForSeconds(1.5f);
+        initialDelay = delaySeconds;
+        hints = texts;
+    }
+
+    private void OnEnable()
+    {
+        GameEvents.FragmentCollected += OnFragmentCollected;
+    }
+
+    private void OnDisable()
+    {
+        GameEvents.FragmentCollected -= OnFragmentCollected;
+    }
+
+    private void Start()
+    {
+        if (!cancelled && hints != null && hints.Length > 0)
+        {
+            hintRoutine = StartCoroutine(ShowHints());
+        }
+    }
+
+    private void OnFragmentCollected(FragmentData data)
+    {
+        cancelled = true;
+        if (hintRoutine != null)
+        {
+            StopCoroutine(hintRoutine);
+            hintRoutine = null;
+        }
+    }
+
+    private IEnumerator ShowHints()
+    {
+        yield return new WaitForSeconds(initialDelay);
         foreach (string hint in hints)
         {
+            if (cancelled)
+            {
+                yield break;
+            }
+
             GameEvents.RaiseMessageRequested(hint);
             yield return new WaitForSeconds(secondsBetween);
         }
+
+        hintRoutine = null;
     }
 }

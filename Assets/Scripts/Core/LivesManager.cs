@@ -16,18 +16,23 @@ using UnityEngine.SceneManagement;
 ///   Un único LivesManager en la escena (lo crea el constructor de escenas). Las muertes se siguen
 ///   contando en <see cref="PlayerProgress"/>, que sobrevive a la recarga.
 /// </summary>
+[DefaultExecutionOrder(-10)] // procesa PlayerDied antes de RespawnManager para marcar el reinicio sin colisión de mensajes
 public class LivesManager : MonoBehaviour
 {
     [SerializeField] private int maxLives = 3;
 
-    [Tooltip("Segundos que se muestra el aviso 'Sin vidas' antes de recargar.")]
-    [SerializeField] private float restartDelay = 1.5f;
+    [Tooltip("Segundos que tarda la pantalla en fundirse a negro al agotar las vidas.")]
+    [SerializeField] private float fadeOutSeconds = 0.5f;
+
+    [Tooltip("Segundos que permanece el mensaje sobre negro antes de recargar.")]
+    [SerializeField] private float restartDelay = 1.3f;
 
     private int lives;
     private bool restarting;
 
     public int Lives => lives;
     public int MaxLives => maxLives;
+    public bool IsRestarting => restarting;
 
     private void Awake()
     {
@@ -69,8 +74,9 @@ public class LivesManager : MonoBehaviour
 
     private IEnumerator RestartLevel()
     {
-        GameEvents.RaiseMessageRequested("Sin vidas… el nivel se reinicia");
-        yield return new WaitForSeconds(restartDelay);
+        GameEvents.RaiseCinematicStarted();
+        GameEvents.RaiseLevelRestarting("Aún no quieres irte… vuelve a intentarlo", fadeOutSeconds);
+        yield return new WaitForSeconds(fadeOutSeconds + restartDelay);
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 }

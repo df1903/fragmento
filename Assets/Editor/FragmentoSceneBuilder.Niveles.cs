@@ -37,6 +37,9 @@ public static partial class FragmentoSceneBuilder
         public string[] FragmentTitles;
         public string[] FragmentMessages;
         public string[] EventIds;       // evento de mundo que dispara cada fragmento (7)
+        public string EndTitle = DefaultEndTitle;
+        public string EndSubtitle = DefaultEndSubtitle;
+        public string[] LevelHints = new string[0];
 
         // Materiales propios (el resto se toma de Materials)
         public Material Growth;         // lo que brota con los fragmentos: columnas, troncos, piedras; puentes y plataforma activa
@@ -281,7 +284,12 @@ public static partial class FragmentoSceneBuilder
         managers.AddComponent<FragmentManager>();
         managers.AddComponent<LivesManager>();
 
-        CreateHud(theme.NextScenePath, 7);
+        if (theme.LevelHints != null && theme.LevelHints.Length > 0)
+        {
+            new GameObject("Pistas del nivel").AddComponent<LevelHint>().Setup(theme.LevelHints);
+        }
+
+        CreateHud(theme.NextScenePath, 7, theme.EndTitle, theme.EndSubtitle);
         if (theme.AfterHud != null)
         {
             theme.AfterHud(GameObject.Find("HUD"));

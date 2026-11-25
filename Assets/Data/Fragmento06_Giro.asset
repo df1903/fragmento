@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 6
   displayName: Fragmento del Giro
-  message: Las plataformas giratorias se alinean y suben hacia la cima.
+  message: Los pensamientos fragmentados se alinean; ya puedes ascender hacia la
+    claridad.
   eventId: plataformas_6
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

@@ -23,6 +23,12 @@ public class EndScreen : MonoBehaviour
     [Tooltip("Grupo del panel final (controla su transparencia).")]
     [SerializeField] private CanvasGroup panel;
 
+    [Tooltip("Texto principal de la pantalla de cierre de nivel (opcional).")]
+    [SerializeField] private TMP_Text titleText;
+
+    [Tooltip("Texto narrativo o reflexivo de cierre de nivel (opcional).")]
+    [SerializeField] private TMP_Text subtitleText;
+
     [Tooltip("Segundos que tarda el panel en aparecer.")]
     [SerializeField] private float fadeSeconds = 1.5f;
 
@@ -36,6 +42,26 @@ public class EndScreen : MonoBehaviour
 
     /// <summary>True cuando el panel ya se mostró (para pruebas y depuración).</summary>
     public bool IsShown { get; private set; }
+
+    /// <summary>Título configurado en la pantalla final (para pruebas y depuración).</summary>
+    public string Title => titleText != null ? titleText.text : "";
+
+    /// <summary>Subtítulo configurado en la pantalla final (para pruebas y depuración).</summary>
+    public string Subtitle => subtitleText != null ? subtitleText.text : "";
+
+    /// <summary>Actualiza dinámicamente los textos de cierre del nivel.</summary>
+    public void SetTexts(string title, string subtitle)
+    {
+        if (titleText != null && !string.IsNullOrEmpty(title))
+        {
+            titleText.text = title;
+        }
+
+        if (subtitleText != null && !string.IsNullOrEmpty(subtitle))
+        {
+            subtitleText.text = subtitle;
+        }
+    }
 
     private void Awake()
     {

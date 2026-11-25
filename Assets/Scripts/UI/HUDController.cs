@@ -1,6 +1,7 @@
 using System.Collections;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 /// <summary>
 /// QUÉ HACE
@@ -20,10 +21,17 @@ using UnityEngine;
 public class HUDController : MonoBehaviour
 {
     [SerializeField] private TMP_Text counterText;
+    [SerializeField] private TMP_Text attemptsText;
     [SerializeField] private TMP_Text messageText;
 
     [Tooltip("Grupo que controla la transparencia del mensaje.")]
     [SerializeField] private CanvasGroup messageGroup;
+
+    [Tooltip("Grupo del panel negro a pantalla completa al agotar las vidas (opcional).")]
+    [SerializeField] private CanvasGroup restartGroup;
+
+    [Tooltip("Texto centrado del panel de reinicio (opcional).")]
+    [SerializeField] private TMP_Text restartText;
 
     [Tooltip("Segundos que el mensaje se queda visible.")]
     [SerializeField] private float messageDuration = 4f;
@@ -36,11 +44,20 @@ public class HUDController : MonoBehaviour
     /// <summary>Texto actual del contador (para pruebas y depuración).</summary>
     public string CounterLabel => counterText != null ? counterText.text : "";
 
+    /// <summary>Texto actual del contador de intentos (para pruebas y depuración).</summary>
+    public string AttemptsLabel => attemptsText != null ? attemptsText.text : "";
+
     /// <summary>Texto actual del mensaje (para pruebas y depuración).</summary>
     public string CurrentMessage => messageText != null ? messageText.text : "";
 
     /// <summary>Transparencia actual del mensaje, de 0 a 1 (para pruebas y depuración).</summary>
     public float MessageAlpha => messageGroup != null ? messageGroup.alpha : 0f;
+
+    /// <summary>Transparencia actual del overlay de reinicio, de 0 a 1 (para pruebas y depuración).</summary>
+    public float RestartAlpha => restartGroup != null ? restartGroup.alpha : 0f;
+
+    /// <summary>Texto actual del overlay de reinicio (para pruebas y depuración).</summary>
+    public string RestartMessage => restartText != null ? restartText.text : "";
 
     private void Awake()
     {
@@ -48,18 +65,34 @@ public class HUDController : MonoBehaviour
         {
             messageGroup.alpha = 0f;
         }
+
+        if (restartGroup != null)
+        {
+            restartGroup.alpha = 0f;
+            restartGroup.interactable = false;
+            restartGroup.blocksRaycasts = false;
+        }
     }
 
     private void OnEnable()
     {
         GameEvents.FragmentCountChanged += OnFragmentCountChanged;
+        GameEvents.AttemptsChanged += OnAttemptsChanged;
         GameEvents.MessageRequested += OnMessageRequested;
+        GameEvents.LevelRestarting += OnLevelRestarting;
     }
 
     private void OnDisable()
     {
         GameEvents.FragmentCountChanged -= OnFragmentCountChanged;
+        GameEvents.AttemptsChanged -= OnAttemptsChanged;
         GameEvents.MessageRequested -= OnMessageRequested;
+        GameEvents.LevelRestarting -= OnLevelRestarting;
+    }
+
+    private void Start()
+    {
+        OnAttemptsChanged(PlayerProgress.Attempts);
     }
 
     private void OnFragmentCountChanged(int collected, int total)
@@ -67,6 +100,14 @@ public class HUDController : MonoBehaviour
         if (counterText != null)
         {
             counterText.text = "Fragmentos  " + collected + " / " + total;
+        }
+    }
+
+    private void OnAttemptsChanged(int attempts)
+    {
+        if (attemptsText != null)
+        {
+            attemptsText.text = "Intentos: " + attempts;
         }
     }
 
@@ -107,5 +148,94 @@ public class HUDController : MonoBehaviour
         }
 
         messageGroup.alpha = to;
+    }
+
+    private void OnLevelRestarting(string message, float fadeSeconds)
+    {
+        EnsureRestartOverlay();
+
+        if (messageRoutine != null)
+        {
+            StopCoroutine(messageRoutine);
+            messageRoutine = null;
+        }
+
+        if (messageGroup != null)
+        {
+            messageGroup.alpha = 0f;
+        }
+
+        if (restartText != null)
+        {
+            restartText.text = message;
+        }
+
+        StartCoroutine(FadeRestartOverlay(fadeSeconds));
+    }
+
+    // Respaldo para escenas aún no regeneradas: crea el overlay negro a pantalla completa al vuelo si falta.
+    private void EnsureRestartOverlay()
+    {
+        if (restartGroup != null)
+        {
+            return;
+        }
+
+        GameObject overlay = new GameObject("Transicion reinicio", typeof(RectTransform), typeof(CanvasGroup), typeof(Image));
+        overlay.transform.SetParent(transform, false);
+        RectTransform overlayRect = overlay.GetComponent<RectTransform>();
+        overlayRect.anchorMin = Vector2.zero;
+        overlayRect.anchorMax = Vector2.one;
+        overlayRect.offsetMin = Vector2.zero;
+        overlayRect.offsetMax = Vector2.zero;
+
+        Image bg = overlay.GetComponent<Image>();
+        bg.color = Color.black;
+        bg.raycastTarget = false;
+
+        restartGroup = overlay.GetComponent<CanvasGroup>();
+        restartGroup.alpha = 0f;
+        restartGroup.interactable = false;
+        restartGroup.blocksRaycasts = false;
+
+        GameObject textObj = new GameObject("Texto reinicio", typeof(RectTransform));
+        textObj.transform.SetParent(overlay.transform, false);
+        RectTransform textRect = textObj.GetComponent<RectTransform>();
+        textRect.anchorMin = new Vector2(0.5f, 0.5f);
+        textRect.anchorMax = new Vector2(0.5f, 0.5f);
+        textRect.pivot = new Vector2(0.5f, 0.5f);
+        textRect.anchoredPosition = Vector2.zero;
+        textRect.sizeDelta = new Vector2(1500f, 180f);
+
+        TextMeshProUGUI tmp = textObj.AddComponent<TextMeshProUGUI>();
+        if (messageText != null && messageText.font != null)
+        {
+            tmp.font = messageText.font;
+        }
+        tmp.fontSize = 46f;
+        tmp.alignment = TextAlignmentOptions.Center;
+        tmp.color = new Color(0.88f, 0.96f, 1f, 1f);
+        tmp.raycastTarget = false;
+        restartText = tmp;
+    }
+
+    private IEnumerator FadeRestartOverlay(float duration)
+    {
+        float startAlpha = restartGroup.alpha;
+        if (duration <= 0f)
+        {
+            restartGroup.alpha = 1f;
+            yield break;
+        }
+
+        float elapsed = 0f;
+        while (elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+            restartGroup.alpha = Mathf.SmoothStep(startAlpha, 1f, Mathf.Clamp01(elapsed / duration));
+            yield return null;
+        }
+
+        restartGroup.alpha = 1f;
     }
 }

@@ -46,6 +46,12 @@ public static class GameEvents
     /// <summary>Cambiaron las vidas: (actuales, máximas). Lo lanza <see cref="LivesManager"/>.</summary>
     public static event Action<int, int> LivesChanged;
 
+    /// <summary>Cambió el número de intentos acumulados en la partida (lo lanza <see cref="PlayerPowerUp"/>).</summary>
+    public static event Action<int> AttemptsChanged;
+
+    /// <summary>Se agotaron las vidas y empieza el fundido a negro antes de reiniciar: (mensaje, segundos de fundido).</summary>
+    public static event Action<string, float> LevelRestarting;
+
     /// <summary>Kael murió por cualquier causa (caída o enemigo). <see cref="RespawnManager"/> lo devuelve al checkpoint.</summary>
     public static event Action PlayerDied;
 
@@ -80,6 +86,8 @@ public static class GameEvents
     public static void RaiseMessageRequested(string message) => MessageRequested?.Invoke(message);
     public static void RaisePlayerDied() => PlayerDied?.Invoke();
     public static void RaiseLivesChanged(int current, int max) => LivesChanged?.Invoke(current, max);
+    public static void RaiseAttemptsChanged(int attempts) => AttemptsChanged?.Invoke(attempts);
+    public static void RaiseLevelRestarting(string message, float fadeSeconds) => LevelRestarting?.Invoke(message, fadeSeconds);
 
     // Caer al vacío también es una muerte: se avisa de las dos cosas.
     public static void RaisePlayerFell()
@@ -107,6 +115,8 @@ public static class GameEvents
         PlayerFell = null;
         PlayerDied = null;
         LivesChanged = null;
+        AttemptsChanged = null;
+        LevelRestarting = null;
         CheckpointReached = null;
         PlayerRespawned = null;
         CoreRestored = null;

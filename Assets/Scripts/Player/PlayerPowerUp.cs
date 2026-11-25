@@ -31,6 +31,7 @@ public class PlayerPowerUp : MonoBehaviour
     [SerializeField] private float maxJumpBonus = 0.4f;
 
     private PlayerController player;
+    private bool restartTriggered;
 
     /// <summary>Muertes acumuladas en esta partida.</summary>
     public int Deaths => PlayerProgress.Deaths;
@@ -48,19 +49,35 @@ public class PlayerPowerUp : MonoBehaviour
 
     private void OnEnable()
     {
-        GameEvents.PlayerRespawned += OnPlayerRespawned;
+        GameEvents.PlayerDied += OnPlayerDied;
     }
 
     private void OnDisable()
     {
-        GameEvents.PlayerRespawned -= OnPlayerRespawned;
+        GameEvents.PlayerDied -= OnPlayerDied;
     }
 
-    private void OnPlayerRespawned(Vector3 position)
+    private void OnPlayerDied()
     {
+        if (restartTriggered)
+        {
+            return;
+        }
+
         PlayerProgress.Deaths++;
         ApplyBonuses();
-        GameEvents.RaiseMessageRequested("Kael se vuelve más fuerte  (muertes: " + Deaths + ")");
+        GameEvents.RaiseAttemptsChanged(PlayerProgress.Attempts);
+
+        // Si se agotaron las 3 vidas, LivesManager inicia el fundido a negro con el mensaje de reinicio.
+        LivesManager lives = FindFirstObjectByType<LivesManager>();
+        bool levelRestarting = lives != null && lives.isActiveAndEnabled && (lives.IsRestarting || lives.Lives <= 0);
+        if (levelRestarting)
+        {
+            restartTriggered = true;
+            return;
+        }
+
+        GameEvents.RaiseMessageRequested("Aún no quieres irte");
     }
 
     private void ApplyBonuses()

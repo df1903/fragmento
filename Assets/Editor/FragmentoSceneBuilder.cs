@@ -36,6 +36,8 @@ public static partial class FragmentoSceneBuilder
     private const string SettingsFolder = "Assets/Settings";
     private const string ScenesFolder = "Assets/Scenes";
     private const string VolumeProfilePath = SettingsFolder + "/Nivel01_PerfilVolumen.asset";
+    private const string DefaultEndTitle = "Región restaurada";
+    private const string DefaultEndSubtitle = "A lo lejos, otros recuerdos aguardan en la penumbra…";
 
     // Color del vacío: fondo y niebla comparten color para que las islas lejanas se disuelvan en la oscuridad.
     private static readonly Color VoidColor = new Color(0.015f, 0.02f, 0.05f);
@@ -83,19 +85,19 @@ public static partial class FragmentoSceneBuilder
         FragmentData[] fragments =
         {
             CreateFragmentData(1, "Fragmento01_Umbral", "Fragmento del Umbral",
-                "Un puente de luz cruza el abismo.", "puente_1", new Color(1f, 0.75f, 0.25f)),
+                "Un primer latido rompe el silencio y tiende un puente de luz sobre el vacío.", "puente_1", new Color(1f, 0.75f, 0.25f)),
             CreateFragmentData(2, "Fragmento02_Piedra", "Fragmento de la Piedra",
-                "Las rocas flotantes se reordenan: una escalera sube hacia la terraza.", "escalera_2", new Color(1f, 0.75f, 0.25f)),
+                "El eco del impacto aún tiembla; la piedra dispersa se ordena para dejarte subir.", "escalera_2", new Color(1f, 0.75f, 0.25f)),
             CreateFragmentData(3, "Fragmento03_Pulso", "Fragmento del Pulso",
-                "Una plataforma extinta despierta y cruza la brecha.", "plataforma_3", new Color(1f, 0.75f, 0.25f)),
+                "Tu pulso vuelve despacio: algo dormido en la penumbra empieza a moverse.", "plataforma_3", new Color(1f, 0.75f, 0.25f)),
             CreateFragmentData(4, "Fragmento04_Sombra", "Fragmento de la Sombra",
-                "La compuerta sellada por las sombras se hunde: el camino al norte está libre.", "puerta_4", new Color(1f, 0.75f, 0.25f)),
+                "El bloqueo cede ante tu presencia. Todavía hay camino más allá del miedo.", "puerta_4", new Color(1f, 0.75f, 0.25f)),
             CreateFragmentData(5, "Fragmento05_Cauce", "Fragmento del Cauce",
-                "Otro puente de luz cruza el abismo hacia el oeste.", "puente_5", new Color(1f, 0.75f, 0.25f)),
+                "Otro puente se enciende entre la bruma: tus sentidos buscan reconectarse.", "puente_5", new Color(1f, 0.75f, 0.25f)),
             CreateFragmentData(6, "Fragmento06_Giro", "Fragmento del Giro",
-                "Las plataformas giratorias se alinean y suben hacia la cima.", "plataformas_6", new Color(1f, 0.75f, 0.25f)),
+                "Los pensamientos fragmentados se alinean; ya puedes ascender hacia la claridad.", "plataformas_6", new Color(1f, 0.75f, 0.25f)),
             CreateFragmentData(7, "Fragmento07_Nucleo", "Fragmento del Núcleo",
-                "El Núcleo de la Realidad vuelve a brillar.", "nucleo_7", new Color(1f, 0.75f, 0.25f)),
+                "El primer destello de conciencia despierta en medio del silencio.", "nucleo_7", new Color(1f, 0.75f, 0.25f)),
         };
         GameObject kaelPrefab = CreateKaelPrefab(materials);
         GameObject fragmentPrefab = CreateFragmentPrefab(materials.Fragment);
@@ -623,7 +625,14 @@ public static partial class FragmentoSceneBuilder
 
         managers.AddComponent<LivesManager>();
 
-        CreateHud(Nivel02ScenePath, 7);
+        new GameObject("Pistas del nivel").AddComponent<LevelHint>().Setup(
+            "Respira... Escucha el vacío. El viaje para recordar comienza aquí.");
+
+        CreateHud(
+            Nivel02ScenePath,
+            7,
+            "El Despertar del Silencio",
+            "El primer destello se ha encendido.\nPero la mente aún está envuelta en estática.");
 
         EditorSceneManager.SaveScene(scene, ScenePath);
         RegisterScenesInBuildSettings();
@@ -1253,7 +1262,7 @@ public static partial class FragmentoSceneBuilder
     }
 
     // nextScene: ruta de la escena a la que lleva el portal (vacío = ninguna). totalFragments: solo para el texto inicial.
-    private static void CreateHud(string nextScene, int totalFragments)
+    private static void CreateHud(string nextScene, int totalFragments, string endTitle = DefaultEndTitle, string endSubtitle = DefaultEndSubtitle)
     {
         TMP_FontAsset font = TMP_Settings.defaultFontAsset;
         if (font == null)
@@ -1275,6 +1284,12 @@ public static partial class FragmentoSceneBuilder
         SetRect(counter.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(48f, -36f), new Vector2(700f, 70f));
         counter.text = "Fragmentos  0 / " + totalFragments;
 
+        // Contador persistente de intentos debajo del contador de fragmentos.
+        TextMeshProUGUI attempts = CreateText("Intentos", canvasObject.transform, font, 32f, TextAlignmentOptions.TopLeft);
+        SetRect(attempts.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(48f, -102f), new Vector2(500f, 54f));
+        attempts.color = new Color(0.75f, 0.9f, 0.98f, 0.9f);
+        attempts.text = "Intentos: 0";
+
         // Mensaje abajo en el centro, dentro de un CanvasGroup para poder desvanecerlo.
         GameObject messageObject = new GameObject("Mensaje", typeof(RectTransform), typeof(CanvasGroup));
         messageObject.transform.SetParent(canvasObject.transform, false);
@@ -1292,6 +1307,7 @@ public static partial class FragmentoSceneBuilder
         HUDController hud = canvasObject.AddComponent<HUDController>();
         SerializedObject serialized = new SerializedObject(hud);
         Property(serialized, "counterText").objectReferenceValue = counter;
+        Property(serialized, "attemptsText").objectReferenceValue = attempts;
         Property(serialized, "messageText").objectReferenceValue = message;
         Property(serialized, "messageGroup").objectReferenceValue = messageGroup;
         serialized.ApplyModifiedPropertiesWithoutUndo();
@@ -1305,11 +1321,11 @@ public static partial class FragmentoSceneBuilder
 
         TextMeshProUGUI title = CreateText("Titulo", panelObject.transform, font, 96f, TextAlignmentOptions.Center);
         SetRect(title.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 70f), new Vector2(1600f, 160f));
-        title.text = "Región restaurada";
+        title.text = string.IsNullOrEmpty(endTitle) ? DefaultEndTitle : endTitle;
 
         TextMeshProUGUI subtitle = CreateText("Subtitulo", panelObject.transform, font, 40f, TextAlignmentOptions.Center);
-        SetRect(subtitle.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -60f), new Vector2(1600f, 120f));
-        subtitle.text = "A lo lejos, otras regiones esperan la luz de Kael…\n(próxima región: placeholder)";
+        SetRect(subtitle.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -60f), new Vector2(1600f, 160f));
+        subtitle.text = string.IsNullOrEmpty(endSubtitle) ? DefaultEndSubtitle : endSubtitle;
 
         TextMeshProUGUI continueHint = CreateText("Continuar", panelObject.transform, font, 34f, TextAlignmentOptions.Center);
         SetRect(continueHint.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -190f), new Vector2(1600f, 80f));
@@ -1318,11 +1334,35 @@ public static partial class FragmentoSceneBuilder
         EndScreen endScreen = canvasObject.AddComponent<EndScreen>();
         SerializedObject endSerialized = new SerializedObject(endScreen);
         Property(endSerialized, "panel").objectReferenceValue = panelGroup;
+        Property(endSerialized, "titleText").objectReferenceValue = title;
+        Property(endSerialized, "subtitleText").objectReferenceValue = subtitle;
         Property(endSerialized, "continueHint").objectReferenceValue = continueHint;
         Property(endSerialized, "nextSceneName").stringValue = string.IsNullOrEmpty(nextScene) ? "" : Path.GetFileNameWithoutExtension(nextScene);
         endSerialized.ApplyModifiedPropertiesWithoutUndo();
 
         CreateLivesDisplay(canvasObject.transform);
+
+        // Overlay de transición a negro al agotar las 3 vidas (cubre todo el HUD sin bloquear raycasts).
+        GameObject restartObject = new GameObject("Transicion reinicio", typeof(RectTransform), typeof(CanvasGroup), typeof(Image));
+        restartObject.transform.SetParent(canvasObject.transform, false);
+        SetRect(restartObject.GetComponent<RectTransform>(), Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+        Image restartImage = restartObject.GetComponent<Image>();
+        restartImage.color = Color.black;
+        restartImage.raycastTarget = false;
+
+        CanvasGroup restartGroup = restartObject.GetComponent<CanvasGroup>();
+        restartGroup.alpha = 0f;
+        restartGroup.interactable = false;
+        restartGroup.blocksRaycasts = false;
+
+        TextMeshProUGUI restartText = CreateText("Texto reinicio", restartObject.transform, font, 46f, TextAlignmentOptions.Center);
+        SetRect(restartText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1500f, 180f));
+        restartText.color = new Color(0.88f, 0.96f, 1f, 1f);
+        restartText.text = "";
+
+        Property(serialized, "restartGroup").objectReferenceValue = restartGroup;
+        Property(serialized, "restartText").objectReferenceValue = restartText;
+        serialized.ApplyModifiedPropertiesWithoutUndo();
     }
 
     // Tres corazones (círculos de Unity) arriba a la derecha.

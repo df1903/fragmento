@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 7
   displayName: "Fragmento del N\xFAcleo"
-  message: "El N\xFAcleo de la Realidad vuelve a brillar."
+  message: El primer destello de conciencia despierta en medio del silencio.
   eventId: nucleo_7
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

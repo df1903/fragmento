@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 2
   displayName: Fragmento de la Piedra
-  message: 'Las rocas flotantes se reordenan: una escalera sube hacia la terraza.'
+  message: "El eco del impacto a\xFAn tiembla; la piedra dispersa se ordena para
+    dejarte subir."
   eventId: escalera_2
   color: {r: 1, g: 0.75, b: 0.25, a: 1}
