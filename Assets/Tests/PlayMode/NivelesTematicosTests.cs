@@ -5,18 +5,18 @@ using UnityEngine.TestTools;
 
 /// <summary>
 /// QUÉ HACE
-///   Pruebas de los niveles 3, 4 y 5 (Observatorio, Jardín petrificado, Lago y cascadas).
+///   Pruebas de los niveles 3 y 4 (Observatorio y Las Raíces de la Granja).
 ///   Comunes: la escena tiene fragmentos con suelo, vidas y portal; Kael tiene la forma de su etapa; los siete
 ///   fragmentos abren el portal; y los saltos normales de la ruta son posibles.
-///   Propias de cada nivel: su dinámica (órbitas e ingravidez, hongos y hojas, corriente y marea) y su peligro
-///   (haz que barre, zarzas, marea).
+///   Propias de cada nivel: su dinámica (órbitas e ingravidez, hongos y hojas) y su peligro
+///   (haz que barre, zarzas), además de la capa visual de agua y cascadas en Nivel 4.
 ///
 /// POR QUÉ EXISTE
-///   Cada nivel tiene ahora su propio recorrido. Como Claude no puede jugarlos, estas pruebas son la red de
-///   seguridad: comprueban que las piezas funcionan y que ningún salto anotado pide más de lo que Kael salta.
+///   Cada nivel tiene ahora su propio recorrido. Estas pruebas son la red de seguridad:
+///   comprueban que las piezas funcionan y que ningún salto anotado pide más de lo que Kael salta.
 ///
 /// CÓMO SE USA
-///   Test Runner > PlayMode, después de Fragmento > Construir Nivel 3 / 4 / 5 (cada nivel con su menú).
+///   Test Runner > PlayMode, después de Fragmento > Construir Nivel 3 / 4 (cada nivel con su menú).
 /// </summary>
 public abstract class NivelesTematicosTestsBase : LevelTestBase
 {
@@ -271,13 +271,35 @@ public class Nivel03Tests : NivelesTematicosTestsBase
     }
 }
 
-/// <summary>Nivel 4, Jardín petrificado: hongos de rebote, hojas que se derrumban y zarzas.</summary>
+/// <summary>Nivel 4, Las Raíces de la Granja: hongos de rebote, hojas que se derrumban, zarzas, agua inferior y cascadas.</summary>
 public class Nivel04Tests : NivelesTematicosTestsBase
 {
     protected override string LevelScene => "Nivel04_Jardin";
     protected override string[] KaelParts => new[] { "Torso", "Cabeza", "Brazo izquierdo", "Brazo derecho", "Pierna izquierda", "Pierna derecha" };
     protected override float KaelHeight => 1.55f;
     protected override bool ExpectRings => false;
+
+    [UnityTest]
+    public IEnumerator El_nivel_tiene_agua_cascadas_narrativa_y_enlaza_al_nivel_5_bosque()
+    {
+        yield return LoadLevel();
+
+        GameObject water = GameObject.Find("Nivel/Agua del rio");
+        Assert.IsNotNull(water, "Debe existir la lámina visual 'Agua del rio'.");
+        Assert.IsNull(water.GetComponent<Collider>(), "El agua visual no debe tener collider.");
+        Assert.IsNull(water.GetComponent<TideWater>(), "El Nivel 4 no debe tener marea letal (TideWater).");
+        Assert.Less(water.transform.position.y, -1f, "El agua debe quedar claramente por debajo de las plataformas (y = 0).");
+        Assert.AreEqual(0, Object.FindObjectsByType<TideWater>(FindObjectsSortMode.None).Length, "No debe haber TideWater en Nivel 4.");
+
+        Assert.IsNotNull(GameObject.Find("Nivel/Gran cascada"), "Debe existir la gran cascada visual.");
+        Assert.IsNotNull(GameObject.Find("Nivel/Cascada O 1"), "Debe existir al menos una cascada lateral.");
+        Assert.IsNotNull(Object.FindFirstObjectByType<LevelHint>(), "Debe existir LevelHint ambiental.");
+
+        EndScreen endScreen = Object.FindFirstObjectByType<EndScreen>();
+        Assert.IsNotNull(endScreen);
+        Assert.AreEqual("Las Raíces de la Granja", endScreen.Title);
+        Assert.AreEqual("Nivel05_Bosque", endScreen.NextSceneName);
+    }
 
     [UnityTest]
     public IEnumerator Los_hongos_despiertan_con_el_fragmento_2_y_lanzan_a_Kael()
@@ -338,71 +360,5 @@ public class Nivel04Tests : NivelesTematicosTestsBase
         Teleport(patch.transform.position + Vector3.up * 0.05f);
         yield return CountDeaths(6f, true, value => deaths = value);
         Assert.GreaterOrEqual(deaths, 1, "Encima del parche las zarzas deben matar al brotar.");
-    }
-}
-
-/// <summary>Antiguo Nivel 5, Lago y cascadas (legacy hasta la fusión de Fase 2B): balsas, corriente y marea.</summary>
-public class LagoLegacyTests : NivelesTematicosTestsBase
-{
-    protected override string LevelScene => "Nivel05_Lago";
-    protected override string[] KaelParts => new[] { "Torso", "Cabeza", "Brazo izquierdo", "Pierna derecha", "Tunica", "Capa", "Bufanda" };
-    protected override float KaelHeight => 1.7f;
-    protected override bool ExpectRings => false;
-
-    [UnityTest]
-    public IEnumerator La_balsa_navega_solo_tras_el_fragmento_1()
-    {
-        yield return LoadLevel();
-        MovingPlatformActivate raft = FindByName<MovingPlatformActivate>("Balsa del embarcadero");
-        Assert.IsFalse(raft.IsMoving);
-
-        yield return CollectAndWait(1);
-        Assert.IsTrue(raft.IsMoving, "Tras el fragmento 1 la balsa debe navegar.");
-    }
-
-    [UnityTest]
-    public IEnumerator La_corriente_empuja_a_Kael()
-    {
-        yield return LoadLevel();
-
-        // Cauce (suelo en y = 4), dentro de la corriente que empuja al este (+X). Sin tocar ninguna tecla.
-        Teleport(new Vector3(44f, 4.05f, 110f));
-        yield return new WaitForSeconds(0.8f);
-
-        Assert.Greater(player.transform.position.x, 45.5f, "La corriente debe arrastrar a Kael hacia el este.");
-    }
-
-    [UnityTest]
-    public IEnumerator La_marea_alta_ahoga_sobre_las_piedras_bajas()
-    {
-        yield return LoadLevel(true);
-        TideWater tide = OnlyHazard<TideWater>("Marea");
-        yield return CollectAndWait(2); // emergen las piedras de cruce
-
-        // Primera piedra (cara superior en y = 0.2). Con marea baja se puede estar.
-        Teleport(new Vector3(12.5f, 0.25f, 50f));
-        int deaths = 0;
-        if (tide.IsLow)
-        {
-            yield return CountDeaths(1f, false, value => deaths = value);
-            Assert.AreEqual(0, deaths, "Con marea baja la piedra es segura.");
-            Teleport(new Vector3(12.5f, 0.25f, 50f));
-        }
-
-        // Se espera a que suba: Kael debe ahogarse antes de que termine un ciclo completo.
-        yield return CountDeaths(20f, true, value => deaths = value);
-        Assert.GreaterOrEqual(deaths, 1, "Con marea alta la piedra baja queda cubierta y Kael se ahoga.");
-    }
-
-    [UnityTest]
-    public IEnumerator La_marea_no_alcanza_las_mesetas()
-    {
-        yield return LoadLevel(true);
-        OnlyHazard<TideWater>("Marea");
-
-        Teleport(new Vector3(0f, 1.55f, 0f)); // Orilla (y = 1.5)
-        int deaths = 0;
-        yield return CountDeaths(16f, false, value => deaths = value); // un ciclo entero de marea
-        Assert.AreEqual(0, deaths, "Las mesetas quedan por encima de la marea alta.");
     }
 }

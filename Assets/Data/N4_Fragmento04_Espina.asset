@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 4
   displayName: Fragmento de la Espina
-  message: La compuerta del invernadero se hunde.
+  message: Las espinas del miedo ya acechaban bajo el mismo techo; la compuerta del
+    invernadero cede.
   eventId: puerta_4
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

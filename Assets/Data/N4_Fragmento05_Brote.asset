@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 5
   displayName: Fragmento del Brote
-  message: Una plataforma de piedra florece y cruza hacia el islote.
+  message: "El r\xEDo y la cascada eran tu \xFAnico escape; una plataforma cruza
+    sobre el agua."
   eventId: plataforma_5
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

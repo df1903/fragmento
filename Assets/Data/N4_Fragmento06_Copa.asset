@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 6
   displayName: Fragmento de la Copa
-  message: Troncos nuevos suben del mirador a la colina.
+  message: "Crecer antes de tiempo dej\xF3 marcas, pero a\xFAn queda altura hacia
+    la colina."
   eventId: cristal_6
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

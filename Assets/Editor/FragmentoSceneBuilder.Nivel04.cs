@@ -23,6 +23,7 @@ using UnityEngine;
 public static partial class FragmentoSceneBuilder
 {
     private const string Nivel04ScenePath = "Assets/Scenes/Nivel04_Jardin.unity";
+    private const float FarmWaterY = -2.4f;
 
     [MenuItem("Fragmento/Construir Nivel 4")]
     public static void BuildNivel4()
@@ -50,6 +51,9 @@ public static partial class FragmentoSceneBuilder
             KaelPrefabName = "Kael_Nivel4",
             Appearance = PlayerAppearance.HumanoideJardin,
             KaelRings = false,
+            EndTitle = "Las Raíces de la Granja",
+            EndSubtitle = "Recordaste tu nombre, Adán. Recordaste a tu madre, a tus hermanos y el peso de crecer antes de tiempo.",
+            LevelHints = new[] { "Adán... El agua recuerda el río donde solías mirar las estrellas." },
             FragmentFiles = new[] { "Semilla", "Raiz", "Polen", "Espina", "Brote", "Copa", "Nucleo" },
             FragmentTitles = new[]
             {
@@ -58,17 +62,18 @@ public static partial class FragmentoSceneBuilder
             },
             FragmentMessages = new[]
             {
-                "Del valle brotan troncos: un sendero sube hacia el invernadero.",
-                "Los hongos del claro despiertan: saltar sobre ellos lanza muy alto.",
-                "Un puente de raíces une la terraza alta con el mirador.",
-                "La compuerta del invernadero se hunde.",
-                "Una plataforma de piedra florece y cruza hacia el islote.",
-                "Troncos nuevos suben del mirador a la colina.",
-                "El Núcleo de la Realidad vuelve a brillar.",
+                "Adán... ese es tu nombre. El campo donde creciste brota entre la bruma.",
+                "Tu madre sostenía el hogar con cansancio y ternura; los hongos despiertan para elevarte.",
+                "Cuatro hermanos y tareas de adulto en manos pequeñas: un puente de raíces une el recuerdo.",
+                "Las espinas del miedo ya acechaban bajo el mismo techo; la compuerta del invernadero cede.",
+                "El río y la cascada eran tu único escape; una plataforma cruza sobre el agua.",
+                "Crecer antes de tiempo dejó marcas, pero aún queda altura hacia la colina.",
+                "Ya sabes quién eres, Adán. El agua calma el eco mientras el portal se abre.",
             },
             EventIds = new[] { "cristal_1", "hongos_2", "puente_3", "puerta_4", "plataforma_5", "cristal_6", "nucleo_7" },
             Growth = growth,
             Accent = flower,
+            Water = GetOrCreateTransparentMaterial("LagAgua", "Universal Render Pipeline/Lit", new Color(0.08f, 0.4f, 0.5f, 0.75f), new Color(0.05f, 0.35f, 0.45f), 0.6f, false),
             Background = new Color(0.34f, 0.43f, 0.4f),
             FogColor = new Color(0.34f, 0.43f, 0.4f),
             FogDensity = 0.008f,
@@ -324,6 +329,131 @@ public static partial class FragmentoSceneBuilder
         // Bruma baja y luciérnagas.
         CreateMotes("Bruma", level, new Vector3(0f, -2f, 45f), new Vector3(160f, 3f, 170f), materials.Star, new Color(0.9f, 1.1f, 1f, 0.22f), 120, 8f, 5f, 0f);
         CreateMotes("Luciernagas", level, new Vector3(0f, 6f, 45f), new Vector3(120f, 10f, 130f), materials.Star, new Color(1.8f, 2.2f, 0.8f, 0.9f), 220, 14f, 0.12f, 0.01f);
+
+        // Capa visual de río y cascadas transpuesta desde LagoLegacy (sin marea letal ni colliders).
+        Material waterfall = GetOrCreateTransparentMaterial("LagCascada", "Universal Render Pipeline/Lit", new Color(0.85f, 0.95f, 1f, 0.5f), new Color(0.5f, 0.8f, 1f), 0.7f, false);
+        Material foam = GetOrCreateMaterial("LagEspuma", new Color(0.9f, 0.97f, 1f), new Color(0.6f, 0.8f, 1f), 1f, 0.5f);
+        Material pad = GetOrCreateMaterial("LagNenufar", new Color(0.2f, 0.5f, 0.3f), null, 0f, 0.3f);
+        Material farmWood = GetOrCreateMaterial("JarMadera", new Color(0.42f, 0.27f, 0.15f), null, 0f, 0.2f);
+        Material hay = GetOrCreateMaterial("JarPaja", new Color(0.76f, 0.62f, 0.26f), null, 0f, 0.1f);
+        Material barnRed = GetOrCreateMaterial("JarGranero", new Color(0.52f, 0.16f, 0.14f), null, 0f, 0.2f);
+
+        GameObject waterSheet = CreateBlock("Agua del rio", level, new Vector3(0f, FarmWaterY - 0.05f, 45f), new Vector3(700f, 0.1f, 700f), theme.Water);
+        Object.DestroyImmediate(waterSheet.GetComponent<Collider>());
+        NoShadow(waterSheet);
+
+        for (int side = -1; side <= 1; side += 2)
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                float z = 4f + i * 48f;
+                float height = 38f + (float)rng.NextDouble() * 12f;
+                GameObject cliff = CreateBlock("Acantilado " + (side < 0 ? "O" : "E") + " " + (i + 1), level,
+                    new Vector3(side * 92f, height / 2f + theme.FloorY, z), new Vector3(24f, height, 46f), materials.Ruin);
+                Object.DestroyImmediate(cliff.GetComponent<Collider>());
+                NoShadow(cliff);
+
+                if (i % 2 == 0)
+                {
+                    CreateWaterfall(level, "Cascada " + (side < 0 ? "O" : "E") + " " + (i + 1),
+                        new Vector3(side * 79.6f, height + theme.FloorY, z), height + theme.FloorY - FarmWaterY, 8f,
+                        waterfall, foam, materials.Star, FarmWaterY);
+                }
+            }
+        }
+
+        // Gran cascada al fondo (despejada del Árbol colosal en x = -16, z = 125).
+        GameObject fallWall = CreateBlock("Pared de la cascada", level, new Vector3(26f, 14f, 142f), new Vector3(52f, 42f, 18f), materials.Ruin);
+        Object.DestroyImmediate(fallWall.GetComponent<Collider>());
+        NoShadow(fallWall);
+        NoShadow(CreateVisualPart("Gran cascada", level, PrimitiveType.Cube, new Vector3(26f, 16f, 132.6f), new Vector3(9f, 36.8f, 0.8f), Vector3.zero, waterfall));
+        CreateMotes("Bruma de la gran cascada", level, new Vector3(26f, FarmWaterY + 1.5f, 131f), new Vector3(14f, 3f, 6f), materials.Star, new Color(1.4f, 1.6f, 1.8f, 0.3f), 80, 24f, 3f, 0.05f);
+
+        for (int i = 0; i < 45; i++)
+        {
+            float x = Mathf.Lerp(-72f, 72f, (float)rng.NextDouble());
+            float z = Mathf.Lerp(-35f, 125f, (float)rng.NextDouble());
+            if (IsClear(theme, x, z, 4f))
+            {
+                CreateRockPile(level, "Rocas del rio " + (i + 1), new Vector3(x, FarmWaterY - 0.5f, z), 2f + (float)rng.NextDouble() * 2.5f, materials.StoneTop, rng);
+            }
+        }
+
+        for (int i = 0; i < 70; i++)
+        {
+            float x = Mathf.Lerp(-70f, 70f, (float)rng.NextDouble());
+            float z = Mathf.Lerp(-30f, 122f, (float)rng.NextDouble());
+            if (IsClear(theme, x, z, 2f))
+            {
+                float size = 1f + (float)rng.NextDouble() * 1.2f;
+                NoShadow(CreateVisualPart("Nenufar " + (i + 1), level, PrimitiveType.Cylinder, new Vector3(x, FarmWaterY + 0.03f, z), new Vector3(size, 0.02f, size), Vector3.zero, pad));
+            }
+        }
+
+        CreateMotes("Rocio", level, new Vector3(0f, FarmWaterY + 1.8f, 45f), new Vector3(140f, 2f, 180f), materials.Star, new Color(1.2f, 1.3f, 1.5f, 0.18f), 120, 8f, 5f, 0f);
+
+        // Ambientación rural/de granja (solo visual, fuera de las rutas jugables).
+        CreateFarmBarn(level, "Granero lejano", new Vector3(-74f, FarmWaterY, 68f), 25f, barnRed, farmWood, materials.StoneTop);
+        CreateFarmBarn(level, "Granero este", new Vector3(74f, FarmWaterY, 54f), -35f, barnRed, farmWood, materials.StoneTop);
+        CreateFarmProps(level, theme, farmWood, hay);
+    }
+
+    private static void CreateWaterfall(Transform parent, string name, Vector3 top, float height, float width, Material sheet, Material foam, Material particleMaterial, float waterSurfaceY)
+    {
+        GameObject root = new GameObject(name);
+        root.transform.SetParent(parent, false);
+
+        GameObject body = CreateVisualPart("Lamina", root.transform, PrimitiveType.Cube, top + Vector3.down * height / 2f, new Vector3(0.8f, height, width), Vector3.zero, sheet);
+        NoShadow(body);
+        for (int i = 0; i < 3; i++)
+        {
+            Vector3 position = new Vector3(top.x, waterSurfaceY + 0.2f, top.z + (i - 1) * width * 0.3f);
+            NoShadow(CreateVisualPart("Espuma " + (i + 1), root.transform, PrimitiveType.Sphere, position, new Vector3(width * 0.5f, 1.6f, width * 0.5f), Vector3.zero, foam));
+        }
+
+        CreateMotes("Bruma de cascada", root.transform, new Vector3(top.x, waterSurfaceY + 1.5f, top.z), new Vector3(width, 2f, width), particleMaterial, new Color(1.4f, 1.6f, 1.8f, 0.3f), 60, 20f, 3f, 0.05f);
+    }
+
+    private static void CreateFarmBarn(Transform parent, string name, Vector3 basePosition, float yaw, Material wallMaterial, Material woodMaterial, Material groundMaterial)
+    {
+        GameObject barn = new GameObject(name);
+        barn.transform.SetParent(parent, false);
+        barn.transform.position = basePosition;
+        barn.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+
+        NoShadow(CreateVisualPart("Loma", barn.transform, PrimitiveType.Cylinder, new Vector3(0f, 0.8f, 0f), new Vector3(22f, 1.2f, 22f), Vector3.zero, groundMaterial));
+        NoShadow(CreateVisualPart("Cuerpo", barn.transform, PrimitiveType.Cube, new Vector3(0f, 5.2f, 0f), new Vector3(11f, 6.5f, 14f), Vector3.zero, wallMaterial));
+        NoShadow(CreateVisualPart("Techo", barn.transform, PrimitiveType.Cube, new Vector3(0f, 9.2f, 0f), new Vector3(12f, 2.2f, 14.8f), new Vector3(0f, 0f, 12f), woodMaterial));
+        NoShadow(CreateVisualPart("Silo", barn.transform, PrimitiveType.Cylinder, new Vector3(8.5f, 6.5f, -3f), new Vector3(4.2f, 5.5f, 4.2f), Vector3.zero, woodMaterial));
+    }
+
+    private static void CreateFarmProps(Transform parent, LevelTheme theme, Material wood, Material hay)
+    {
+        Vector3[] hayPositions =
+        {
+            new Vector3(-13.5f, 0f, 2f),
+            new Vector3(13.5f, 0f, 2f),
+            new Vector3(-40f, 0f, 3f),
+            new Vector3(40f, 0f, 3f),
+        };
+        for (int i = 0; i < hayPositions.Length; i++)
+        {
+            Vector3 p = hayPositions[i];
+            if (!NearPath(theme, p.x, p.z, 2.5f))
+            {
+                NoShadow(CreateVisualPart("Paca de heno " + (i + 1), parent, PrimitiveType.Cylinder, p + Vector3.up * 0.55f, new Vector3(1.1f, 0.55f, 1.1f), new Vector3(90f, i * 35f, 0f), hay));
+            }
+        }
+
+        // Valla decorativa al borde sur de la Plaza (lejos del spawn).
+        for (int i = -2; i <= 2; i++)
+        {
+            if (i == 0) continue;
+            float x = i * 4.5f;
+            NoShadow(CreateVisualPart("Poste de granja", parent, PrimitiveType.Cube, new Vector3(x, 0.55f, -6.2f), new Vector3(0.2f, 1.1f, 0.2f), Vector3.zero, wood));
+        }
+        NoShadow(CreateVisualPart("Travesano granja O", parent, PrimitiveType.Cube, new Vector3(-6.75f, 0.8f, -6.2f), new Vector3(5f, 0.12f, 0.1f), Vector3.zero, wood));
+        NoShadow(CreateVisualPart("Travesano granja E", parent, PrimitiveType.Cube, new Vector3(6.75f, 0.8f, -6.2f), new Vector3(5f, 0.12f, 0.1f), Vector3.zero, wood));
     }
 
     // Estatua de jardinero: cuerpo, cabeza, brazos y una herramienta (todo piedra). Solo visual.

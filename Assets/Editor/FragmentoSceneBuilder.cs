@@ -124,6 +124,12 @@ public static partial class FragmentoSceneBuilder
         BuildNivel7();
     }
 
+    /// <summary>Punto de entrada para regenerar por consola el Nivel 4.</summary>
+    public static void BuildNivel4FromCommandLine()
+    {
+        BuildNivel4();
+    }
+
     // ------------------------------------------------------------------ Materiales
 
     private class Materials

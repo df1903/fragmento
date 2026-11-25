@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 3
   displayName: Fragmento del Polen
-  message: "Un puente de ra\xEDces une la terraza alta con el mirador."
+  message: "Cuatro hermanos y tareas de adulto en manos peque\xF1as: un puente de
+    ra\xEDces une el recuerdo."
   eventId: puente_3
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

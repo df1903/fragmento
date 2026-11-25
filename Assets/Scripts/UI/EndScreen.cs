@@ -49,6 +49,9 @@ public class EndScreen : MonoBehaviour
     /// <summary>Subtítulo configurado en la pantalla final (para pruebas y depuración).</summary>
     public string Subtitle => subtitleText != null ? subtitleText.text : "";
 
+    /// <summary>Nombre de la escena siguiente configurada en el portal (para pruebas y depuración).</summary>
+    public string NextSceneName => nextSceneName;
+
     /// <summary>Actualiza dinámicamente los textos de cierre del nivel.</summary>
     public void SetTexts(string title, string subtitle)
     {
