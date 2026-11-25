@@ -75,10 +75,12 @@ public static partial class FragmentoSceneBuilder
         {
             ScenePath = Nivel07ScenePath,
             VolumePath = SettingsFolder + "/Nivel07_PerfilVolumen.asset",
-            NextScenePath = Nivel08ScenePath,
+            NextScenePath = Nivel09ScenePath,
             FilePrefix = "N7_",
             KaelPrefabName = "Kael_Nivel7",
-            KaelStage = 7,
+            Appearance = PlayerAppearance.Pueblo,
+            EndTitle = "Murmullos en el Pueblo",
+            EndSubtitle = "En la iglesia te despediste de ella. El portal se abre con la luz de tu duelo.",
             FragmentFiles = new[] { "Camino", "Farol", "Tejado", "Molino", "Umbral", "Campana", "Nucleo" },
             FragmentTitles = new[]
             {
@@ -113,7 +115,7 @@ public static partial class FragmentoSceneBuilder
             Spawn = VillagePoint(0f, -20f, 0.05f),
             Zones = new ZoneInfo[0],
             RespawnAtCheckpoint = true,
-            CreateKael = m => CreateHumanKaelPrefab(m, villageReal, "Kael_Nivel7", 7),
+            CreateKael = m => CreateHumanKaelPrefab(m, villageReal, "Kael_Nivel7", PlayerAppearance.Pueblo),
             TuneVolume = profile => TuneRealVolume(profile, -14f, -20f, -0.15f, 45f),
             OnKaelPlaced = (context, kael) => CreateRain(kael, context.Materials.Star),
             BuildLayout = BuildAldeaLayout,

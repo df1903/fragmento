@@ -103,7 +103,7 @@ public static partial class FragmentoSceneBuilder
                 "El Núcleo de la Realidad vuelve a brillar.", "nucleo_7", new Color(1f, 0.75f, 0.25f)),
         };
 
-        GameObject kaelPrefab = CreateKaelPrefab(materials, "Kael_Nivel2", true);
+        GameObject kaelPrefab = CreateKaelPrefab(materials, "Kael_Nivel2", true, PlayerAppearance.EsferaAnillos);
         GameObject fragmentPrefab = CreateFragmentPrefab(materials.Fragment);
         TurretProjectile projectilePrefab = CreateProjectilePrefab(cave.Projectile);
         VolumeProfile volumeProfile = CreateCaveVolumeProfile();

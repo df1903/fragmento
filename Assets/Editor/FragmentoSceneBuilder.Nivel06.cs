@@ -3,133 +3,27 @@ using UnityEngine;
 
 /// <summary>
 /// QUÉ HACE
-///   Genera el Nivel 6, "Bosque del Crepúsculo" (Nivel06_Bosque.unity): un bosque al atardecer sobre terreno
-///   continuo (colinas, un río, un barranco, una meseta), con árboles, hierba, rocas y agua hechos por código.
-///   Kael ya es humano (etapa 6: piel con brillo, túnica y capa).
+///   Genera el Nivel 8, "Ciudad Dormida" (Nivel08_Ciudad.unity): una avenida de una ciudad en ruinas, de noche,
+///   con edificios de hormigón y ladrillo, coches y un autobús abandonados, farolas, reflectores y drones vigía.
+///   Kael es humano con ropa de ciudad y un halo tenue: lo último de luz que le queda.
 ///
 /// POR QUÉ EXISTE
-///   Sexto paso del arco de materialización: por primera vez el mundo es un lugar real y no islas flotantes.
-///   Su identidad de juego es el SIGILO Y LA LUZ: lobos de sombra que ven y oyen, hierba alta para esconderse,
-///   faros que se encienden con el Pulso (F) y son refugio y punto de reaparición, y lianas para trepar.
+///   Octavo paso del arco: el recuerdo ya es una ciudad moderna. Su identidad de juego es VERTICAL Y A CUBIERTO:
+///   se sube por una escalera de incendios, se cruza entre azoteas por TIROLINAS, se pisa un forjado que se hunde,
+///   se sube en un montacargas de obra y se cruza por el brazo de una grúa. Los REFLECTORES matan si ven a Kael
+///   un segundo: hay que esconderse tras coches y muros, o cegarlos con el Pulso de luz (F).
 ///
 /// CÓMO SE USA
-///   Menú Fragmento > Construir Nivel 6 (en el Editor; no por batchmode). La escena se SOBRESCRIBE.
-///   Recorrido (hacia el norte): Claro inicial > pradera con lobos > río (puente: árbol caído) > arboleda >
-///   muralla de roca (zarzal) > hondonada > barranco (lianas) > meseta > arroyo > árbol hueco > claro alto.
-///   Fragmentos: 1 cae el árbol-puente, 2 se hunde el zarzal, 3 crecen las lianas, 4 se seca el arroyo,
-///   5 se abre el árbol hueco, 6 escalera de raíces, 7 núcleo.
+///   Menú Fragmento > Construir Nivel 8 (en el Editor; no por batchmode). La escena se SOBRESCRIBE.
+///   Recorrido: avenida > escalera de incendios > azotea A > tirolina > azotea B (forjado roto) > montacargas >
+///   azotea C > tirolina > azotea D > grúa > balcón de la torre > escalera > helipuerto (núcleo y portal).
 /// </summary>
 public static partial class FragmentoSceneBuilder
 {
-    private const string Nivel06ScenePath = "Assets/Scenes/Nivel06_Bosque.unity";
+    private const string Nivel06ScenePath = "Assets/Scenes/Nivel06_Ciudad.unity";
 
-    private static RealMaterials forestReal;
-
-    // Altura del suelo junto al camino: tierras bajas en 1 m; la meseta del norte, 7 m más arriba.
-    private const float ForestLow = 1f;
-    private const float ForestPlateauRise = 7f;
-    private const float ForestMesaRise = 5f;
-    private static readonly Vector2 ForestMesa = new Vector2(-38f, 214f);
-    private static readonly Vector2 ForestHollowTree = new Vector2(-38f, 182f);
-
-    // Tramos del camino que se caminan sin ayuda (entre uno y otro hay un puente, una liana...).
-    private static readonly Vector2[][] ForestStretches =
-    {
-        new[] { new Vector2(0f, -18f), new Vector2(0f, 15f), new Vector2(-10f, 40f), new Vector2(-22f, 62f), new Vector2(-22f, 74.5f) },
-        new[] { new Vector2(-22f, 92.5f), new Vector2(-18f, 108f), new Vector2(5f, 118f), new Vector2(5f, 132f), new Vector2(20f, 140f), new Vector2(28f, 146.5f) },
-        new[]
-        {
-            new Vector2(28f, 152.5f), new Vector2(15f, 165f), new Vector2(0f, 172f), new Vector2(-9f, 174f), new Vector2(-19.5f, 174f),
-            new Vector2(-28f, 176f), new Vector2(-31.5f, 182f), new Vector2(-32f, 188f), new Vector2(-38f, 188.3f),
-        },
-    };
-
-    // El camino entero, de corrido: el terreno se aplana a su alrededor.
-    private static readonly Vector2[] ForestPath = JoinStretches(ForestStretches, new Vector2(-38f, 203f));
-
-    private static Vector2[] JoinStretches(Vector2[][] stretches, Vector2 last)
-    {
-        var all = new System.Collections.Generic.List<Vector2>();
-        foreach (Vector2[] stretch in stretches)
-        {
-            all.AddRange(stretch);
-        }
-
-        all.Add(last);
-        return all.ToArray();
-    }
-
-    // Centro del río (serpentea de oeste a este).
-    private static float ForestRiverZ(float x)
-    {
-        return 86f + 3f * Mathf.Sin(x / 15f);
-    }
-
-    // ALTURA DEL TERRENO en (x, z). Es la "receta" del nivel: colinas de ruido y, encima, cada accidente.
-    private static float ForestHeight(float x, float z)
-    {
-        // 1. Colinas suaves; junto al camino, el arroyo y la meseta final el suelo se aplana.
-        float hills = (Fbm(x / 45f + 10f, z / 45f + 10f) - 0.5f) * 3f + (Fbm(x / 9f + 50f, z / 9f + 50f) - 0.5f) * 0.9f;
-        float flat = Smooth(9f, 3f, DistanceToPath(ForestPath, x, z));
-        float mesa = Smooth(13f, 11.5f, Mathf.Abs(x - ForestMesa.x)) * Smooth(11f, 9.5f, Mathf.Abs(z - ForestMesa.y));
-        float streamDistance = Mathf.Abs(x + 14f);
-        if (z > 151f)
-        {
-            flat = Mathf.Max(flat, Smooth(13f, 7f, streamDistance));
-        }
-
-        float h = ForestLow + hills * (1f - Mathf.Max(flat, mesa));
-
-        // 2. Muralla de roca en z = 125, con un paso en x = 5 (lo cierra el zarzal).
-        h += Mathf.Exp(-Mathf.Pow((z - 125f) / 2.4f, 2f)) * 8f * Smooth(2.5f, 4.5f, Mathf.Abs(x - 5f));
-
-        // 3. Río: una zanja de 3.6 m bajo el nivel del agua.
-        float riverDistance = Mathf.Abs(z - ForestRiverZ(x));
-        if (riverDistance < 7f)
-        {
-            h = Mathf.Lerp(-3.6f, h, Smooth(3.5f, 7f, riverDistance));
-        }
-
-        // 4. Meseta del norte (barranco en z = 149) y, sobre ella, el arroyo y el claro alto.
-        h += Smooth(148f, 150.5f, z) * ForestPlateauRise;
-        if (z > 151f && streamDistance < 6.5f)
-        {
-            // Orillas tendidas (3 m de bajada en 5 m): cuando el arroyo se seca, el cauce se cruza caminando.
-            h = Mathf.Lerp(ForestLow + ForestPlateauRise - 3f, h, Smooth(1.5f, 6.5f, streamDistance));
-        }
-
-        h += mesa * ForestMesaRise;
-
-        // 5. Montes en los bordes: cierran el mapa.
-        h += (Smooth(56f, 70f, Mathf.Abs(x)) + Smooth(-22f, -32f, z) + Smooth(226f, 238f, z)) * 16f;
-        return h;
-    }
-
-    private static Vector3 ForestPoint(float x, float z, float lift = 0f)
-    {
-        return new Vector3(x, ForestHeight(x, z) + lift, z);
-    }
-
-    // True si en (x, z) se puede plantar algo: lejos del camino, del agua, de los barrancos y de las piezas del nivel.
-    private static bool ForestIsFree(float x, float z, float pathMargin)
-    {
-        if (DistanceToPath(ForestPath, x, z) < pathMargin || Mathf.Abs(z - ForestRiverZ(x)) < 9f)
-        {
-            return false;
-        }
-
-        if ((z > 150f && Mathf.Abs(x + 14f) < 7.5f) || Mathf.Abs(z - 149.5f) < 3.5f || (Mathf.Abs(z - 125f) < 4f && Mathf.Abs(x - 5f) < 9f))
-        {
-            return false;
-        }
-
-        if (Mathf.Abs(x - ForestMesa.x) < 16f && Mathf.Abs(z - ForestMesa.y) < 14f)
-        {
-            return false;
-        }
-
-        return Vector2.Distance(new Vector2(x, z), ForestHollowTree) > 10f && z > -28f && z < 232f && Mathf.Abs(x) < 66f;
-    }
+    private static RealMaterials cityReal;
+    private static CityMaterials cityMaterials;
 
     [MenuItem("Fragmento/Construir Nivel 6")]
     public static void BuildNivel6()
@@ -139,11 +33,13 @@ public static partial class FragmentoSceneBuilder
 
     private static LevelTheme CreateNivel6Theme(Materials materials)
     {
-        forestReal = CreateRealMaterials(new Color(0.85f, 0.95f, 0.75f), new Color(0.8f, 1f, 0.75f));
-        // El pedestal del núcleo y el portal usan estos materiales: aquí son de piedra de verdad.
-        materials.Ruin = forestReal.StoneWall;
-        materials.Stone = forestReal.Rock;
-        materials.StoneTop = forestReal.Rock;
+        cityReal = CreateRealMaterials(new Color(0.6f, 0.7f, 0.55f), new Color(0.6f, 0.75f, 0.55f));
+        cityMaterials = CreateCityMaterials();
+        materials.Ruin = cityMaterials.Roof;
+        materials.Stone = cityMaterials.Roof;
+        materials.StoneTop = cityMaterials.Roof;
+        materials.PlatformOff = cityMaterials.Steel;
+        materials.PlatformOn = cityMaterials.CraneYellow;
 
         return new LevelTheme
         {
@@ -152,316 +48,300 @@ public static partial class FragmentoSceneBuilder
             NextScenePath = Nivel07ScenePath,
             FilePrefix = "N6_",
             KaelPrefabName = "Kael_Nivel6",
-            KaelStage = 6,
-            FragmentFiles = new[] { "Claro", "Zarzal", "Liana", "Arroyo", "Tronco", "Raiz", "Nucleo" },
+            Appearance = PlayerAppearance.Ciudad,
+            EndTitle = "La Mirada del Asfalto",
+            EndSubtitle = "Te sentías observado y diminuto entre el concreto. Querías huir de las miradas.",
+            FragmentFiles = new[] { "Avenida", "Cable", "Forjado", "Antena", "Grua", "Balcon", "Nucleo" },
             FragmentTitles = new[]
             {
-                "Fragmento del Claro", "Fragmento del Zarzal", "Fragmento de la Liana", "Fragmento del Arroyo",
-                "Fragmento del Tronco", "Fragmento de la Raíz", "Fragmento del Núcleo",
+                "Fragmento de la Avenida", "Fragmento del Cable", "Fragmento del Forjado", "Fragmento de la Antena",
+                "Fragmento de la Grúa", "Fragmento del Balcón", "Fragmento del Núcleo",
             },
             FragmentMessages = new[]
             {
-                "Un árbol muerto cruje y cae sobre el río: ya hay puente.",
-                "El zarzal de la muralla se hunde y las luciérnagas marcan el sendero.",
-                "Lianas trepan por el barranco. Camina contra ellas para subir.",
-                "El arroyo de la meseta se seca: se puede cruzar por el cauce.",
-                "El gran árbol hueco se abre.",
-                "Las raíces del gran árbol forman una escalera hacia el claro alto.",
-                "El Núcleo de la Realidad vuelve a brillar.",
+                "Una escalera de incendios baja por la fachada. Camina contra ella para subir.",
+                "Se tensa un cable entre las azoteas. Acércate al poste para colgarte.",
+                "El montacargas de la obra se pone en marcha.",
+                "Otro cable cruza la avenida hacia la azotea del este.",
+                "La grúa gira su brazo hacia la torre.",
+                "Una escalera aparece en la fachada de la torre.",
+                "El Núcleo de la Realidad vuelve a brillar sobre la ciudad.",
             },
-            EventIds = new[] { "arbol_1", "zarzal_2", "lianas_3", "arroyo_4", "tronco_5", "raices_6", "nucleo_7" },
-            Growth = forestReal.Bark,
-            Accent = forestReal.Flame,
-            Background = new Color(0.42f, 0.32f, 0.34f),
-            FogColor = new Color(0.42f, 0.32f, 0.34f),
+            EventIds = new[] { "escalera_1", "tirolina_2", "montacargas_3", "tirolina_4", "grua_5", "escalera_6", "nucleo_7" },
+            Growth = cityMaterials.Steel,
+            Accent = cityMaterials.Neon,
+            Background = new Color(0.05f, 0.07f, 0.12f),
+            FogColor = new Color(0.06f, 0.08f, 0.13f),
             FogDensity = 0.011f,
-            SunColor = new Color(1f, 0.62f, 0.36f),
-            SunIntensity = 1.7f,
-            SunEuler = new Vector3(11f, -40f, 0f),
-            AmbientSky = new Color(0.52f, 0.46f, 0.64f),
-            AmbientEquator = new Color(0.5f, 0.38f, 0.34f),
-            AmbientGround = new Color(0.08f, 0.1f, 0.07f),
+            SunColor = new Color(0.55f, 0.65f, 0.9f),
+            SunIntensity = 0.4f,
+            SunEuler = new Vector3(32f, 155f, 0f),
+            AmbientSky = new Color(0.14f, 0.17f, 0.28f),
+            AmbientEquator = new Color(0.1f, 0.11f, 0.16f),
+            AmbientGround = new Color(0.05f, 0.05f, 0.06f),
             ZoneLightColor = Color.white,
-            VolumeFilter = new Color(1f, 0.96f, 0.92f),
-            KillY = -40f,
-            Spawn = ForestPoint(0f, -18f, 0.05f),
+            VolumeFilter = new Color(0.95f, 0.97f, 1f),
+            KillY = -30f,
+            Stars = true,
+            Spawn = new Vector3(0f, 0.05f, -24f),
             Zones = new ZoneInfo[0],
             RespawnAtCheckpoint = true,
-            CreateKael = m => CreateHumanKaelPrefab(m, forestReal, "Kael_Nivel6", 6),
-            TuneVolume = profile => TuneRealVolume(profile, 16f, -4f, -0.1f, 55f),
-            BuildLayout = BuildBosqueLayout,
+            CreateKael = m => CreateHumanKaelPrefab(m, cityReal, "Kael_Nivel6", PlayerAppearance.Ciudad),
+            TuneVolume = profile => TuneRealVolume(profile, -18f, -12f, 0.15f, 65f),
+            BuildLayout = BuildCiudadLayout,
         };
     }
 
-    private static void BuildBosqueLayout(LevelContext context)
+    private static void BuildCiudadLayout(LevelContext context)
     {
         Transform level = context.Level;
         Materials materials = context.Materials;
-        RealMaterials real = forestReal;
-        System.Random rng = new System.Random(6);
-        float plateau = ForestLow + ForestPlateauRise;          // 8
-        float mesaTop = plateau + ForestMesaRise;               // 13
+        RealMaterials real = cityReal;
+        CityMaterials city = cityMaterials;
+        System.Random rng = new System.Random(8);
 
-        ConfigureRealSky("CieloCrepusculo", new Color(0.66f, 0.42f, 0.55f), new Color(0.2f, 0.16f, 0.16f), 2.4f, 1.15f, 0.06f);
-
+        ConfigureRealSky("CieloNoche", new Color(0.18f, 0.22f, 0.38f), new Color(0.04f, 0.04f, 0.05f), 0.35f, 0.16f, 0.025f);
         new GameObject("Pistas del nivel").AddComponent<LevelHint>().Setup(
-            "Mantén Shift para correr. Los lobos te oyen si corres.",
-            "Pulsa F para lanzar un Pulso de luz: enciende faros y aturde a los lobos.",
-            "La hierba alta te esconde si caminas. Un faro encendido es refugio y punto de regreso.");
+            "Los reflectores te matan si te ven un segundo: escóndete tras coches y muros.",
+            "Pulsa F cerca de un reflector o un dron para cegarlo. Enciende farolas para reaparecer en ellas.",
+            "Para tomar una tirolina, acércate a su poste.");
 
-        // ================= TERRENO =================
-        Rect area = Rect.MinMaxRect(-72f, -34f, 72f, 240f);
-        Mesh terrainMesh = SaveMesh(BuildTerrainMesh(area, 2f, ForestHeight), "TerrenoBosque");
-        MakeStatic(CreateMeshObject("Terreno", level, terrainMesh, Vector3.zero, true, real.Grass));
-        for (int i = 0; i < ForestStretches.Length; i++)
+        // ================= CALLE =================
+        CreateRealBlock("Asfalto", level, new Vector3(0f, -0.5f, 70f), new Vector3(260f, 1f, 340f), city.Asphalt);
+        CreateRealBlock("Acera este", level, new Vector3(9f, 0.1f, 45f), new Vector3(4f, 0.2f, 175f), city.Sidewalk);
+        CreateRealBlock("Acera oeste", level, new Vector3(-9f, 0.1f, 45f), new Vector3(4f, 0.2f, 175f), city.Sidewalk);
+        for (float z = -36f; z < 128f; z += 6f)
         {
-            Mesh trail = SaveMesh(BuildRibbonMesh(ForestStretches[i], 2.6f, ForestHeight, 0.05f), "SenderoBosque" + (i + 1));
-            NoShadow(CreateMeshObject("Sendero " + (i + 1), level, trail, Vector3.zero, false, real.Dirt));
+            NoShadow(CreateRealBlock("Linea central", level, new Vector3(0f, 0.01f, z), new Vector3(0.18f, 0.02f, 3f), city.Line, false));
         }
-        CreatePathMarkers(level, ForestStretches, ForestHeight);
-
-        // Paredes invisibles: los barrancos y la muralla no se pueden escalar a saltos, y el mapa tiene borde.
-        CreateInvisibleWall(level, "Pared del barranco", new Vector3(0f, 2.5f, 149.6f), new Vector3(144f, 7f, 2f));
-        CreateInvisibleWall(level, "Pared de la muralla oeste", new Vector3(-34f, 4f, 125f), new Vector3(72.4f, 10f, 1.6f));
-        CreateInvisibleWall(level, "Pared de la muralla este", new Vector3(39f, 4f, 125f), new Vector3(62.4f, 10f, 1.6f));
-        CreateInvisibleWall(level, "Borde oeste", new Vector3(-63f, 15f, 100f), new Vector3(2f, 50f, 280f));
-        CreateInvisibleWall(level, "Borde este", new Vector3(63f, 15f, 100f), new Vector3(2f, 50f, 280f));
-        CreateInvisibleWall(level, "Borde sur", new Vector3(0f, 15f, -28f), new Vector3(140f, 50f, 2f));
-        CreateInvisibleWall(level, "Borde norte", new Vector3(0f, 15f, 232f), new Vector3(140f, 50f, 2f));
-        float mesaWallY = (mesaTop - 0.25f + 5f) / 2f, mesaWallHeight = mesaTop - 0.25f - 5f;
-        CreateInvisibleWall(level, "Pared del claro sur", new Vector3(ForestMesa.x, mesaWallY, ForestMesa.y - 10.3f), new Vector3(25f, mesaWallHeight, 1.5f));
-        CreateInvisibleWall(level, "Pared del claro norte", new Vector3(ForestMesa.x, mesaWallY, ForestMesa.y + 10.3f), new Vector3(25f, mesaWallHeight, 1.5f));
-        CreateInvisibleWall(level, "Pared del claro oeste", new Vector3(ForestMesa.x - 12.3f, mesaWallY, ForestMesa.y), new Vector3(1.5f, mesaWallHeight, 22f));
-        CreateInvisibleWall(level, "Pared del claro este", new Vector3(ForestMesa.x + 12.3f, mesaWallY, ForestMesa.y), new Vector3(1.5f, mesaWallHeight, 22f));
-
-        // ================= AGUA =================
-        // Río: caer en él ahoga (TideWater sin marea: solo comprueba si Kael quedó bajo la superficie).
-        GameObject river = CreateWaterSheet(level, "Rio", new Vector3(0f, -1.3f, 86f), new Vector2(150f, 24f), new Vector2(0.06f, 0f), real);
-        river.AddComponent<TideWater>().Setup(0f);
-
-        // Arroyo de la meseta: corre de norte a sur y cae por el barranco. El fragmento 4 lo seca.
-        GameObject stream = CreateWaterSheet(level, "Arroyo", new Vector3(-14f, plateau - 0.6f, 192f), new Vector2(12f, 86f), new Vector2(0f, 0.1f), real);
-        GameObject drown = new GameObject("Zona de ahogo");
-        drown.transform.SetParent(stream.transform, false);
-        drown.transform.position = new Vector3(-14f, plateau - 3f, 192f);
-        BoxCollider drownBox = drown.AddComponent<BoxCollider>();
-        drownBox.size = new Vector3(8.6f, 3.8f, 86f); // la cara de arriba queda 1.1 m bajo la orilla
-        drownBox.isTrigger = true;
-        drown.AddComponent<KillZone>();
-        GameObject streamFall = CreateRealBlock("Cascada del arroyo", level, new Vector3(-14f, 4f, 148.4f), new Vector3(7f, 7.4f, 0.3f), real.Water, false);
-        streamFall.AddComponent<UvScroll>().Setup(new Vector2(0f, 0.6f));
-        streamFall.transform.SetParent(stream.transform, true); // se va con el arroyo al secarse
-
-        // ================= FRAGMENTOS =================
-        context.Fragment(1, ForestPoint(8f, 20f, 1.3f));        // pradera, a la vista desde el inicio
-        context.Fragment(2, ForestPoint(-44f, 112f, 1.3f));     // arboleda del oeste, con lobos
-        context.Fragment(3, ForestPoint(31f, 141f, 1.3f));      // hondonada, al pie del barranco
-        context.Fragment(4, ForestPoint(10f, 167f, 1.3f));      // meseta
-        context.Fragment(5, ForestPoint(-26f, 170f, 1.3f));     // al otro lado del arroyo
-        context.Fragment(6, ForestPoint(ForestHollowTree.x, ForestHollowTree.y, 1.3f)); // dentro del árbol hueco
-        context.Fragment(7, new Vector3(ForestMesa.x, mesaTop + 1.3f, ForestMesa.y - 5f)); // claro alto
-
-        // ================= EVENTOS =================
-
-        // 1. Árbol muerto en la orilla sur: cae hacia el norte y su tronco (16 m) queda de puente.
-        Vector3 treeBase = ForestPoint(-22f, 75.5f, -0.25f);
-        GameObject deadTree = new GameObject("Arbol puente");
-        deadTree.transform.position = treeBase;
-        Transform pivot = CreatePivot("Pivote", deadTree.transform, Vector3.zero);
-        MeshBuilder log = new MeshBuilder();
-        AddTrunk(log, Vector3.zero, Vector3.up, 16.5f, 0.75f, 0.6f, 12, 0f, rng);
-        GameObject trunk = CreateMeshObject("Tronco", pivot, SaveMesh(log.ToMesh(false), "TroncoPuente"), treeBase, false, real.Bark);
-        BoxCollider trunkBox = trunk.AddComponent<BoxCollider>();
-        trunkBox.center = new Vector3(0f, 8.25f, 0f);
-        trunkBox.size = new Vector3(1.3f, 16.5f, 1.3f); // tumbado, la cara de arriba es plana: se camina bien
-        FallingTreeBridge fall = deadTree.AddComponent<FallingTreeBridge>();
-        fall.Setup(pivot, 90f);
-        SetEventId(fall, "arbol_1");
-
-        // 2. Zarzal que cierra el paso de la muralla; se hunde. A la vez despierta un enjambre de luciérnagas.
-        GameObject brambles = CreateRealBlock("Zarzal", level, ForestPoint(5f, 125f, 2.7f), new Vector3(5.8f, 5.6f, 2.2f), real.Shadow);
-        for (int i = 0; i < 26; i++)
-        {
-            Vector3 local = new Vector3(Mathf.Lerp(-2.7f, 2.7f, (float)rng.NextDouble()), Mathf.Lerp(-2.6f, 2.8f, (float)rng.NextDouble()), (rng.Next(2) == 0 ? -1f : 1f) * 1.15f);
-            NoShadow(CreateVisualPart("Espina", brambles.transform, PrimitiveType.Cube, local, new Vector3(0.1f, 0.1f, 0.9f),
-                new Vector3((float)rng.NextDouble() * 60f - 30f, (float)rng.NextDouble() * 60f - 30f, 0f), materials.Enemy));
-        }
-        GameObject bramblesEvent = CreateMoveEvent("Zarzal de la muralla", "zarzal_2", brambles.transform, Vector3.down * 6.2f, Vector3.zero, 2.2f);
-
-        GameObject swarm = new GameObject("Enjambre");
-        swarm.transform.SetParent(level, false);
-        Vector2[] glowPoints = { new Vector2(5f, 132f), new Vector2(20f, 140f), new Vector2(28f, 153f), new Vector2(15f, 165f), new Vector2(-9f, 174f), new Vector2(-28f, 176f) };
-        foreach (Vector2 glow in glowPoints)
-        {
-            CreateZoneLight(swarm.transform, ForestPoint(glow.x, glow.y, 2.5f), new Color(0.9f, 1f, 0.5f), 9f, 2.2f);
-        }
-        CreateMotes("Luciernagas del sendero", swarm.transform, new Vector3(0f, plateau - 2f, 155f), new Vector3(70f, 9f, 60f), materials.Star, new Color(2.2f, 2.4f, 0.8f, 1f), 400, 70f, 0.14f, 0.01f);
-        CreateActivator("Enjambre de luciernagas", "zarzal_2", swarm);
-
-        // 3. Lianas en el barranco (pared que mira al sur): suben de la hondonada (y 1) a la meseta (y 8).
-        CreateRealBlock("Roca del barranco", level, new Vector3(28f, 3.4f, 149.3f), new Vector3(8f, 7f, 2.4f), real.Rock);
-        GameObject vines = CreateClimb(level, "Lianas del barranco", ForestPoint(28f, 148.05f), plateau - ForestLow + 0.4f, Vector3.back, false, real);
-        GameObject vinesEvent = CreateActivator("Lianas", "lianas_3", vines);
-
-        // 4. El arroyo se seca: el agua (y su zona de ahogo) baja 3 m, por debajo del cauce.
-        GameObject streamEvent = CreateMoveEvent("Arroyo que se seca", "arroyo_4", stream.transform, Vector3.down * 3f, Vector3.zero, 3f);
-
-        // 5. Árbol hueco gigante: anillo de 12 tablas de corteza; la del este es la puerta, que se hunde.
-        Vector3 hollow = ForestPoint(ForestHollowTree.x, ForestHollowTree.y);
-        GameObject giant = new GameObject("Arbol hueco");
-        giant.transform.SetParent(level, false);
-        Transform door = null;
-        for (int k = 0; k < 12; k++)
-        {
-            float angle = k * Mathf.PI / 6f;
-            Vector3 radial = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
-            Quaternion facing = Quaternion.LookRotation(radial, Vector3.up);
-            if (k == 0)
-            {
-                door = CreateRealBlock("Puerta del arbol", giant.transform, hollow + radial * 4.2f + Vector3.up * 1.6f, new Vector3(2.35f, 3.4f, 0.7f), real.Bark).transform;
-                door.rotation = facing;
-                CreateRealBlock("Dintel del arbol", giant.transform, hollow + radial * 4.2f + Vector3.up * 7.2f, new Vector3(2.35f, 7.8f, 0.8f), real.Bark).transform.rotation = facing;
-            }
-            else
-            {
-                float plankHeight = 11f + (float)rng.NextDouble() * 2.5f;
-                CreateRealBlock("Corteza " + k, giant.transform, hollow + radial * 4.2f + Vector3.up * (plankHeight / 2f - 0.3f), new Vector3(2.35f, plankHeight, 0.8f), real.Bark).transform.rotation = facing;
-            }
-        }
-        MeshBuilder canopy = new MeshBuilder(), roots = new MeshBuilder();
         for (int i = 0; i < 7; i++)
         {
-            float angle = i * Mathf.PI * 2f / 7f;
-            Vector3 around = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
-            AddBlob(canopy, around * 6f + Vector3.up * (14f + (i % 2) * 3f), new Vector3(6f, 4.5f, 6f), 0.3f, 300f + i * 9f, 8);
-            if (i != 0)
-            {
-                AddTrunk(roots, around * 4f + Vector3.up * 1.6f, (around + Vector3.down * 0.45f).normalized, 4.5f, 0.75f, 0.2f, 7, 0.05f, rng);
-            }
-        }
-        AddBlob(canopy, Vector3.up * 18f, new Vector3(8f, 5f, 8f), 0.3f, 390f, 9);
-        NoShadow(CreateMeshObject("Copa gigante", giant.transform, SaveMesh(canopy.ToMesh(true), "CopaGigante"), hollow, false, real.Leaves));
-        CreateMeshObject("Raices gigantes", giant.transform, SaveMesh(roots.ToMesh(false), "RaicesGigantes"), hollow, false, real.Bark);
-        CreateZoneLight(giant.transform, hollow + Vector3.up * 3f, new Color(1f, 0.8f, 0.5f), 7f, 2.5f);
-        GameObject doorEvent = CreateMoveEvent("Arbol hueco que se abre", "tronco_5", door, Vector3.down * 3.6f, Vector3.zero, 2.5f);
-
-        // 6. Escalera de raíces: seis escalones de 0.8 m, del pie del árbol (y 8) al claro alto (y 13).
-        Vector3[] steps = new Vector3[6];
-        for (int i = 0; i < steps.Length; i++)
-        {
-            steps[i] = new Vector3(ForestMesa.x, plateau + 0.8f * (i + 1), 190.2f + 2.3f * i);
-        }
-        GameObject stairs = CreateStepChain("Escalera de raices", "raices_6", real.Bark, new Vector3(3.2f, 0.5f, 2.2f), steps);
-
-        // 7. Núcleo y portal en el claro alto.
-        GameObject core = CreateCoreAndPortal(materials, CoreOffset(new Vector3(ForestMesa.x, mesaTop, ForestMesa.y)));
-
-        ConfigureEvent(deadTree, trunk.transform, real.Flame);
-        ConfigureEvent(bramblesEvent, brambles.transform, real.Flame);
-        ConfigureEvent(vinesEvent, vines.transform, real.Flame);
-        ConfigureEvent(streamEvent, stream.transform, real.Flame);
-        ConfigureEvent(doorEvent, door, real.Flame);
-        ConfigureEvent(stairs, stairs.transform.GetChild(2), real.Flame);
-        ConfigureEvent(core, core.transform.Find("Nucleo"), materials.Core);
-
-        // ================= FAROS (se encienden con el Pulso; refugio y reaparición) =================
-        CreateBeacon(level, "Faro del claro", ForestPoint(4f, -14f), 7f, true, "", false, real, materials);
-        CreateBeacon(level, "Faro del rio", ForestPoint(-17f, 98f), 7f, false, "", false, real, materials);
-        CreateBeacon(level, "Faro de la meseta", ForestPoint(24f, 157f), 7f, false, "", false, real, materials);
-        CreateBeacon(level, "Faro del gran arbol", ForestPoint(-29f, 189f), 7f, false, "", false, real, materials);
-
-        // ================= LOBOS DE SOMBRA =================
-        float[,] dens =
-        {
-            { -14f, 45f, 8f }, { 14f, 42f, 8f },                       // pradera
-            { -44f, 106f, 6f }, { -38f, 116f, 6f },                    // arboleda del fragmento 2
-            { 18f, 133f, 6f }, { 30f, 137f, 5f }, { -8f, 138f, 7f },   // hondonada
-            { 12f, 170f, 6f }, { -2f, 160f, 6f },                      // meseta
-            { -30f, 171f, 5f },                                        // junto al gran árbol
-        };
-        for (int i = 0; i < dens.GetLength(0); i++)
-        {
-            CreateShadowWolf(level, "Lobo de sombra " + (i + 1), ForestPoint(dens[i, 0], dens[i, 1]), dens[i, 2], real);
+            NoShadow(CreateRealBlock("Paso de cebra", level, new Vector3(-6f + i * 2f, 0.01f, -4f), new Vector3(1f, 0.02f, 4f), city.Line, false));
         }
 
-        // ================= HIERBA =================
-        // Hierba alta (esconde): cuatro parches junto a las zonas de lobos.
-        Rect[] tall =
+        // Coches, autobús y barreras: la cobertura frente a los reflectores de la avenida.
+        CreateBus(level, "Autobus", new Vector3(2.5f, 0f, 31f), 2f, city);
+        float[,] cars = { { -4f, 5f, 10f }, { 4f, 14f, -8f }, { -4.5f, 19f, 170f }, { -3f, 52f, 170f }, { 3.5f, 66f, 3f }, { -4f, 80f, 25f }, { 4.5f, 95f, 180f }, { -3.5f, 112f, -15f } };
+        for (int i = 0; i < cars.GetLength(0); i++)
         {
-            Rect.MinMaxRect(-24f, 24f, -6f, 58f), Rect.MinMaxRect(4f, 30f, 22f, 52f),
-            Rect.MinMaxRect(-52f, 100f, -32f, 120f), Rect.MinMaxRect(8f, 128f, 34f, 145f),
-        };
-        for (int i = 0; i < tall.Length; i++)
+            CreateCar(level, "Coche " + (i + 1), new Vector3(cars[i, 0], 0f, cars[i, 1]), cars[i, 2], city.CarPaints[i % city.CarPaints.Length], city);
+        }
+        CreateRealBlock("Barrera 1", level, new Vector3(-4.5f, 0.5f, 26f), new Vector3(2.4f, 1f, 0.6f), city.Roof);
+        CreateRealBlock("Barrera 2", level, new Vector3(-1f, 0.5f, -10f), new Vector3(2.4f, 1f, 0.6f), city.Roof);
+
+        // Farolas de sodio rotas (solo ambiente; las que sirven de refugio son las "Farola" con Beacon).
+        float[,] sodium = { { 7.6f, -12f }, { -7.6f, 18f }, { 7.6f, 72f }, { -7.6f, 102f } };
+        for (int i = 0; i < sodium.GetLength(0); i++)
         {
-            CreateGrassPatch(level, "Hierba alta " + (i + 1), tall[i], 1500, 1.5f, ForestHeight, (x, z) => DistanceToPath(ForestPath, x, z) > 1.2f, real.GrassBlades, 60 + i, true);
+            Vector3 foot = new Vector3(sodium[i, 0], 0.2f, sodium[i, 1]);
+            CreateRealBlock("Poste de sodio", level, foot + Vector3.up * 3f, new Vector3(0.18f, 6f, 0.18f), city.Steel, false);
+            CreateZoneLight(level, foot + new Vector3(-Mathf.Sign(foot.x) * 1.2f, 5.8f, 0f), new Color(1f, 0.6f, 0.25f), 16f, 5f);
+            NoShadow(CreateVisualPart("Lampara de sodio", level, PrimitiveType.Cube, foot + new Vector3(-Mathf.Sign(foot.x) * 1.2f, 5.9f, 0f), new Vector3(0.6f, 0.15f, 0.3f), Vector3.zero, real.Flame));
         }
 
-        // Hierba corta por todo el bosque, en seis franjas (cada franja es una sola malla).
+        // ================= EDIFICIOS DEL RECORRIDO =================
+        // A (este): 12 m. B (oeste): 8 m, con el forjado central hundido. C (oeste): 18 m. D (este): 14 m. E (torre): 26 m.
+        CreateCityBuilding(level, "Edificio A", Rect.MinMaxRect(11f, 40f, 27f, 60f), 12f, city.FacadeWarm, city, 1 | 2 | 4, rng);
+        CreateCityBuilding(level, "Edificio B sur", Rect.MinMaxRect(-27f, 64f, -11f, 74f), 8f, city.Brick, city, 1 | 4 | 8, rng);
+        CreateCityBuilding(level, "Edificio B hundido", Rect.MinMaxRect(-27f, 74f, -11f, 80f), 2f, city.Brick, city, 0, rng);
+        CreateCityBuilding(level, "Edificio B norte", Rect.MinMaxRect(-27f, 80f, -11f, 84f), 8f, city.Brick, city, 4 | 8, rng);
+        CreateCityBuilding(level, "Edificio C", Rect.MinMaxRect(-24f, 92f, -6f, 112f), 18f, city.Facade, city, 2 | 8, rng);
+        CreateCityBuilding(level, "Edificio D", Rect.MinMaxRect(12f, 100f, 30f, 122f), 14f, city.FacadeWarm, city, 1 | 4, rng);
+        CreateCityBuilding(level, "Torre E", Rect.MinMaxRect(-10f, 134f, 10f, 156f), 26f, city.Facade, city, 1 | 2 | 8, rng);
+
+        // Forjado hundido de B: escombros dentro y dos tablones que se hunden al pisarlos. Caer dentro mata.
         for (int i = 0; i < 6; i++)
         {
-            Rect band = Rect.MinMaxRect(-62f, -26f + i * 43f, 62f, -26f + (i + 1) * 43f);
-            CreateGrassPatch(level, "Hierba " + (i + 1), band, 3200, 0.55f, ForestHeight,
-                (x, z) => DistanceToPath(ForestPath, x, z) > 1.4f && Mathf.Abs(z - ForestRiverZ(x)) > 6.5f && !(z > 150f && Mathf.Abs(x + 14f) < 6.5f), real.GrassBlades, 70 + i, false);
+            CreateRealBlock("Escombro", level, new Vector3(-25f + i * 3f, 2.4f, 75f + (i % 3) * 2f), new Vector3(2f, 0.8f, 1.6f), city.Rubble, false).transform.rotation = Quaternion.Euler(0f, i * 37f, 12f);
         }
+        CreateCrumblingPlatform(level, "Tablon del forjado 1", new Vector3(-19f, 7.85f, 75.7f), new Vector3(3f, 0.3f, 2.4f), real.Planks);
+        CreateCrumblingPlatform(level, "Tablon del forjado 2", new Vector3(-19f, 7.85f, 78.6f), new Vector3(3f, 0.3f, 2.4f), real.Planks);
+        GameObject pit = new GameObject("Hueco del forjado");
+        pit.transform.SetParent(level, false);
+        pit.transform.position = new Vector3(-19f, 3.5f, 77f);
+        BoxCollider pitBox = pit.AddComponent<BoxCollider>();
+        pitBox.size = new Vector3(16f, 3f, 6f);
+        pitBox.isTrigger = true;
+        pit.AddComponent<KillZone>();
 
-        // ================= ÁRBOLES Y ROCAS =================
-        TreeModel[] pines = CreateTreeModels("Pino", 0, 3);
-        TreeModel[] oaks = CreateTreeModels("Roble", 1, 3);
-        TreeModel[] dead = CreateTreeModels("ArbolSeco", 2, 2);
-        Mesh[] rocks = CreateRockMeshes();
-        Transform forest = new GameObject("Bosque").transform;
-        forest.SetParent(level, false);
-        for (int i = 0; i < 560; i++)
+        // Balcón de la torre E (cara este, 14 m) con baranda al este y al norte.
+        CreateRealBlock("Balcon", level, new Vector3(14f, 13.75f, 138f), new Vector3(8f, 0.5f, 8f), city.Roof);
+        CreateRealBlock("Baranda este", level, new Vector3(17.9f, 14.5f, 138f), new Vector3(0.12f, 1f, 8f), city.Steel);
+        CreateRealBlock("Baranda norte", level, new Vector3(14f, 14.5f, 141.9f), new Vector3(8f, 1f, 0.12f), city.Steel);
+        for (int i = 0; i < 2; i++)
         {
-            float x = Mathf.Lerp(-66f, 66f, (float)rng.NextDouble());
-            float z = Mathf.Lerp(-27f, 231f, (float)rng.NextDouble());
-            if (!ForestIsFree(x, z, 4.5f))
-            {
-                continue;
-            }
-
-            bool pine = z > 150f ? rng.NextDouble() < 0.8 : rng.NextDouble() < 0.3;
-            bool nearPath = DistanceToPath(ForestPath, x, z) < 16f;
-            float scale = 0.8f + (float)rng.NextDouble() * 0.6f;
-            if (rng.NextDouble() < 0.06)
-            {
-                PlaceTree(forest, dead, ForestPoint(x, z, -0.2f), scale, real.Bark, null, rng, nearPath);
-            }
-            else
-            {
-                PlaceTree(forest, pine ? pines : oaks, ForestPoint(x, z, -0.2f), scale, real.Bark, pine ? real.PineLeaves : real.Leaves, rng, nearPath);
-            }
+            CreateRealBlock("Mensula", level, new Vector3(14f, 12.5f, 135f + i * 6f), new Vector3(7.6f, 2f, 0.4f), city.Steel, false);
         }
 
-        for (int i = 0; i < 90; i++)
+        // Helipuerto: círculo y "H" pintados, y luces en el borde.
+        NoShadow(CreateVisualPart("Circulo del helipuerto", level, PrimitiveType.Cylinder, new Vector3(0f, 26.07f, 145f), new Vector3(15f, 0.005f, 15f), Vector3.zero, city.Line));
+        NoShadow(CreateVisualPart("Fondo del helipuerto", level, PrimitiveType.Cylinder, new Vector3(0f, 26.075f, 145f), new Vector3(13.6f, 0.005f, 13.6f), Vector3.zero, city.Asphalt));
+        Material padLight = GetOrCreateMaterial("CiuLuzHelipuerto", new Color(0.3f, 0.5f, 1f), new Color(0.3f, 0.5f, 1f), 3f, 0.5f);
+        for (int i = 0; i < 12; i++)
         {
-            float x = Mathf.Lerp(-64f, 64f, (float)rng.NextDouble());
-            float z = Mathf.Lerp(-26f, 230f, (float)rng.NextDouble());
-            if (ForestIsFree(x, z, 3.2f))
+            float angle = i * Mathf.PI / 6f;
+            NoShadow(CreateVisualPart("Luz del helipuerto", level, PrimitiveType.Sphere, new Vector3(Mathf.Cos(angle) * 8f, 26.15f, 145f + Mathf.Sin(angle) * 8f), Vector3.one * 0.25f, Vector3.zero, padLight));
+        }
+
+        // ================= FRAGMENTOS =================
+        context.Fragment(1, new Vector3(-1.5f, 1.3f, 31f));     // a la sombra del autobús
+        context.Fragment(2, new Vector3(21f, 13.3f, 55f));      // azotea A
+        context.Fragment(3, new Vector3(-23f, 9.3f, 82.5f));    // azotea B, tras el forjado
+        context.Fragment(4, new Vector3(-12f, 19.3f, 108f));    // azotea C
+        context.Fragment(5, new Vector3(26f, 15.3f, 116f));     // azotea D
+        context.Fragment(6, new Vector3(12.5f, 15.3f, 136f));   // balcón de la torre
+        context.Fragment(7, new Vector3(0f, 27.3f, 140f));      // helipuerto
+
+        // ================= EVENTOS =================
+        // 1. Escalera de incendios en la fachada oeste del edificio A.
+        GameObject fireLadder = CreateClimb(level, "Escalera de incendios", new Vector3(11f, 0.2f, 44f), 11.8f, Vector3.left, true, real);
+        GameObject fireLadderEvent = CreateActivator("Escalera de incendios que baja", "escalera_1", fireLadder);
+
+        // 2. Tirolina de A (12 m) a B (8 m), sobre la avenida.
+        GameObject zipAB = CreateZipLine("Tirolina A-B", new Vector3(13f, 15.2f, 57f), new Vector3(-17f, 11.6f, 70f), city);
+        GameObject zipABEvent = CreateActivator("Cable A-B", "tirolina_2", zipAB);
+
+        // 3. Montacargas de obra: de la azotea B (8 m) a la C (18 m), con andamio alrededor.
+        GameObject lift = CreateRaft("Montacargas de obra", "montacargas_3", new Vector3(-15f, 7.7f, 87f), new Vector3(0f, 10f, 0f), 4f, false, materials);
+        for (int i = 0; i < 4; i++)
+        {
+            Vector3 pole = new Vector3(i % 2 == 0 ? -17.4f : -12.6f, 9.5f, i < 2 ? 84.6f : 89.4f);
+            CreateRealBlock("Andamio", level, pole, new Vector3(0.15f, 19f, 0.15f), city.CraneYellow, false);
+        }
+
+        // 4. Tirolina de C (18 m) a D (14 m).
+        GameObject zipCD = CreateZipLine("Tirolina C-D", new Vector3(-8f, 21.2f, 104f), new Vector3(20f, 17.2f, 110f), city);
+        GameObject zipCDEvent = CreateActivator("Cable C-D", "tirolina_4", zipCD);
+
+        // 5. Grúa: el brazo gira 90° y queda de puente entre la azotea D y el balcón de la torre.
+        CreateRealBlock("Mastil de la grua", level, new Vector3(16f, 7f, 129f), new Vector3(1.2f, 14f, 1.2f), city.CraneYellow);
+        GameObject jibRoot = new GameObject("Grua");
+        jibRoot.transform.position = new Vector3(16f, 14.1f, 129f);
+        jibRoot.transform.rotation = Quaternion.Euler(0f, 90f, 0f);
+        CreateRealBlock("Brazo", jibRoot.transform, jibRoot.transform.position, new Vector3(1.8f, 0.4f, 18f), city.CraneYellow).transform.localRotation = Quaternion.identity;
+        GameObject cab = CreateRealBlock("Cabina de la grua", jibRoot.transform, jibRoot.transform.position, new Vector3(1.6f, 1.6f, 1.6f), city.Steel, false);
+        cab.transform.localPosition = new Vector3(1.8f, 0.3f, 0f);
+        GameObject counterweight = CreateRealBlock("Contrapeso", jibRoot.transform, jibRoot.transform.position, new Vector3(1.6f, 1.2f, 2f), city.Roof, false);
+        counterweight.transform.localPosition = new Vector3(0f, -0.8f, -8f);
+        GameObject jibEvent = CreateMoveEvent("Grua que gira", "grua_5", jibRoot.transform, Vector3.zero, new Vector3(0f, -90f, 0f), 4f);
+
+        // 6. Escalera de la torre: del balcón (14 m) al helipuerto (26 m).
+        GameObject towerLadder = CreateClimb(level, "Escalera de la torre", new Vector3(10f, 14f, 140f), 12f, Vector3.right, true, real);
+        GameObject towerLadderEvent = CreateActivator("Escalera de la torre que aparece", "escalera_6", towerLadder);
+
+        // 7. Núcleo y portal en el helipuerto.
+        GameObject core = CreateCoreAndPortal(materials, CoreOffset(new Vector3(0f, 26f, 145f)));
+
+        ConfigureEvent(fireLadderEvent, fireLadder.transform, real.Flame);
+        ConfigureEvent(zipABEvent, zipAB.transform, real.Flame);
+        ConfigureEvent(lift, lift.transform, real.Flame);
+        ConfigureEvent(zipCDEvent, zipCD.transform, real.Flame);
+        ConfigureEvent(jibEvent, jibRoot.transform, real.Flame);
+        ConfigureEvent(towerLadderEvent, towerLadder.transform, real.Flame);
+        ConfigureEvent(core, core.transform.Find("Nucleo"), materials.Core);
+
+        // ================= REFLECTORES =================
+        CreateSearchlightTower(level, "Reflector de la avenida", new Vector3(12.5f, 0.2f, 12f), 9f, new Vector3(-2f, 0f, 22f), 35f, 0.1f, city);
+        CreateSearchlightTower(level, "Reflector de la escalera", new Vector3(-12.5f, 0.2f, 50f), 10f, new Vector3(8f, 0f, 45f), 25f, 0.08f, city);
+        CreateSearchlightTower(level, "Reflector de la azotea D", new Vector3(29f, 14f, 101.5f), 6f, new Vector3(18f, 14f, 116f), 35f, 0.12f, city);
+        CreateSearchDrone(level, "Dron vigia A", new[] { new Vector3(14f, 21f, 43f), new Vector3(24f, 21f, 43f), new Vector3(24f, 21f, 57f), new Vector3(14f, 21f, 57f) }, city);
+        CreateSearchDrone(level, "Dron vigia C", new[] { new Vector3(-21f, 27f, 95f), new Vector3(-9f, 27f, 95f), new Vector3(-9f, 27f, 109f), new Vector3(-21f, 27f, 109f) }, city);
+
+        // Cobertura en las azoteas: aparatos de aire acondicionado y depósitos de agua.
+        float[,] roofBoxes = { { 22f, 12f, 47f }, { 24f, 12f, 52f }, { -20f, 18f, 104f }, { -16f, 18f, 110f }, { 24f, 14f, 106f }, { 18f, 14f, 104f }, { -24f, 8f, 68f } };
+        for (int i = 0; i < roofBoxes.GetLength(0); i++)
+        {
+            Vector3 foot = new Vector3(roofBoxes[i, 0], roofBoxes[i, 1], roofBoxes[i, 2]);
+            CreateRealBlock("Aire acondicionado", level, foot + Vector3.up * 0.75f, new Vector3(2.2f, 1.5f, 2.2f), city.Steel);
+            NoShadow(CreateVisualPart("Rejilla", level, PrimitiveType.Cylinder, foot + Vector3.up * 1.52f, new Vector3(1.4f, 0.02f, 1.4f), Vector3.zero, city.Tire));
+        }
+        float[,] tanks = { { 24f, 12f, 58f }, { -9f, 18f, 94f }, { 28f, 14f, 120f } };
+        for (int i = 0; i < tanks.GetLength(0); i++)
+        {
+            Vector3 foot = new Vector3(tanks[i, 0], tanks[i, 1], tanks[i, 2]);
+            for (int leg = 0; leg < 4; leg++)
             {
-                float size = 0.5f + (float)rng.NextDouble() * 1.6f;
-                CreateRock(forest, rocks, ForestPoint(x, z, size * 0.15f), size, real.Rock, rng, size > 1.1f);
+                CreateRealBlock("Pata del deposito", level, foot + new Vector3(leg % 2 == 0 ? -1f : 1f, 1f, leg < 2 ? -1f : 1f), new Vector3(0.15f, 2f, 0.15f), city.Steel, false);
+            }
+            GameObject tank = CreateVisualPart("Deposito de agua", level, PrimitiveType.Cylinder, foot + Vector3.up * 3.3f, new Vector3(2.8f, 1.3f, 2.8f), Vector3.zero, real.DarkPlanks);
+            tank.AddComponent<CapsuleCollider>();
+        }
+
+        // ================= FAROLAS (refugio y reaparición) =================
+        CreateBeacon(level, "Farola de la salida", new Vector3(5f, 0f, -20f), 6f, true, "", true, real, materials);
+        CreateBeacon(level, "Farola de la avenida", new Vector3(-6f, 0f, 34f), 6f, false, "", true, real, materials);
+        CreateBeacon(level, "Farola de la azotea A", new Vector3(24f, 12f, 43f), 5f, false, "", true, real, materials);
+        CreateBeacon(level, "Farola de la azotea B", new Vector3(-25f, 8f, 81.5f), 4f, false, "", true, real, materials);
+        CreateBeacon(level, "Farola de la azotea C", new Vector3(-22f, 18f, 95f), 5f, false, "", true, real, materials);
+        CreateBeacon(level, "Farola de la azotea D", new Vector3(28f, 14f, 103f), 5f, false, "", true, real, materials);
+        CreateBeacon(level, "Farola del balcon", new Vector3(17f, 14f, 135f), 4f, false, "", true, real, materials);
+
+        // ================= CAMINO (para las pruebas) =================
+        CreateFlatPathMarkers(level, new[]
+        {
+            new[] { new Vector3(0f, 0f, -24f), new Vector3(-2f, 0f, 20f), new Vector3(-2f, 0f, 40f), new Vector3(6f, 0f, 44f), new Vector3(10.1f, 0.2f, 44f) },
+            new[] { new Vector3(12.5f, 12f, 44f), new Vector3(19f, 12f, 50f), new Vector3(13f, 12f, 57f) },
+            new[] { new Vector3(-17f, 8f, 70f), new Vector3(-19f, 8f, 73.6f) },
+            new[] { new Vector3(-19f, 8f, 80.3f), new Vector3(-15f, 8f, 83.6f) },
+            new[] { new Vector3(-15f, 18f, 92.5f), new Vector3(-12f, 18f, 100f), new Vector3(-8f, 18f, 104f) },
+            new[] { new Vector3(20f, 14f, 110f), new Vector3(16f, 14f, 120f) },
+            new[] { new Vector3(16f, 14f, 134.5f), new Vector3(12f, 14f, 140f), new Vector3(10.8f, 14f, 140f) },
+            new[] { new Vector3(8.5f, 26f, 140f), new Vector3(5f, 26f, 147f) },
+        });
+
+        // ================= RESTO DE LA CIUDAD =================
+        Material[] facades = { city.Facade, city.FacadeWarm, city.Brick };
+        Rect[] lots =
+        {
+            Rect.MinMaxRect(12f, -40f, 32f, -22f), Rect.MinMaxRect(15f, -20f, 32f, 6f), Rect.MinMaxRect(12f, 16f, 32f, 37f), Rect.MinMaxRect(12f, 62f, 32f, 97f),
+            Rect.MinMaxRect(-32f, -40f, -12f, -22f), Rect.MinMaxRect(-32f, -20f, -12f, 4f), Rect.MinMaxRect(-32f, 6f, -12f, 28f), Rect.MinMaxRect(-32f, 30f, -12f, 44f),
+            Rect.MinMaxRect(-34f, 46f, -15f, 62f), Rect.MinMaxRect(-34f, 114f, -12f, 132f), Rect.MinMaxRect(27f, 124f, 38f, 158f), Rect.MinMaxRect(-34f, 136f, -13f, 160f),
+        };
+        for (int i = 0; i < lots.Length; i++)
+        {
+            float height = 10f + (float)rng.NextDouble() * 20f;
+            GameObject building = CreateCityBuilding(level, "Edificio " + (i + 1), lots[i], height, facades[i % facades.Length], city, 15, rng);
+            if (i % 3 == 1)
+            {
+                // Ruina: un trozo de la última planta caído y escombros en la azotea.
+                Vector3 top = new Vector3(lots[i].center.x, height, lots[i].center.y);
+                CreateRealBlock("Planta rota", building.transform, top + new Vector3(lots[i].width * 0.2f, 1.6f, 0f), new Vector3(lots[i].width * 0.4f, 3.2f, lots[i].height * 0.5f), facades[i % facades.Length], false)
+                    .transform.rotation = Quaternion.Euler(0f, 0f, 9f);
+            }
+
+            if (i % 2 == 0)
+            {
+                // Hiedra que baja por la fachada que da a la avenida.
+                float x = lots[i].center.x > 0f ? lots[i].xMin - 0.05f : lots[i].xMax + 0.05f;
+                for (int k = 0; k < 3; k++)
+                {
+                    float z = Mathf.Lerp(lots[i].yMin + 2f, lots[i].yMax - 2f, (k + 0.5f) / 3f);
+                    float length = height * (0.4f + (float)rng.NextDouble() * 0.5f);
+                    NoShadow(CreateRealBlock("Hiedra", building.transform, new Vector3(x, height - length / 2f, z), new Vector3(0.06f, length, 1.8f + (float)rng.NextDouble()), real.Leaves, false));
+                }
             }
         }
 
-        // Rocas a los lados del zarzal y en las orillas del río: dan forma a los pasos estrechos.
-        float[,] placed = { { 1.2f, 124f, 2.4f }, { 8.8f, 126f, 2.6f }, { -27f, 76f, 1.6f }, { -17f, 93f, 1.8f }, { 22f, 147f, 2f }, { 34f, 147f, 2.2f } };
-        for (int i = 0; i < placed.GetLength(0); i++)
+        // Letrero de neón verde en la fachada del edificio A (se ve desde la salida).
+        NoShadow(CreateRealBlock("Letrero", level, new Vector3(18f, 8f, 39.9f), new Vector3(6f, 1.4f, 0.1f), city.Neon, false));
+        CreateZoneLight(level, new Vector3(18f, 8f, 38f), new Color(0.2f, 1f, 0.45f), 10f, 3f);
+
+        // Rascacielos lejanos (sin colisión), recortados contra la niebla.
+        for (int i = 0; i < 22; i++)
         {
-            CreateRock(forest, rocks, ForestPoint(placed[i, 0], placed[i, 1], placed[i, 2] * 0.2f), placed[i, 2], real.Rock, rng, true);
+            float side = i % 2 == 0 ? -1f : 1f;
+            float height = 35f + (float)rng.NextDouble() * 60f;
+            Vector3 foot = i < 16 ? new Vector3(side * (48f + (float)rng.NextDouble() * 40f), 0f, Mathf.Lerp(-30f, 190f, (float)rng.NextDouble()))
+                                  : new Vector3(Mathf.Lerp(-60f, 60f, (float)rng.NextDouble()), 0f, 195f + (float)rng.NextDouble() * 40f);
+            GameObject skyscraper = CreateRealBlock("Rascacielos", level, foot + Vector3.up * height / 2f, new Vector3(14f, height, 14f), facades[i % 3], false);
+            NoShadow(skyscraper);
+            if (rng.NextDouble() < 0.5)
+            {
+                NoShadow(CreateVisualPart("Baliza", level, PrimitiveType.Sphere, foot + Vector3.up * (height + 1f), Vector3.one * 0.6f, Vector3.zero, GetOrCreateMaterial("CiuPilotoRojo", new Color(1f, 0.1f, 0.05f), new Color(1f, 0.1f, 0.05f), 4f, 0.4f)));
+            }
         }
 
-        // ================= AMBIENTE =================
-        CreateMotes("Luciernagas", level, new Vector3(0f, 4f, 60f), new Vector3(120f, 7f, 180f), materials.Star, new Color(2f, 2.2f, 0.8f, 0.9f), 350, 40f, 0.11f, 0.01f);
-        CreateMotes("Niebla baja", level, new Vector3(0f, 0f, 86f), new Vector3(140f, 2f, 30f), materials.Star, new Color(1.1f, 1f, 1.1f, 0.12f), 90, 8f, 6f, 0f);
-    }
-
-    // Pone el "Event Id" de un evento de mundo creado a mano.
-    private static void SetEventId(WorldEventBase worldEvent, string eventId)
-    {
-        SerializedObject serialized = new SerializedObject(worldEvent);
-        Property(serialized, "eventId").stringValue = eventId;
-        serialized.ApplyModifiedPropertiesWithoutUndo();
-        EditorUtility.SetDirty(worldEvent);
+        CreateMotes("Bruma de la calle", level, new Vector3(0f, 1.5f, 60f), new Vector3(30f, 3f, 200f), materials.Star, new Color(0.8f, 0.9f, 1.1f, 0.1f), 120, 10f, 6f, 0f);
+        CreateMotes("Ceniza", level, new Vector3(0f, 14f, 80f), new Vector3(70f, 26f, 180f), materials.Star, new Color(1.2f, 1.1f, 1f, 0.35f), 260, 25f, 0.08f, -0.02f);
     }
 }

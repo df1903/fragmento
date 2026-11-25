@@ -341,8 +341,8 @@ public class Nivel04Tests : NivelesTematicosTestsBase
     }
 }
 
-/// <summary>Nivel 5, Lago y cascadas: balsas, corriente y marea.</summary>
-public class Nivel05Tests : NivelesTematicosTestsBase
+/// <summary>Antiguo Nivel 5, Lago y cascadas (legacy hasta la fusión de Fase 2B): balsas, corriente y marea.</summary>
+public class LagoLegacyTests : NivelesTematicosTestsBase
 {
     protected override string LevelScene => "Nivel05_Lago";
     protected override string[] KaelParts => new[] { "Torso", "Cabeza", "Brazo izquierdo", "Pierna derecha", "Tunica", "Capa", "Bufanda" };

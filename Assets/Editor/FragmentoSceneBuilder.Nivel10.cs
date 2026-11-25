@@ -51,7 +51,7 @@ public static partial class FragmentoSceneBuilder
             NextScenePath = "",
             FilePrefix = "N10_",
             KaelPrefabName = "Kael_Nivel10",
-            KaelStage = 10,
+            Appearance = PlayerAppearance.Patio,
             FragmentFiles = new[] { "Rocio", "Pícnic", "Jardinera", "Valla", "Columpio", "Roble", "Nucleo" },
             FragmentTitles = new[]
             {
@@ -86,7 +86,7 @@ public static partial class FragmentoSceneBuilder
             Spawn = new Vector3(0f, 1.45f, -38f),
             Zones = new ZoneInfo[0],
             RespawnAtCheckpoint = true,
-            CreateKael = m => CreateHumanKaelPrefab(m, dawnReal, "Kael_Nivel10", 10),
+            CreateKael = m => CreateHumanKaelPrefab(m, dawnReal, "Kael_Nivel10", PlayerAppearance.Patio),
             TuneVolume = profile => TuneRealVolume(profile, 8f, 6f, 0.1f, 50f),
             BuildLayout = BuildJardinFinalLayout,
             AfterHud = CreateFinalCredits,

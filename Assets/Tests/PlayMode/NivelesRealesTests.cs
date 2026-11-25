@@ -5,18 +5,18 @@ using UnityEngine.TestTools;
 
 /// <summary>
 /// QUÉ HACE
-///   Pruebas de los niveles 6 y 7 (Bosque del Crepúsculo y Aldea de Brumavieja).
+///   Pruebas de los niveles 5, 6 y 7 (Bosque del Crepúsculo, Ciudad Dormida y Aldea de Brumavieja) y los niveles finales.
 ///   Comunes: fragmentos con suelo, Kael humano con sus articulaciones, los siete fragmentos abren el portal y el
 ///   camino principal se puede caminar. Propias: el Pulso de luz, los faros, la hierba alta, los lobos, las
-///   lianas y el arroyo (nivel 6); el puente levadizo, los faroles, los Ecos, la escalera, el montacargas y la
-///   caja con su placa (nivel 7).
+///   lianas y el arroyo (nivel 5); tirolinas, reflectores, montacargas y grúa (nivel 6); el puente levadizo, los faroles,
+///   los Ecos, la escalera, el montacargas y la caja con su placa (nivel 7).
 ///
 /// POR QUÉ EXISTE
 ///   Estos niveles ya no son islas con saltos medidos sino terreno continuo: la red de seguridad cambia de
 ///   "¿el salto es posible?" a "¿hay suelo y la pendiente se puede caminar a lo largo del camino?".
 ///
 /// CÓMO SE USA
-///   Test Runner > PlayMode, después de Fragmento > Construir Nivel 6 y Construir Nivel 7.
+///   Test Runner > PlayMode, después de Fragmento > Construir Nivel 5, Construir Nivel 6 y Construir Nivel 7.
 /// </summary>
 public abstract class NivelesRealesTestsBase : LevelTestBase
 {
@@ -211,10 +211,10 @@ public abstract class NivelesRealesTestsBase : LevelTestBase
     }
 }
 
-/// <summary>Nivel 6, Bosque del Crepúsculo: Pulso, faros, hierba alta, lobos, lianas y arroyo.</summary>
-public class Nivel06Tests : NivelesRealesTestsBase
+/// <summary>Nivel 5 (antes 6), Bosque del Crepúsculo: Pulso, faros, hierba alta, lobos, lianas y arroyo.</summary>
+public class Nivel05Tests : NivelesRealesTestsBase
 {
-    protected override string LevelScene => "Nivel06_Bosque";
+    protected override string LevelScene => "Nivel05_Bosque";
     protected override string[] KaelParts => new[] { "Cadera/Torso/Corazon de luz", "Cadera/Torso/Capa" };
 
     [UnityTest]
@@ -332,6 +332,114 @@ public class Nivel06Tests : NivelesRealesTestsBase
     }
 }
 
+/// <summary>Nivel 6 (antes 8), Ciudad Dormida: tirolinas, reflectores, montacargas y grúa.</summary>
+public class Nivel06Tests : NivelesRealesTestsBase
+{
+    protected override string LevelScene => "Nivel06_Ciudad";
+    protected override string[] KaelParts => new[] { "Halo", "Cadera/Torso/Capa" };
+
+    [UnityTest]
+    public IEnumerator La_tirolina_lleva_a_Kael_de_la_azotea_A_a_la_B()
+    {
+        yield return LoadLevel();
+        yield return CollectAndWait(2, 3f);
+        ZipLine zip = FindByName<ZipLine>("Tirolina A-B");
+
+        Teleport(new Vector3(13.5f, 12.1f, 56.5f)); // junto al poste de la azotea A
+        bool rode = false;
+        float timeout = 8f;
+        while (timeout > 0f)
+        {
+            timeout -= Time.deltaTime;
+            rode |= zip.IsRiding;
+            if (rode && !zip.IsRiding)
+            {
+                break;
+            }
+            yield return null;
+        }
+        yield return new WaitForSeconds(1f);
+
+        Assert.IsTrue(rode, "Kael debe colgarse de la tirolina.");
+        Assert.Less(player.transform.position.x, -11f, "Kael debe acabar en la azotea B (al oeste de la avenida).");
+        Assert.AreEqual(8f, player.transform.position.y, 0.6f, "Kael debe quedar de pie sobre la azotea B.");
+    }
+
+    [UnityTest]
+    public IEnumerator El_reflector_mata_si_ve_a_Kael_y_no_si_esta_a_cubierto()
+    {
+        yield return LoadLevel(true);
+        Searchlight searchlight = OnlyHazard<Searchlight>("Reflector de la avenida");
+        searchlight.HoldStill = true;
+        yield return null;
+
+        Transform head = searchlight.transform.Find("Cabeza");
+        Assert.IsTrue(Physics.Raycast(head.position + head.forward, head.forward, out RaycastHit spot, 60f, ~0, QueryTriggerInteraction.Ignore));
+        Vector3 lit = spot.point;
+
+        // A cubierto: un muro entre el foco y Kael.
+        GameObject wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        wall.transform.position = Vector3.Lerp(head.position, lit + Vector3.up, 0.6f);
+        wall.transform.rotation = Quaternion.LookRotation(lit - head.position);
+        wall.transform.localScale = new Vector3(6f, 6f, 0.5f);
+        Teleport(lit + Vector3.up * 0.1f);
+        int deaths = 0;
+        yield return CountDeaths(2.5f, value => deaths = value);
+        Assert.AreEqual(0, deaths, "A cubierto, el reflector no ve a Kael.");
+
+        Object.Destroy(wall);
+        yield return null;
+        Teleport(lit + Vector3.up * 0.1f);
+        yield return CountDeaths(2.5f, value => deaths = value);
+        Assert.GreaterOrEqual(deaths, 1, "Al descubierto, el reflector mata a Kael tras el aviso.");
+    }
+
+    [UnityTest]
+    public IEnumerator El_pulso_ciega_al_reflector()
+    {
+        yield return LoadLevel(true);
+        Searchlight searchlight = OnlyHazard<Searchlight>("Reflector de la avenida");
+        searchlight.HoldStill = true;
+        yield return null;
+
+        Transform head = searchlight.transform.Find("Cabeza");
+        Physics.Raycast(head.position + head.forward, head.forward, out RaycastHit spot, 60f, ~0, QueryTriggerInteraction.Ignore);
+        Teleport(spot.point + Vector3.up * 0.1f);
+        yield return null;
+        Assert.IsTrue(player.GetComponent<LightPulse>().Trigger());
+        yield return null;
+        Assert.IsTrue(searchlight.IsBlind, "El Pulso debe cegar al reflector.");
+
+        int deaths = 0;
+        yield return CountDeaths(2.5f, value => deaths = value);
+        Assert.AreEqual(0, deaths, "Cegado, el reflector no mata.");
+    }
+
+    [UnityTest]
+    public IEnumerator El_montacargas_sube_y_la_grua_gira()
+    {
+        yield return LoadLevel();
+        MovingPlatformActivate lift = FindByName<MovingPlatformActivate>("Montacargas de obra");
+        float bottom = lift.transform.position.y;
+        yield return CollectAndWait(3, 0f);
+
+        float highest = bottom;
+        for (float t = 0f; t < 5f; t += Time.deltaTime)
+        {
+            highest = Mathf.Max(highest, lift.transform.position.y);
+            yield return null;
+        }
+        Assert.Greater(highest, bottom + 6f, "El montacargas debe subir hacia la azotea C.");
+
+        Vector3 overGap = new Vector3(16f, 20f, 131f);
+        Physics.Raycast(overGap, Vector3.down, out RaycastHit before, 30f, ~0, QueryTriggerInteraction.Ignore);
+        Assert.Less(before.point.y, 10f, "Antes del fragmento 5, entre la azotea D y el balcón no hay paso.");
+        yield return CollectAndWait(5, 5f);
+        Assert.IsTrue(Physics.Raycast(overGap, Vector3.down, out RaycastHit after, 30f, ~0, QueryTriggerInteraction.Ignore));
+        Assert.AreEqual(14.3f, after.point.y, 0.4f, "El brazo de la grúa debe quedar de puente.");
+    }
+}
+
 /// <summary>Nivel 7, Aldea de Brumavieja: puente levadizo, faroles, Ecos, escalera, montacargas y caja con placa.</summary>
 public class Nivel07Tests : NivelesRealesTestsBase
 {
@@ -446,114 +554,6 @@ public class Nivel07Tests : NivelesRealesTestsBase
 
         Assert.IsTrue(plate.IsPressed, "La caja debe pulsar la placa.");
         Assert.Less(grate.position.y, closedY - 2.5f, "La reja de la torre debe haberse hundido.");
-    }
-}
-
-/// <summary>Nivel 8, Ciudad Dormida: tirolinas, reflectores, montacargas y grúa.</summary>
-public class Nivel08Tests : NivelesRealesTestsBase
-{
-    protected override string LevelScene => "Nivel08_Ciudad";
-    protected override string[] KaelParts => new[] { "Halo", "Cadera/Torso/Capa" };
-
-    [UnityTest]
-    public IEnumerator La_tirolina_lleva_a_Kael_de_la_azotea_A_a_la_B()
-    {
-        yield return LoadLevel();
-        yield return CollectAndWait(2, 3f);
-        ZipLine zip = FindByName<ZipLine>("Tirolina A-B");
-
-        Teleport(new Vector3(13.5f, 12.1f, 56.5f)); // junto al poste de la azotea A
-        bool rode = false;
-        float timeout = 8f;
-        while (timeout > 0f)
-        {
-            timeout -= Time.deltaTime;
-            rode |= zip.IsRiding;
-            if (rode && !zip.IsRiding)
-            {
-                break;
-            }
-            yield return null;
-        }
-        yield return new WaitForSeconds(1f);
-
-        Assert.IsTrue(rode, "Kael debe colgarse de la tirolina.");
-        Assert.Less(player.transform.position.x, -11f, "Kael debe acabar en la azotea B (al oeste de la avenida).");
-        Assert.AreEqual(8f, player.transform.position.y, 0.6f, "Kael debe quedar de pie sobre la azotea B.");
-    }
-
-    [UnityTest]
-    public IEnumerator El_reflector_mata_si_ve_a_Kael_y_no_si_esta_a_cubierto()
-    {
-        yield return LoadLevel(true);
-        Searchlight searchlight = OnlyHazard<Searchlight>("Reflector de la avenida");
-        searchlight.HoldStill = true;
-        yield return null;
-
-        Transform head = searchlight.transform.Find("Cabeza");
-        Assert.IsTrue(Physics.Raycast(head.position + head.forward, head.forward, out RaycastHit spot, 60f, ~0, QueryTriggerInteraction.Ignore));
-        Vector3 lit = spot.point;
-
-        // A cubierto: un muro entre el foco y Kael.
-        GameObject wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        wall.transform.position = Vector3.Lerp(head.position, lit + Vector3.up, 0.6f);
-        wall.transform.rotation = Quaternion.LookRotation(lit - head.position);
-        wall.transform.localScale = new Vector3(6f, 6f, 0.5f);
-        Teleport(lit + Vector3.up * 0.1f);
-        int deaths = 0;
-        yield return CountDeaths(2.5f, value => deaths = value);
-        Assert.AreEqual(0, deaths, "A cubierto, el reflector no ve a Kael.");
-
-        Object.Destroy(wall);
-        yield return null;
-        Teleport(lit + Vector3.up * 0.1f);
-        yield return CountDeaths(2.5f, value => deaths = value);
-        Assert.GreaterOrEqual(deaths, 1, "Al descubierto, el reflector mata a Kael tras el aviso.");
-    }
-
-    [UnityTest]
-    public IEnumerator El_pulso_ciega_al_reflector()
-    {
-        yield return LoadLevel(true);
-        Searchlight searchlight = OnlyHazard<Searchlight>("Reflector de la avenida");
-        searchlight.HoldStill = true;
-        yield return null;
-
-        Transform head = searchlight.transform.Find("Cabeza");
-        Physics.Raycast(head.position + head.forward, head.forward, out RaycastHit spot, 60f, ~0, QueryTriggerInteraction.Ignore);
-        Teleport(spot.point + Vector3.up * 0.1f);
-        yield return null;
-        Assert.IsTrue(player.GetComponent<LightPulse>().Trigger());
-        yield return null;
-        Assert.IsTrue(searchlight.IsBlind, "El Pulso debe cegar al reflector.");
-
-        int deaths = 0;
-        yield return CountDeaths(2.5f, value => deaths = value);
-        Assert.AreEqual(0, deaths, "Cegado, el reflector no mata.");
-    }
-
-    [UnityTest]
-    public IEnumerator El_montacargas_sube_y_la_grua_gira()
-    {
-        yield return LoadLevel();
-        MovingPlatformActivate lift = FindByName<MovingPlatformActivate>("Montacargas de obra");
-        float bottom = lift.transform.position.y;
-        yield return CollectAndWait(3, 0f);
-
-        float highest = bottom;
-        for (float t = 0f; t < 5f; t += Time.deltaTime)
-        {
-            highest = Mathf.Max(highest, lift.transform.position.y);
-            yield return null;
-        }
-        Assert.Greater(highest, bottom + 6f, "El montacargas debe subir hacia la azotea C.");
-
-        Vector3 overGap = new Vector3(16f, 20f, 131f);
-        Physics.Raycast(overGap, Vector3.down, out RaycastHit before, 30f, ~0, QueryTriggerInteraction.Ignore);
-        Assert.Less(before.point.y, 10f, "Antes del fragmento 5, entre la azotea D y el balcón no hay paso.");
-        yield return CollectAndWait(5, 5f);
-        Assert.IsTrue(Physics.Raycast(overGap, Vector3.down, out RaycastHit after, 30f, ~0, QueryTriggerInteraction.Ignore));
-        Assert.AreEqual(14.3f, after.point.y, 0.4f, "El brazo de la grúa debe quedar de puente.");
     }
 }
 

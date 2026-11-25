@@ -48,7 +48,7 @@ public static partial class FragmentoSceneBuilder
             NextScenePath = Nivel05ScenePath,
             FilePrefix = "N4_",
             KaelPrefabName = "Kael_Nivel4",
-            KaelStage = 4,
+            Appearance = PlayerAppearance.HumanoideJardin,
             KaelRings = false,
             FragmentFiles = new[] { "Semilla", "Raiz", "Polen", "Espina", "Brote", "Copa", "Nucleo" },
             FragmentTitles = new[]

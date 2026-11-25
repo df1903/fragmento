@@ -116,6 +116,14 @@ public static partial class FragmentoSceneBuilder
         BuildScene();
     }
 
+    /// <summary>Punto de entrada para regenerar por consola los niveles 5, 6 y 7 reordenados.</summary>
+    public static void BuildLevels5To7FromCommandLine()
+    {
+        BuildNivel5();
+        BuildNivel6();
+        BuildNivel7();
+    }
+
     // ------------------------------------------------------------------ Materiales
 
     private class Materials
@@ -292,11 +300,11 @@ public static partial class FragmentoSceneBuilder
 
     // ------------------------------------------------------------------ Prefabs
 
-    // stage: etapa de materialización (1-2 esfera, 3 torso y cabeza, 4 con brazos y piernas, 5 con ropa). Ver KaelBodyHeight.
-    private static GameObject CreateKaelPrefab(Materials materials, string prefabName = "Kael", bool withRings = false, int stage = 1)
+    // appearance: forma de materialización (Esfera, EsferaAnillos, Torso, HumanoideJardin, HumanoideTunica). Ver KaelBodyHeight.
+    private static GameObject CreateKaelPrefab(Materials materials, string prefabName = "Kael", bool withRings = false, PlayerAppearance appearance = PlayerAppearance.Esfera)
     {
         Material bodyMaterial = materials.Kael;
-        float bodyHeight = KaelBodyHeight(stage);
+        float bodyHeight = KaelBodyHeight(appearance);
         GameObject root = new GameObject("Kael");
         root.tag = "Player";
 
@@ -312,7 +320,7 @@ public static partial class FragmentoSceneBuilder
         GameObject visual = new GameObject("Visual");
         visual.transform.SetParent(root.transform, false);
 
-        if (stage <= 2)
+        if (appearance == PlayerAppearance.Esfera || appearance == PlayerAppearance.EsferaAnillos)
         {
             GameObject body = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             body.name = "Cuerpo";
@@ -324,7 +332,7 @@ public static partial class FragmentoSceneBuilder
         }
         else
         {
-            CreateKaelHumanoid(visual.transform, materials, stage);
+            CreateKaelHumanoid(visual.transform, materials, appearance);
         }
 
         // Halo: esfera exterior translúcida. Con el Bloom hace que Kael se lea como "la" luz del nivel.
@@ -337,7 +345,7 @@ public static partial class FragmentoSceneBuilder
         halo.GetComponent<Renderer>().sharedMaterial = materials.Halo;
         Object.DestroyImmediate(halo.GetComponent<Collider>());
 
-        if (withRings)
+        if (withRings || appearance == PlayerAppearance.EsferaAnillos)
         {
             CreateOrbitRings(visual.transform, materials.Trail);
         }
@@ -1249,7 +1257,18 @@ public static partial class FragmentoSceneBuilder
     // Añade a Build Settings las escenas de nivel que existan, en orden (Nivel 1 primero). Hace falta para SceneManager.LoadScene.
     private static void RegisterScenesInBuildSettings()
     {
-        string[] paths = { ScenePath, Nivel02ScenePath, Nivel03ScenePath, Nivel04ScenePath, Nivel05ScenePath, Nivel06ScenePath, Nivel07ScenePath, Nivel08ScenePath, Nivel09ScenePath, Nivel10ScenePath };
+        string[] paths =
+        {
+            ScenePath,
+            Nivel02ScenePath,
+            Nivel03ScenePath,
+            Nivel04ScenePath,
+            Nivel05ScenePath,
+            Nivel06ScenePath,
+            Nivel07ScenePath,
+            Nivel09ScenePath,
+            Nivel10ScenePath,
+        };
         var scenes = new System.Collections.Generic.List<EditorBuildSettingsScene>();
         foreach (string path in paths)
         {

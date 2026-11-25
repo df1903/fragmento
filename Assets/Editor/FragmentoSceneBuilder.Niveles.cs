@@ -22,6 +22,20 @@ using UnityEngine.SceneManagement;
 /// </summary>
 public static partial class FragmentoSceneBuilder
 {
+    private enum PlayerAppearance
+    {
+        Esfera,
+        EsferaAnillos,
+        Torso,
+        HumanoideJardin,
+        HumanoideTunica,
+        Bosque,
+        Pueblo,
+        Ciudad,
+        Hogar,
+        Patio,
+    }
+
     // Todo lo que cambia entre niveles temáticos.
     private class LevelTheme
     {
@@ -31,7 +45,7 @@ public static partial class FragmentoSceneBuilder
         public string NextScenePath = "";
         public string FilePrefix;       // prefijo de los FragmentData ("N3_")
         public string KaelPrefabName;
-        public int KaelStage;           // 3 torso y cabeza, 4 brazos y piernas, 5 ropa
+        public PlayerAppearance Appearance = PlayerAppearance.Esfera;
         public bool KaelRings;
         public string[] FragmentFiles;
         public string[] FragmentTitles;
@@ -199,7 +213,7 @@ public static partial class FragmentoSceneBuilder
 
         GameObject kaelPrefab = theme.CreateKael != null
             ? theme.CreateKael(materials)
-            : CreateKaelPrefab(materials, theme.KaelPrefabName, theme.KaelRings, theme.KaelStage);
+            : CreateKaelPrefab(materials, theme.KaelPrefabName, theme.KaelRings, theme.Appearance);
         VolumeProfile volumeProfile = CreateThemeVolumeProfile(theme);
         if (theme.TuneVolume != null)
         {
@@ -392,23 +406,23 @@ public static partial class FragmentoSceneBuilder
 
     // ------------------------------------------------------------------ Kael por etapas
 
-    // Altura del cuerpo según la etapa: la esfera mide 1 m y la silueta completa 1.7 m.
-    private static float KaelBodyHeight(int stage)
+    // Altura del cuerpo según la apariencia: la esfera mide 1 m y la silueta completa 1.7 m.
+    private static float KaelBodyHeight(PlayerAppearance appearance)
     {
-        if (stage >= 5) return 1.7f;
-        if (stage == 4) return 1.55f;
-        if (stage == 3) return 1.25f;
+        if (appearance == PlayerAppearance.HumanoideTunica) return 1.7f;
+        if (appearance == PlayerAppearance.HumanoideJardin) return 1.55f;
+        if (appearance == PlayerAppearance.Torso) return 1.25f;
         return 1f;
     }
 
-    // Etapa 3: torso y cabeza sobre una cola de luz. Etapa 4: + brazos y piernas. Etapa 5: + túnica, cinturón, bufanda y capa.
+    // Torso: torso y cabeza sobre una cola de luz. HumanoideJardin: + brazos y piernas. HumanoideTunica: + túnica, cinturón, bufanda y capa.
     // Todo son primitivas sin collider (el CharacterController es el collider).
-    private static void CreateKaelHumanoid(Transform visual, Materials materials, int stage)
+    private static void CreateKaelHumanoid(Transform visual, Materials materials, PlayerAppearance appearance)
     {
         Material light = materials.Kael;
         Material cloth = materials.Cloth;
 
-        if (stage == 3)
+        if (appearance == PlayerAppearance.Torso)
         {
             CreateVisualPart("Cola", visual, PrimitiveType.Sphere, new Vector3(0f, 0.28f, 0f), new Vector3(0.32f, 0.5f, 0.32f), Vector3.zero, light);
             CreateVisualPart("Torso", visual, PrimitiveType.Capsule, new Vector3(0f, 0.72f, 0f), new Vector3(0.5f, 0.3f, 0.34f), Vector3.zero, light);
@@ -416,7 +430,8 @@ public static partial class FragmentoSceneBuilder
             return;
         }
 
-        float s = stage >= 5 ? 1.1f : 1f; // la silueta de la etapa 5 es un 10 % más alta
+        bool clothed = appearance == PlayerAppearance.HumanoideTunica;
+        float s = clothed ? 1.1f : 1f; // la silueta con túnica es un 10 % más alta
         CreateVisualPart("Pierna izquierda", visual, PrimitiveType.Capsule, new Vector3(-0.12f, 0.34f, 0f) * s, new Vector3(0.16f, 0.34f, 0.16f) * s, Vector3.zero, light);
         CreateVisualPart("Pierna derecha", visual, PrimitiveType.Capsule, new Vector3(0.12f, 0.34f, 0f) * s, new Vector3(0.16f, 0.34f, 0.16f) * s, Vector3.zero, light);
         CreateVisualPart("Torso", visual, PrimitiveType.Capsule, new Vector3(0f, 0.95f, 0f) * s, new Vector3(0.4f, 0.3f, 0.26f) * s, Vector3.zero, light);
@@ -424,7 +439,7 @@ public static partial class FragmentoSceneBuilder
         CreateVisualPart("Brazo derecho", visual, PrimitiveType.Capsule, new Vector3(0.3f, 0.95f, 0f) * s, new Vector3(0.11f, 0.28f, 0.11f) * s, new Vector3(0f, 0f, 6f), light);
         CreateVisualPart("Cabeza", visual, PrimitiveType.Sphere, new Vector3(0f, 1.4f, 0f) * s, Vector3.one * 0.3f * s, Vector3.zero, light);
 
-        if (stage >= 5)
+        if (clothed)
         {
             CreateVisualPart("Tunica", visual, PrimitiveType.Cylinder, new Vector3(0f, 0.85f, 0f), new Vector3(0.7f, 0.28f, 0.5f), Vector3.zero, cloth);
             CreateVisualPart("Cinturon", visual, PrimitiveType.Cube, new Vector3(0f, 0.9f, 0f), new Vector3(0.46f, 0.06f, 0.32f), Vector3.zero, light);

@@ -47,7 +47,7 @@ public static partial class FragmentoSceneBuilder
             NextScenePath = Nivel04ScenePath,
             FilePrefix = "N3_",
             KaelPrefabName = "Kael_Nivel3",
-            KaelStage = 3,
+            Appearance = PlayerAppearance.Torso,
             KaelRings = true,
             FragmentFiles = new[] { "Horizonte", "Lente", "Pendulo", "Eclipse", "Orbita", "Cenit", "Nucleo" },
             FragmentTitles = new[]
