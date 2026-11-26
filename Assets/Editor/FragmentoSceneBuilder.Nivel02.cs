@@ -234,7 +234,14 @@ public static partial class FragmentoSceneBuilder
         managers.AddComponent<FragmentManager>();
         managers.AddComponent<LivesManager>();
 
-        CreateHud(Nivel03ScenePath, 7);
+        new GameObject("Pistas del nivel").AddComponent<LevelHint>().Setup(
+            "La melodía del pensamiento vuelve a fluir pacientemente.");
+
+        CreateHud(
+            Nivel03ScenePath,
+            7,
+            "El Primer Eco",
+            "La estática cede lugar a la música.\nEstás comenzando a entender.");
 
         EditorSceneManager.SaveScene(scene, Nivel02ScenePath);
         RegisterScenesInBuildSettings();

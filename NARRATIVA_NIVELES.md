@@ -97,7 +97,8 @@ El juego representa el viaje introspectivo de **Adán**, un hombre que intentó 
 
 * **Concepto / Entorno:** Pueblo pequeño bajo la lluvia/niebla. Arquitectura de iglesia y plaza.
 * **Sonido / Ambiente:** Murmullos de voces con diálogos fragmentados de los habitantes.
-* **Revelación Clave:** Adán regresa/enfrenta la muerte de su madre. En la iglesia se reúnen los murmullos alrededor de este suceso. Se recolecta el último fragmento dentro de la iglesia para abrir el portal.
+* **Revelación Clave:** Adán regresa/enfrenta la muerte de su madre. En la iglesia se reúnen los murmullos alrededor de este suceso.
+* **Recorrido de la iglesia:** el fragmento del molino abre la puerta de la iglesia. Dentro, el ataúd de la madre entre velas y lirios: el fragmento que flota sobre él es la despedida. Al recogerlo, unos escalones suben por fuera hasta el tejado y aparece allí el último fragmento (antes no se ve), junto al núcleo y la campana.
 * **Pista inicial:** *"Las voces del pueblo traen el eco de un dolor antiguo."*
 * **Fin de Nivel:** *"En la iglesia te despediste de ella. El portal se abre con la luz de tu duelo."*
 
@@ -115,12 +116,20 @@ El juego representa el viaje introspectivo de **Adán**, un hombre que intentó 
 * **Concepto / Entorno:** Ascenso vertical por la fachada exterior del edificio desde el que Adán cayó. Escalada ascendente dramática.
 * **Sonido / Ambiente:** Música distorsionada, acelerada y caótica, que refleja la crisis del momento del salto.
 * **Clímax de Jugabilidad:** Al llegar a la cima del edificio, Adán debe **saltar al vacío** para recoger el último fragmento de recuerdo mientras flota/cae en el aire.
+* **La caída: la vida al revés.** Al atrapar el fragmento, Adán cae durante alrededor de un minuto y revive su vida desde el final hasta el origen:
+  1. **La ciudad deja de mirar** (nivel 6): los reflectores que lo juzgaban se apagan uno a uno.
+  2. **La madre** (nivel 7, corte): en una habitación a la luz de una vela, su silueta le tiende la mano: *"Mi niño…"*. El jugador **toma su mano** (la escena espera hasta que lo haga) y ella se deshace en luz cálida: *"No tienes que cargar con todo tú solo."*
+  3. **El padre se va** (nivel 5): su sombra se aleja por el camino; los lobos se sientan y se convierten en luciérnagas.
+  4. **Los hermanos** (nivel 4): junto al río y la casa del campo, Adán niño carga leña. Un hermano le tiende la mano: *"¡Adán! ¡Ven a jugar al río!"*. Al **tomarla**, suelta la leña y juegan: *"Deja la leña… hoy no."*
+  5. **Las estrellas** (nivel 3, corte): de noche junto al río, el cielo se llena de estrellas y sale la luna, lo que el nivel 3 solo insinuaba: *"Ahí estaban. Siempre estuvieron ahí."*
+  6. **La voz**: la madre y los hermanos susurran *"Aún no quieres irte…"*, la misma frase que acompaña cada intento durante el juego.
 * **Final Abierto:**
-  * Al capturar el fragmento en la caída libre, la pantalla se envuelve en luz blanca.
+  * Al terminar la caída, la pantalla se envuelve en luz blanca.
   * Queda abierto si despierta físicamente en el hospital o si muere en paz; lo vital es el viaje de aceptación, reconciliación y el renacer del **deseo de vivir y resistir**.
 * **Pista inicial:** *"Sube una última vez. Mira hacia abajo y elige volver a sentir."*
 * **Cierre / Pantalla Final:**
   > *"No importa lo alto que caigas... siempre hay una voz que te pide intentar una vez más. Adán volvió a abrir los ojos al significado de existir."*
+* **Frase final del juego:** tras los créditos, con el número de intentos de esa partida: *"Lo intentaste N veces. Y sigues aquí."*
 
 ---
 

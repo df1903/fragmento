@@ -95,6 +95,8 @@ Código en `Assets/Scripts/` con su propio ensamblado (`Fragmento.asmdef`): comp
 
 ## CameraEventShot y GroundMarker (`Player/`)
 - **Qué hacen:** `CameraEventShot` sube una segunda cámara virtual (prioridad 20; la de Kael tiene 10) para enseñar el objeto del evento unos segundos y bloquea el control. `GroundMarker` dibuja un disco bajo Kael para juzgar dónde aterriza.
+- **Encuadre:** el constructor (`ConfigureEvent`) mide cada objeto del evento **en su estado final** y deja un hijo "Foco de camara" con su tamaño (`CameraFocusFrame`). La cámara se aleja lo necesario para que quepa entero y mira hacia su parte alta: una columna o una flor alta ya no se sale del cuadro. Si el estado final no es el construido (el árbol del nivel 5 está de pie y cae), se le pasa la caja a mano.
+- **Sin obstáculos:** antes de colocarse prueba 10 ángulos alrededor del objeto (y luego más alto) y elige el primero sin nada en medio: colliders (paredes, troncos) y también la caja de las mallas sin collider (árboles lejos del camino). Lo grande (suelo, hierba, agua, más de 30 m) no cuenta.
 - **Por qué existen:** regla "cada evento tiene feedback visible" y legibilidad de Kael frente al entorno (cian/blanco = solo Kael; luz del mundo = violeta; fragmentos = ámbar).
 
 ## KillZone, CheckpointZone y RespawnManager (`Core/`)
@@ -109,6 +111,12 @@ Código en `Assets/Scripts/` con su propio ensamblado (`Fragmento.asmdef`): comp
 - **Cómo se usa:** mostrar un texto desde cualquier script: `GameEvents.RaiseMessageRequested("...")`. El texto de cada fragmento sale de su `FragmentData`.
 - **Demuestra:** UI (Canvas, TextMeshPro, escalado por resolución).
 - **Nota:** TextMeshPro necesita sus recursos esenciales en `Assets/TextMesh Pro/` (fuente Liberation Sans, licencia SIL OFL; ya incluidos en el repositorio). Se quitaron los emojis de EmojiOne porque su licencia no está verificada.
+
+## LevelHint: la introducción de cada nivel (`UI/LevelHint.cs`)
+- **Qué hace:** al empezar el nivel muestra, uno tras otro, sus textos de inicio (la "pista inicial" de `NARRATIVA_NIVELES.md` y, en los niveles 5 a 9, los controles nuevos). Mientras dura, el personaje **no se puede mover** (`CinematicStarted` / `CinematicEnded`). Espacio, Enter o el botón sur pasan al siguiente texto.
+- **Por qué existe:** antes los textos salían con el jugador ya corriendo y la cámara del primer fragmento lo frenaba en seco a mitad de frase. Ahora la intro es un momento propio, como una presentación del nivel.
+- **Cómo se usa:** el constructor lo crea con `Setup("texto 1", "texto 2", ...)` (en los niveles temáticos, `LevelTheme.LevelHints`). `secondsPerHint` (5 s) es lo que dura cada texto. Las pruebas la saltan (`LoadLevel(keepIntro: false)`, por defecto).
+- **Sonido (pendiente):** el proyecto aún no tiene activado el módulo de audio de Unity (`com.unity.modules.audio` en `Packages/manifest.json`). Cuando se active, cada texto debería durar lo que dure su clip de voz.
 
 ## FragmentoSceneBuilder (`Editor/FragmentoSceneBuilder.cs`)
 - **Qué hace:** menú `Fragmento > Construir Escena`: crea materiales URP emisivos, datos, prefabs, perfil de Bloom y la escena `Nivel01_Santuario` (islas A–G, jugador, cámara, los 7 fragmentos y sus eventos, núcleo, portal, checkpoints, zona de caída, respawn, HUD y pantalla final).
@@ -162,7 +170,8 @@ La forma de cada nivel es una función: `ForestHeight(x, z)` y `VillageHeight(x,
 | Trepar | `ClimbZone` | Sube al caminar contra la pared | `climbSpeed` (4) |
 | Lobo de sombra | `ShadowWolf` | Ve a 14 m, oye correr a 22 m, teme la luz | `sightRange`, `chaseSpeed` (8.2), `stunSeconds` |
 | Eco | `Echo` | Solo avanza si no está en pantalla | `speed` (5), `wakeRange` |
-| Caja y placa | `CratePusher`, `PressurePlate` | La caja sobre la placa lanza un evento de mundo | `pushSpeed` |
+| Caja y placa | `CratePusher`, `PressurePlate` | La caja sobre la placa lanza un evento de mundo. Ya no se usa en ningún nivel (el puzle de la iglesia del nivel 7 se sustituyó por el velorio), pero sigue disponible | `pushSpeed` |
+| Revelar | `RevealOnEvent` | Deja un objeto invisible e intocable hasta su evento (el fragmento del tejado de la iglesia aparece al recoger el del ataúd) | `growSeconds` |
 | Árbol-puente | `FallingTreeBridge` | Un árbol cae y su tronco es el puente | `fallSeconds` |
 | Mover algo | `MoveOnEvent` | Puertas, puente levadizo, arroyo que se seca | `offset`, `rotation`, `seconds` |
 
@@ -189,3 +198,33 @@ El nivel 9 no escala a Kael: los muebles miden 8 veces lo normal (mesa a 6 m, es
 | Plataformas desfasadas | `MovingPlatformActivate.startDelay` | Retrasa el primer movimiento para desfasar plataformas vecinas | `startDelay` |
 | Amanecer | `DawnFinale` | Al restaurar el núcleo, el sol y el ambiente pasan a dorado | `seconds`, colores finales |
 | Créditos | `FinalCredits` | Fundido a blanco, frases finales y créditos; Enter vuelve al nivel 1 | `lines` (poner los nombres del equipo) |
+
+## Nivel 9 (El Salto de Fe): la caída final y la cinemática de recuerdos
+Tras atrapar el 7.º fragmento, Adán cae al vacío y revive su vida **al revés**: de la ciudad a las estrellas de su infancia. La caída no dura un tiempo fijo: dura lo que duran los recuerdos (~97 s) más lo que tarde el jugador en tomar cada mano. Toda la caída tiene una luz clara y cálida propia (`CutAtmosphere` en la raíz de la cinemática) y el fondo (cielo, niebla y color de cámara) **pasa poco a poco a blanco** hasta el final.
+
+| Pieza | Script | Qué hace | Qué ajustar |
+|---|---|---|---|
+| Caída final | `FallFinaleSequence` | Desactiva peligros y KillZone, mantiene la caída a velocidad constante y, si tiene cinemática, espera a que termine; luego lanza `LevelCompleted` | `fallSpeed` (-13), `memoryCinematic` |
+| Cinemática | `FallMemoryCinematic` | Recorre los recuerdos (*beats*) en orden; muestra frases de la voz (HUD) y de los recuerdos (subtítulo cálido); oculta contadores y vidas | `beats`, `flashIn/Hold/Out`, prioridades de cámara |
+| Recuerdo de paso | `MemoryBeat.staging = DePaso` | La escena sube junto a Adán (se coloca respecto a él cada fotograma, más despacio al pasar a su lado) | `passByOffset`, `riseFrom`, `riseTo` |
+| Recuerdo de corte | `MemoryBeat.staging = Corte` | Destello blanco y salto a una escena lejana (x = ±3000) con su propia `CinemachineCamera` | `cutCamera`, `seconds` |
+| Tomar la mano | `MemoryBeat.waitForHand` | En `handAt` el recuerdo se congela y espera **sin límite** a Espacio / F / botón sur / botón oeste | `handAt`, `handPrompt` |
+| Animaciones | `MemoryVignette` y derivadas | Reciben el progreso del recuerdo (0–1): si se espera la mano, todo queda congelado | ver abajo |
+| Luz del corte | `CutAtmosphere` | Cambia ambiente, niebla y sol durante un corte (penumbra, noche) y los devuelve al terminar | colores, `fogDensity`, `sunFactor` |
+| Paso a blanco | `FallMemoryCinematic.fadeToWhite` | Sube la exposición del cielo y lleva niebla y fondo a blanco según avanza la cinemática (en los cortes se pausa) | `whiteColor`, `whiteFogDensity`, `whiteSkyExposure` |
+| Frase final | `FinalCredits.appendAttemptsLine` | Antes del título: "Lo intentaste N veces. Y sigues aquí." con `PlayerProgress.Attempts` | `attemptsLineSeconds` |
+
+Guion (en `Editor/FragmentoSceneBuilder.Nivel09Recuerdos.cs`):
+
+| # | Recuerdo | Forma | Animación |
+|---|---|---|---|
+| 0 | El salto | caída | — |
+| 1 | La ciudad deja de mirar (nivel 6) | de paso | `LightsSwitchOff`: los 4 reflectores parpadean y se apagan |
+| 2 | La madre (nivel 7) | corte + **mano** | `FigureReach` (tiende la mano), `DissolveIntoLight` (se hace luz), `CandleFlicker` |
+| 3 | El padre se va (nivel 5) | de paso | `FatherLeaves`: el padre se aleja; los lobos se sientan y se vuelven luciérnagas |
+| 4 | Los hermanos (nivel 4) | de paso + **mano** | `FigureReach`, `SiblingsPlay`: Adán niño suelta la leña y juegan |
+| 5 | Las estrellas (nivel 3) | corte | `StarsReveal`: el cielo se llena de estrellas y sale la luna sobre el río |
+| 6 | La voz | de paso | La madre y los hermanos susurran "Aún no quieres irte…"; niebla blanca y créditos |
+
+- **Demuestra:** máquina de estados secuencial con corrutinas, cámaras virtuales con prioridades (Cinemachine), animación procedural por progreso e input que bloquea el flujo.
+- **Pruebas:** `Nivel09Tests` comprueba los 7 recuerdos, las 2 manos, los 2 cortes, que la cinemática espera sin pulsar y continúa al pulsar Espacio, y la frase de los intentos.

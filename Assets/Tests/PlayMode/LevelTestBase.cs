@@ -44,11 +44,20 @@ public abstract class LevelTestBase : InputTestFixture
         base.TearDown();
     }
 
-    protected IEnumerator LoadLevel(bool enemiesEnabled = false, bool livesEnabled = false)
+    protected IEnumerator LoadLevel(bool enemiesEnabled = false, bool livesEnabled = false, bool keepIntro = false)
     {
         PlayerProgress.Reset(); // el progreso es estático: cada prueba empieza como una partida nueva
         yield return SceneManager.LoadSceneAsync(LevelScene);
         yield return null;
+
+        // La introducción del nivel deja quieto al personaje unos segundos: las pruebas la saltan salvo que la pidan.
+        if (!keepIntro)
+        {
+            foreach (LevelHint intro in Object.FindObjectsByType<LevelHint>(FindObjectsSortMode.None))
+            {
+                intro.EndIntroForTest();
+            }
+        }
 
         // Los peligros matan a Kael y arruinarían las pruebas de recorrido: se apagan salvo que se pidan.
         if (!enemiesEnabled)

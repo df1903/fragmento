@@ -10,14 +10,15 @@ using UnityEngine;
 /// POR QUÉ EXISTE
 ///   Séptimo paso del arco de materialización: aparece lo que construyeron las personas. Su identidad de juego
 ///   es un PUEBLO VERTICAL CON PUZLES: se entra en las casas, se sube a los tejados por una escalera de mano, se
-///   cruza por tablones, se empuja una caja hasta una placa. Enemigos: los Ecos, que solo avanzan si no los miras.
+///   cruza por tablones y, en la iglesia, se vela a la madre. Enemigos: los Ecos, que solo avanzan si no los miras.
 ///
 /// CÓMO SE USA
 ///   Menú Fragmento > Construir Nivel 7 (en el Editor; no por batchmode). La escena se SOBRESCRIBE.
 ///   Recorrido: campos > puente levadizo > calle mayor > plaza > azotea de la posada > granero > montacargas >
-///   balcón del molino > (bajar) iglesia > torre > azotea de la iglesia (núcleo y campana).
+///   balcón del molino > (bajar) iglesia > ataúd de la madre > escalones exteriores > azotea de la iglesia
+///   (núcleo y campana).
 ///   Fragmentos: 1 baja el puente, 2 se encienden los faroles, 3 escalera a los tejados, 4 montacargas,
-///   5 se abre la iglesia, 6 escalones de la torre, 7 núcleo. La reja de la torre la abre la caja sobre la placa.
+///   5 se abre la iglesia, 6 (sobre el ataúd) escalones al tejado y aparece el 7, 7 núcleo.
 /// </summary>
 public static partial class FragmentoSceneBuilder
 {
@@ -85,7 +86,7 @@ public static partial class FragmentoSceneBuilder
             FragmentTitles = new[]
             {
                 "Fragmento del Camino", "Fragmento del Farol", "Fragmento del Tejado", "Fragmento del Molino",
-                "Fragmento del Umbral", "Fragmento de la Campana", "Fragmento del Núcleo",
+                "Fragmento del Umbral", "Fragmento de la Despedida", "Fragmento del Núcleo",
             },
             FragmentMessages = new[]
             {
@@ -93,8 +94,8 @@ public static partial class FragmentoSceneBuilder
                 "Los faroles de la calle se encienden: los Ecos no cruzan su luz.",
                 "Una escalera de mano aparece en la posada. Camina contra ella para subir.",
                 "El montacargas del molino arranca.",
-                "La puerta de la iglesia se abre.",
-                "Escalones de madera suben por dentro de la torre.",
+                "La puerta de la iglesia se abre. Dentro, alguien te espera para despedirse.",
+                "Te despides de ella. Afuera, unos escalones suben hasta el tejado de la iglesia.",
                 "El Núcleo de la Realidad vuelve a brillar y la campana suena.",
             },
             EventIds = new[] { "puente_1", "faroles_2", "escalera_3", "montacargas_4", "iglesia_5", "campanario_6", "nucleo_7" },
@@ -142,6 +143,7 @@ public static partial class FragmentoSceneBuilder
         lightning.AddComponent<LightningFlash>();
 
         new GameObject("Pistas del nivel").AddComponent<LevelHint>().Setup(
+            "Las voces del pueblo traen el eco de un dolor antiguo.",
             "Los Ecos solo se mueven cuando no los miras. Gira la cámara con Q y E.",
             "Pulsa F: el Pulso de luz los detiene y enciende los faroles. Shift para correr.");
 
@@ -167,8 +169,8 @@ public static partial class FragmentoSceneBuilder
         context.Fragment(3, new Vector3(0f, 1.3f, 132f));           // plaza, al norte del pozo
         context.Fragment(4, new Vector3(24f, 6.6f, 146f));          // azotea del granero
         context.Fragment(5, new Vector3(18f, 12.5f, 172f));         // balcón del molino
-        context.Fragment(6, new Vector3(-10.5f, 1.3f, 172f));       // base de la torre
-        context.Fragment(7, new Vector3(0f, 10.6f, 175f));          // azotea de la iglesia
+        context.Fragment(6, new Vector3(0f, 1.3f, 184.5f));         // sobre el ataúd de la madre, en la nave
+        context.Fragment(7, new Vector3(0f, 10.6f, 175f));          // azotea de la iglesia (aparece con el 6)
 
         // ================= MURALLA Y PUENTE LEVADIZO (evento 1) =================
         CreateRealBlock("Muralla oeste", level, new Vector3(-31f, 2.25f, 37f), new Vector3(56f, 4.5f, 1.2f), real.StoneWall);
@@ -249,7 +251,7 @@ public static partial class FragmentoSceneBuilder
         // Sube 6 m: del nivel de la azotea del granero (5.2) a la pasarela del molino (11.15).
         GameObject lift = CreateRaft("Montacargas del molino", "montacargas_4", new Vector3(24f, 4.9f, 155f), new Vector3(0f, 5.95f, 0f), 4f, false, materials);
 
-        // ================= IGLESIA, CAJA Y PLACA, TORRE (eventos 5 y 6) =================
+        // ================= IGLESIA, VELORIO Y ESCALONES AL TEJADO (eventos 5 y 6) =================
         // Nave: x -7..7, z 165..191, muros de 9 m y azotea. Puerta al sur; hueco a la torre en el muro oeste (z 171..173).
         Transform church = new GameObject("Iglesia").transform;
         church.SetParent(level, false);
@@ -264,7 +266,7 @@ public static partial class FragmentoSceneBuilder
         CreateRealBlock("Azotea de la iglesia", church, new Vector3(0f, 9.1f, 178f), new Vector3(14.4f, 0.2f, 26.4f), real.StoneWall);
         for (int i = 0; i < 5; i++)
         {
-            // Bancos de la nave: obstáculos bajos entre la caja y la placa.
+            // Bancos de la nave, frente al ataúd.
             CreateRealBlock("Banco " + (i + 1), church, new Vector3(-3.4f, 0.45f, 171f + i * 3f), new Vector3(4f, 0.9f, 0.7f), real.DarkPlanks);
         }
         CreateRealBlock("Altar", church, new Vector3(0f, 0.6f, 188.5f), new Vector3(3f, 1.2f, 1.2f), real.StoneWall);
@@ -273,11 +275,38 @@ public static partial class FragmentoSceneBuilder
         GameObject churchDoor = CreateRealBlock("Puerta de la iglesia", level, new Vector3(0f, 1.2f, 165.15f), new Vector3(1.6f, 2.4f, 0.35f), real.DarkPlanks);
         GameObject churchEvent = CreateMoveEvent("Iglesia que se abre", "iglesia_5", churchDoor.transform, Vector3.down * 2.6f, Vector3.zero, 2f);
 
-        // Puzle: empujar la caja por el pasillo este de la nave hasta la placa. Abre la reja de la torre.
-        CreateCrate(level, "Caja de la nave", new Vector3(3.5f, 0.1f, 169f), real);
-        CreatePressurePlate(level, "Placa de la nave", new Vector3(3.5f, 0.08f, 185f), "placa_torre", true, "Algo se mueve en la torre.", real);
-        GameObject grate = CreateRealBlock("Reja de la torre", level, new Vector3(-6.85f, 1.5f, 172f), new Vector3(0.35f, 3f, 2f), real.Shadow);
-        GameObject grateEvent = CreateMoveEvent("Reja que se abre", "placa_torre", grate.transform, Vector3.down * 3.2f, Vector3.zero, 2f);
+        // Velorio de la madre: el ataúd delante del altar, con dos velas. El fragmento 6 flota sobre él.
+        CreateRealBlock("Muro oeste bajo", church, new Vector3(-6.85f, 1.5f, 172f), new Vector3(0.3f, 3f, 2f), real.Plaster);
+        Transform wake = new GameObject("Velorio").transform;
+        wake.SetParent(church, false);
+        for (int i = 0; i < 2; i++)
+        {
+            CreateRealBlock("Caballete " + (i + 1), wake, new Vector3(0f, 0.2f, 183.8f + i * 1.4f), new Vector3(0.9f, 0.4f, 0.15f), real.DarkPlanks, false);
+        }
+        CreateRealBlock("Ataud", wake, new Vector3(0f, 0.6f, 184.5f), new Vector3(0.85f, 0.45f, 2.1f), real.DarkPlanks);
+        CreateRealBlock("Tapa del ataud", wake, new Vector3(0f, 0.86f, 184.5f), new Vector3(0.95f, 0.08f, 2.2f), real.Planks, false);
+        Material lily = GetOrCreateMaterial("RealLirio", new Color(0.95f, 0.94f, 0.9f), new Color(1f, 0.95f, 0.85f), 0.15f, 0.3f);
+        for (int i = 0; i < 3; i++)
+        {
+            NoShadow(CreateVisualPart("Lirio " + (i + 1), wake, PrimitiveType.Sphere, new Vector3(-0.15f + i * 0.15f, 0.95f, 184.1f + i * 0.12f), new Vector3(0.14f, 0.07f, 0.14f), Vector3.zero, lily));
+        }
+        for (int i = 0; i < 2; i++)
+        {
+            float x = i == 0 ? -1f : 1f;
+            CreateRealBlock("Candelabro " + (i + 1), wake, new Vector3(x, 0.55f, 185.6f), new Vector3(0.12f, 1.1f, 0.12f), real.DarkPlanks, false);
+            NoShadow(CreateVisualPart("Vela " + (i + 1), wake, PrimitiveType.Cylinder, new Vector3(x, 1.2f, 185.6f), new Vector3(0.08f, 0.1f, 0.08f), Vector3.zero, real.Plaster));
+            NoShadow(CreateVisualPart("Llama " + (i + 1), wake, PrimitiveType.Sphere, new Vector3(x, 1.36f, 185.6f), new Vector3(0.05f, 0.09f, 0.05f), Vector3.zero, real.Flame));
+            GameObject candleObject = new GameObject("Luz de la vela " + (i + 1));
+            candleObject.transform.SetParent(wake, false);
+            candleObject.transform.position = new Vector3(x, 1.45f, 185.5f);
+            Light candle = candleObject.AddComponent<Light>();
+            candle.type = LightType.Point;
+            candle.color = new Color(1f, 0.65f, 0.32f);
+            candle.range = 6f;
+            candle.intensity = 2.2f;
+            candle.shadows = LightShadows.None;
+            candleObject.AddComponent<CandleFlicker>();
+        }
 
         // Torre: x -14..-7, z 168.5..175.5, 13 m. Comparte el muro oeste de la nave; arriba se abre a la azotea.
         CreateRealBlock("Torre muro oeste", church, new Vector3(-13.75f, 6.5f, 172f), new Vector3(0.5f, 13f, 7f), real.StoneWall);
@@ -288,18 +317,20 @@ public static partial class FragmentoSceneBuilder
         CreateRealBlock("Torre dintel alto", church, new Vector3(-7.25f, 12.4f, 172f), new Vector3(0.5f, 1.2f, 2f), real.StoneWall);
         CreateMeshObject("Torre tejado", church, BuildGableRoofMesh(7f, 7f, 4.5f, 0.4f), new Vector3(-10.5f, 13f, 172f), false, real.RoofTiles);
 
-        // 6. Escalones de la torre: ocho losas que dan la vuelta por dentro, 1.15 m cada una, hasta la azotea (9.2).
-        Vector2[] ring =
+        // 6. Al recoger el fragmento del ataúd, ocho escalones de madera suben por fuera del muro este de la nave
+        //    (1.15 m cada uno, de sur a norte) hasta la azotea (9.2). A la vez aparece el fragmento 7 en la azotea.
+        Vector3[] outerSteps = new Vector3[8];
+        for (int i = 0; i < outerSteps.Length; i++)
         {
-            new Vector2(-8.5f, 174f), new Vector2(-10.5f, 174f), new Vector2(-12.5f, 174f), new Vector2(-12.5f, 172f),
-            new Vector2(-12.5f, 170f), new Vector2(-10.5f, 170f), new Vector2(-8.5f, 170f), new Vector2(-8.5f, 172f),
-        };
-        Vector3[] towerSteps = new Vector3[ring.Length];
-        for (int i = 0; i < ring.Length; i++)
-        {
-            towerSteps[i] = new Vector3(ring[i].x, 1.15f * (i + 1), ring[i].y);
+            outerSteps[i] = new Vector3(8.1f, 1.15f * (i + 1), 167.2f + 2.1f * i);
         }
-        GameObject towerStairs = CreateStepChain("Escalones de la torre", "campanario_6", real.Planks, new Vector3(2f, 0.4f, 2f), towerSteps);
+        GameObject towerStairs = CreateStepChain("Escalones al tejado de la iglesia", "campanario_6", real.Planks, new Vector3(2f, 0.4f, 2f), outerSteps);
+
+        GameObject roofFragmentReveal = new GameObject("Fragmento del tejado que aparece");
+        roofFragmentReveal.transform.SetParent(level, false);
+        RevealOnEvent reveal = roofFragmentReveal.AddComponent<RevealOnEvent>();
+        reveal.SetTarget(GameObject.Find("Fragmento 7"));
+        SetEventId(reveal, "campanario_6");
 
         // 7. Núcleo y portal en la azotea, bajo la campana (que se balancea al restaurarlo).
         GameObject core = CreateCoreAndPortal(materials, CoreOffset(new Vector3(0f, 9.2f, 180f)));
@@ -320,8 +351,7 @@ public static partial class FragmentoSceneBuilder
         ConfigureEvent(ladderEvent, ladder.transform, real.Flame);
         ConfigureEvent(lift, lift.transform, real.Flame);
         ConfigureEvent(churchEvent, churchDoor.transform, real.Flame);
-        ConfigureEvent(grateEvent, grate.transform, real.Flame);
-        ConfigureEvent(towerStairs, towerStairs.transform.GetChild(3), real.Flame);
+        ConfigureEvent(towerStairs, towerStairs.transform.GetChild(4), real.Flame);
         ConfigureEvent(core, core.transform.Find("Nucleo"), materials.Core);
 
         // ================= ECOS =================

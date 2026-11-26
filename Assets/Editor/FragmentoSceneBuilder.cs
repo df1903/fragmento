@@ -116,6 +116,20 @@ public static partial class FragmentoSceneBuilder
         BuildScene();
     }
 
+    /// <summary>Punto de entrada para regenerar por consola los nueve niveles (p. ej. tras un cambio común a todos).</summary>
+    public static void BuildAllLevelsFromCommandLine()
+    {
+        BuildScene();
+        BuildNivel2();
+        BuildNivel3();
+        BuildNivel4();
+        BuildNivel5();
+        BuildNivel6();
+        BuildNivel7();
+        BuildNivel8();
+        BuildNivel9();
+    }
+
     /// <summary>Punto de entrada para regenerar por consola los niveles 5, 6 y 7 reordenados.</summary>
     public static void BuildLevels5To7FromCommandLine()
     {
@@ -1080,13 +1094,17 @@ public static partial class FragmentoSceneBuilder
     }
 
     // Asigna a un evento su cámara breve (mira a "focus") y una ráfaga de partículas del color del material.
-    private static void ConfigureEvent(GameObject eventObject, Transform focus, Material tint)
+    // frameOverride: caja (en mundo) que debe encuadrar la cámara cuando el estado final no es el de la escena
+    // construida (p. ej. un árbol que está de pie y cae). Sin ella se mide lo que hay bajo el evento y el foco.
+    private static void ConfigureEvent(GameObject eventObject, Transform focus, Material tint, Bounds? frameOverride = null)
     {
         WorldEventBase worldEvent = eventObject.GetComponent<WorldEventBase>();
         if (worldEvent == null || focus == null)
         {
             throw new System.Exception("ConfigureEvent: '" + eventObject.name + "' no tiene evento o falta el objeto de foco.");
         }
+
+        Transform cameraFocus = CreateCameraFocusFrame(eventObject, focus, frameOverride);
 
         GameObject burstObject = new GameObject("Particulas del evento");
         burstObject.transform.SetParent(eventObject.transform, false);
@@ -1118,9 +1136,63 @@ public static partial class FragmentoSceneBuilder
         particleRenderer.sharedMaterial = LoadStarMaterial();
 
         SerializedObject serialized = new SerializedObject(worldEvent);
-        Property(serialized, "cameraFocus").objectReferenceValue = focus;
+        Property(serialized, "cameraFocus").objectReferenceValue = cameraFocus;
         Property(serialized, "burst").objectReferenceValue = burst;
         serialized.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    // Mide lo que muestra el evento en su estado final (los objetos que brotan se construyen ya terminados y se
+    // ocultan al empezar el juego) y crea un "Foco de camara" en el centro de esa caja con su tamaño
+    // (CameraFocusFrame). Así la cámara de evento encuadra la columna entera y no solo su base.
+    private static Transform CreateCameraFocusFrame(GameObject eventObject, Transform focus, Bounds? frameOverride)
+    {
+        Bounds bounds;
+        if (frameOverride.HasValue)
+        {
+            bounds = frameOverride.Value;
+        }
+        else
+        {
+            bool found = false;
+            bounds = new Bounds(focus.position, Vector3.zero);
+            var roots = new System.Collections.Generic.List<Transform> { focus };
+            if (focus.IsChildOf(eventObject.transform) || eventObject.transform.IsChildOf(focus))
+            {
+                roots.Add(eventObject.transform);
+            }
+
+            foreach (Transform root in roots)
+            {
+                foreach (Renderer part in root.GetComponentsInChildren<Renderer>(true))
+                {
+                    if (part is ParticleSystemRenderer)
+                    {
+                        continue;
+                    }
+
+                    if (!found)
+                    {
+                        bounds = part.bounds;
+                        found = true;
+                    }
+                    else
+                    {
+                        bounds.Encapsulate(part.bounds);
+                    }
+                }
+            }
+
+            if (!found)
+            {
+                return focus; // nada que medir (un pivote vacío): la cámara mira al foco tal cual
+            }
+        }
+
+        GameObject frameObject = new GameObject("Foco de camara");
+        frameObject.transform.SetParent(eventObject.transform, false);
+        frameObject.transform.position = bounds.center;
+        frameObject.AddComponent<CameraFocusFrame>().Setup(bounds.size, focus);
+        return frameObject.transform;
     }
 
     private static Material LoadStarMaterial()

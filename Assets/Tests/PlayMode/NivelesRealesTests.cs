@@ -9,7 +9,7 @@ using UnityEngine.TestTools;
 ///   Comunes: fragmentos con suelo, Kael humano con sus articulaciones, los siete fragmentos abren el portal y el
 ///   camino principal se puede caminar. Propias: el Pulso de luz, los faros, la hierba alta, los lobos, las
 ///   lianas y el arroyo (nivel 5); tirolinas, reflectores, montacargas y grúa (nivel 6); el puente levadizo, los faroles,
-///   los Ecos, la escalera, el montacargas y la caja con su placa (nivel 7).
+///   los Ecos, la escalera, el montacargas y el velorio de la iglesia con sus escalones al tejado (nivel 7).
 ///
 /// POR QUÉ EXISTE
 ///   Estos niveles ya no son islas con saltos medidos sino terreno continuo: la red de seguridad cambia de
@@ -261,6 +261,31 @@ public class Nivel05Tests : NivelesRealesTestsBase
 {
     protected override string LevelScene => "Nivel05_Bosque";
     protected override string[] KaelParts => new[] { "Cadera/Torso/Corazon de luz", "Cadera/Torso/Capa" };
+
+    [UnityTest]
+    public IEnumerator La_camara_de_evento_ve_las_lianas_y_la_escalera_de_raices_sin_nada_delante()
+    {
+        yield return LoadLevel();
+        CameraEventShot shot = Object.FindFirstObjectByType<CameraEventShot>();
+        Assert.IsNotNull(shot);
+
+        // Desde donde Kael recoge cada fragmento, la cámara debe encontrar un ángulo libre hacia lo que aparece.
+        string[] events = { "Lianas", "Escalera de raices", "Arbol puente" };
+        int[] fragments = { 3, 6, 1 };
+        for (int i = 0; i < events.Length; i++)
+        {
+            Transform focus = GameObject.Find(events[i]).transform.Find("Foco de camara");
+            Assert.IsNotNull(focus, events[i] + " debe tener su foco de cámara con el tamaño final.");
+            CameraFocusFrame frame = focus.GetComponent<CameraFocusFrame>();
+            Assert.IsNotNull(frame);
+
+            Teleport(FindFragment(fragments[i]).transform.position + Vector3.down * 1.3f + Vector3.back * 2.5f);
+            yield return new WaitForSeconds(0.3f);
+            shot.Frame(focus, player, out Vector3 look, out Vector3 position);
+            Assert.IsTrue(shot.LastShotClear, events[i] + ": la cámara de evento no debe quedar detrás de un árbol o un tronco.");
+            Assert.Greater(look.y, focus.position.y, events[i] + ": la cámara mira hacia la parte alta de lo que aparece.");
+        }
+    }
 
     [UnityTest]
     public IEnumerator El_arbol_cae_y_hace_de_puente_sobre_el_rio()
@@ -580,25 +605,47 @@ public class Nivel07Tests : NivelesRealesTestsBase
     }
 
     [UnityTest]
-    public IEnumerator La_caja_sobre_la_placa_abre_la_reja_de_la_torre()
+    public IEnumerator El_fragmento_del_tejado_no_aparece_hasta_recoger_el_del_ataud()
     {
         yield return LoadLevel();
-        PressurePlate plate = FindByName<PressurePlate>("Placa de la nave");
-        Transform grate = GameObject.Find("Reja de la torre").transform;
-        float closedY = grate.position.y;
+        Fragment coffin = FindFragment(6);
+        Assert.IsNotNull(GameObject.Find("Ataud"), "En la nave está el ataúd de la madre.");
+        Assert.Less(Vector3.Distance(coffin.transform.position, GameObject.Find("Ataud").transform.position), 1.5f, "El fragmento 6 flota sobre el ataúd.");
 
-        // Kael solo no pesa lo suficiente.
-        Teleport(plate.transform.position + Vector3.up * 0.2f);
-        yield return new WaitForSeconds(0.6f);
-        Assert.IsFalse(plate.IsPressed, "La placa necesita la caja, no a Kael.");
+        Fragment roof = FindFragment(7);
+        Assert.IsFalse(roof.GetComponent<Collider>().enabled, "Antes del ataúd, el fragmento del tejado no se puede recoger.");
+        foreach (Renderer part in roof.GetComponentsInChildren<Renderer>())
+        {
+            Assert.IsFalse(part.enabled, "Antes del ataúd, el fragmento del tejado no se ve.");
+        }
 
-        Teleport(plate.transform.position + new Vector3(-3f, 0.2f, 0f));
-        Rigidbody crate = GameObject.Find("Caja de la nave").GetComponent<Rigidbody>();
-        crate.position = plate.transform.position + Vector3.up * 0.8f;
-        yield return new WaitForSeconds(4f);
+        CollectFragment(7);
+        yield return new WaitForSeconds(0.5f);
+        Assert.IsFalse(roof.IsCollected, "Aunque Kael llegue al tejado, el fragmento 7 aún no está.");
 
-        Assert.IsTrue(plate.IsPressed, "La caja debe pulsar la placa.");
-        Assert.Less(grate.position.y, closedY - 2.5f, "La reja de la torre debe haberse hundido.");
+        yield return CollectAndWait(6, 1f);
+        Assert.IsTrue(roof.GetComponent<Collider>().enabled, "Tras despedirse en el ataúd, el fragmento del tejado aparece.");
+        Assert.IsTrue(roof.GetComponentInChildren<Renderer>().enabled);
+    }
+
+    [UnityTest]
+    public IEnumerator Los_escalones_exteriores_suben_al_tejado_de_la_iglesia()
+    {
+        yield return LoadLevel();
+        Vector3 lastStep = new Vector3(8.1f, 14f, 181.9f);
+        Physics.Raycast(lastStep, Vector3.down, out RaycastHit before, 20f, ~0, QueryTriggerInteraction.Ignore);
+        Assert.Less(before.point.y, 1f, "Antes del fragmento 6 no hay escalones junto a la iglesia.");
+
+        yield return CollectAndWait(6, 3f);
+        for (int i = 0; i < 8; i++)
+        {
+            Vector3 top = new Vector3(8.1f, 14f, 167.2f + 2.1f * i);
+            Assert.IsTrue(Physics.Raycast(top, Vector3.down, out RaycastHit step, 20f, ~0, QueryTriggerInteraction.Ignore));
+            Assert.AreEqual(1.15f * (i + 1), step.point.y, 0.15f, "Escalón " + (i + 1) + " hacia el tejado.");
+        }
+
+        Assert.IsTrue(Physics.Raycast(new Vector3(6f, 14f, 181.9f), Vector3.down, out RaycastHit roof, 20f, ~0, QueryTriggerInteraction.Ignore));
+        Assert.AreEqual(9.2f, roof.point.y, 0.15f, "Junto al último escalón está la azotea de la iglesia.");
     }
 
     [UnityTest]
@@ -775,7 +822,146 @@ public class Nivel09Tests : NivelesRealesTestsBase
 
         FallFinaleSequence finale = Object.FindFirstObjectByType<FallFinaleSequence>();
         Assert.IsNotNull(finale, "Debe existir FallFinaleSequence en Nivel 9.");
-        Assert.AreEqual(60f, finale.FallDurationSeconds, 0.01f, "Por defecto la caída libre hacia el vacío debe durar 60 segundos.");
+        Assert.IsNotNull(finale.MemoryCinematic, "La caída final debe tener su cinemática de recuerdos.");
+    }
+
+    [UnityTest]
+    public IEnumerator La_caida_tiene_siete_recuerdos_con_dos_manos_y_dos_cortes()
+    {
+        yield return LoadLevel();
+        FallMemoryCinematic cinematic = Object.FindFirstObjectByType<FallFinaleSequence>().MemoryCinematic;
+        Assert.IsNotNull(cinematic);
+        Assert.AreEqual(7, cinematic.BeatCount, "La caída cuenta siete recuerdos (del salto a la voz final).");
+
+        int hands = 0, cuts = 0;
+        for (int i = 0; i < cinematic.BeatCount; i++)
+        {
+            MemoryBeat beat = cinematic.GetBeat(i);
+            if (beat.waitForHand)
+            {
+                hands++;
+            }
+
+            if (beat.staging == MemoryStaging.Corte)
+            {
+                cuts++;
+                Assert.IsTrue(beat.HasCutCamera, beat.name + ": un corte necesita su cámara.");
+            }
+
+            if (beat.staging != MemoryStaging.Caida)
+            {
+                Assert.IsNotNull(beat.scene, beat.name + ": un recuerdo de paso o de corte necesita su escena.");
+                Assert.IsFalse(beat.scene.gameObject.activeSelf, beat.name + ": las escenas de recuerdo empiezan ocultas.");
+            }
+        }
+
+        Assert.AreEqual(2, hands, "Se toma la mano dos veces: la madre y los hermanos.");
+        Assert.AreEqual(2, cuts, "Solo hay dos cortes: la madre y las estrellas.");
+        Assert.AreEqual("La madre", cinematic.GetBeat(2).name);
+        Assert.AreEqual("Los hermanos", cinematic.GetBeat(4).name);
+        Assert.That(cinematic.BaseDurationSeconds, Is.InRange(80f, 115f), "Sin contar las esperas, la caída dura minuto y medio largo: da tiempo a mirar cada recuerdo.");
+    }
+
+    [UnityTest]
+    public IEnumerator Cada_recuerdo_tiene_su_animacion_y_ninguno_tiene_colliders()
+    {
+        yield return LoadLevel();
+        FallMemoryCinematic cinematic = Object.FindFirstObjectByType<FallFinaleSequence>().MemoryCinematic;
+        Assert.AreEqual(0, cinematic.GetComponentsInChildren<Collider>(true).Length, "Los recuerdos son decorado: sin colliders.");
+
+        Transform ciudad = cinematic.GetBeat(1).scene;
+        LightsSwitchOff searchlights = ciudad.GetComponentInChildren<LightsSwitchOff>(true);
+        Assert.IsNotNull(searchlights, "La ciudad apaga sus reflectores.");
+        Assert.AreEqual(4, System.Array.FindAll(ciudad.GetComponentsInChildren<Light>(true), l => l.type == LightType.Spot).Length, "La ciudad tiene cuatro reflectores.");
+
+        Transform madre = cinematic.GetBeat(2).scene;
+        Assert.IsNotNull(madre.GetComponentInChildren<FigureReach>(true), "La madre tiende la mano.");
+        Assert.IsNotNull(madre.GetComponentInChildren<DissolveIntoLight>(true), "La madre se disuelve en luz.");
+        Assert.IsNotNull(madre.GetComponentInChildren<CutAtmosphere>(true), "La habitación de la madre tiene su penumbra.");
+        Assert.IsNotNull(madre.GetComponentInChildren<CandleFlicker>(true), "La habitación de la madre tiene una vela.");
+
+        Assert.IsNotNull(cinematic.GetBeat(3).scene.GetComponentInChildren<FatherLeaves>(true), "El padre se va y los lobos se calman.");
+
+        Transform hermanos = cinematic.GetBeat(4).scene;
+        Assert.IsNotNull(hermanos.GetComponentInChildren<SiblingsPlay>(true), "Los hermanos juegan al tomar la mano.");
+        Assert.AreEqual(1, hermanos.GetComponentsInChildren<FigureReach>(true).Length, "Un solo hermano tiende la mano.");
+
+        Transform estrellas = cinematic.GetBeat(5).scene;
+        Assert.IsNotNull(estrellas.GetComponentInChildren<StarsReveal>(true), "Las estrellas se encienden y sale la luna.");
+        Assert.IsNotNull(estrellas.GetComponentInChildren<CutAtmosphere>(true), "El río de las estrellas es de noche.");
+
+        Assert.Greater(Vector3.Distance(madre.position, Vector3.zero), 500f, "Las escenas de corte están lejos del edificio.");
+        Assert.Greater(Vector3.Distance(estrellas.position, Vector3.zero), 500f, "Las escenas de corte están lejos del edificio.");
+    }
+
+    [UnityTest]
+    public IEnumerator Los_creditos_terminan_con_los_intentos_de_la_partida()
+    {
+        yield return LoadLevel();
+        FinalCredits credits = Object.FindFirstObjectByType<FinalCredits>();
+        Assert.IsTrue(credits.AppendsAttemptsLine, "En el Nivel 9 la frase final cuenta los intentos.");
+        StringAssert.Contains("47 veces", FinalCredits.AttemptsLine(47));
+        StringAssert.Contains("Y sigues aquí", FinalCredits.AttemptsLine(47));
+        StringAssert.Contains("1 vez", FinalCredits.AttemptsLine(1));
+        StringAssert.Contains("Y sigues aquí", FinalCredits.AttemptsLine(0));
+    }
+
+    [UnityTest]
+    public IEnumerator La_cinematica_espera_a_tomar_la_mano_de_la_madre_y_de_los_hermanos()
+    {
+        yield return LoadLevel();
+        FallFinaleSequence finale = Object.FindFirstObjectByType<FallFinaleSequence>();
+        FallMemoryCinematic cinematic = finale.MemoryCinematic;
+        cinematic.SetTimeScaleForTest(30f);
+
+        for (int id = 1; id <= 6; id++)
+        {
+            CollectFragment(id);
+            yield return WaitForControl(1.5f);
+        }
+        CollectFragment(7);
+
+        string[] expected = { "La madre", "Los hermanos" };
+        for (int hand = 0; hand < expected.Length; hand++)
+        {
+            for (float t = 0f; t < 6f && !cinematic.IsWaitingForHand; t += Time.deltaTime)
+            {
+                yield return null;
+            }
+
+            Assert.IsTrue(cinematic.IsWaitingForHand, "La cinemática debe detenerse a esperar la mano (" + expected[hand] + ").");
+            Assert.AreEqual(expected[hand], cinematic.CurrentBeatName);
+
+            float progress = cinematic.CurrentBeatProgress;
+            yield return new WaitForSeconds(0.6f);
+            Assert.IsTrue(cinematic.IsWaitingForHand, "Sin pulsar, el recuerdo no debe continuar solo (" + expected[hand] + ").");
+            Assert.AreEqual(progress, cinematic.CurrentBeatProgress, 0.0001f, "Mientras espera, el recuerdo queda congelado.");
+            Assert.IsTrue(finale.IsFalling, "Adán sigue cayendo mientras el recuerdo espera.");
+
+            Press(keyboard.spaceKey);
+            yield return null;
+            yield return null;
+            Release(keyboard.spaceKey);
+            yield return null;
+            Assert.IsFalse(cinematic.IsWaitingForHand, "Al pulsar Espacio se toma la mano y el recuerdo continúa.");
+            Assert.AreEqual(hand + 1, cinematic.HandsTaken);
+            Assert.IsTrue(cinematic.GetBeat(cinematic.CurrentBeatIndex).scene.GetComponentInChildren<FigureReach>().HandTaken,
+                "La figura que tendía la mano debe saber que Adán la tomó (" + expected[hand] + ").");
+        }
+
+        for (float t = 0f; t < 8f && !finale.IsCompleted; t += Time.deltaTime)
+        {
+            yield return null;
+        }
+
+        Assert.IsTrue(cinematic.IsFinished, "Tras el último recuerdo la cinemática termina.");
+        Assert.IsTrue(finale.IsCompleted, "Al terminar los recuerdos se cierra la caída.");
+        Assert.IsTrue(Object.FindFirstObjectByType<FinalCredits>().IsShown, "Después vienen el blanco y los créditos.");
+
+        yield return null;
+        Assert.AreEqual(1f, cinematic.WhiteProgress, 0.01f, "Al terminar la caída el fondo ya pasó del todo a blanco.");
+        Color fog = RenderSettings.fogColor;
+        Assert.Greater(Mathf.Min(fog.r, fog.g, fog.b), 0.9f, "La niebla del final es blanca.");
     }
 
     [UnityTest]
@@ -784,8 +970,7 @@ public class Nivel09Tests : NivelesRealesTestsBase
         yield return LoadLevel();
         FallFinaleSequence finale = Object.FindFirstObjectByType<FallFinaleSequence>();
         Assert.IsNotNull(finale);
-        Assert.AreEqual(60f, finale.FallDurationSeconds, 0.01f);
-        finale.SetFallDurationForTest(0.8f);
+        finale.SetFallDurationForTest(0.8f); // comprime la cinemática de recuerdos y toma las manos sola
 
         for (int id = 1; id <= 6; id++)
         {

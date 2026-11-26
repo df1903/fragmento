@@ -41,6 +41,7 @@ Proyecto del curso **Desarrollo de Videojuegos** (equipo de 2 estudiantes). Hist
 | Saltar | `Espacio` | Botón sur (A / ✕) |
 | Correr (niveles 6 y 7) | `Shift` izquierdo | Gatillo derecho |
 | Pulso de luz (niveles 6 y 7) | `F` | Botón oeste (X / □) |
+| Tomar la mano (caída final del nivel 9) | `Espacio` o `F` | Botón sur o botón oeste |
 | Trepar (niveles 6 y 7) | Caminar contra la liana o la escalera | Igual |
 | Girar cámara | `Q` / `E`, o clic derecho + mover el ratón; también acompaña sola al avanzar y girar (`W` + `A`/`D`) | Stick derecho |
 

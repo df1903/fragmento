@@ -21,6 +21,33 @@ using UnityEngine.TestTools;
 public class PrototipoH1Tests : LevelTestBase
 {
     [UnityTest]
+    public IEnumerator La_introduccion_del_nivel_deja_quieto_al_personaje_y_luego_le_devuelve_el_control()
+    {
+        yield return LoadLevel(keepIntro: true);
+        LevelHint intro = Object.FindFirstObjectByType<LevelHint>();
+        Assert.IsNotNull(intro, "El nivel 1 empieza con su texto de introducción.");
+        Assert.IsTrue(intro.IsPlaying, "Al empezar el nivel suena la introducción.");
+        Assert.IsTrue(player.IsInputLocked, "Durante la introducción el personaje no se puede mover.");
+
+        Vector3 start = player.transform.position;
+        Press(keyboard.wKey);
+        yield return new WaitForSeconds(1.5f);
+        Release(keyboard.wKey);
+        Assert.Less(Vector3.Distance(Flat(start), Flat(player.transform.position)), 0.1f, "Pulsando W durante la intro no camina.");
+
+        // Espacio pasa al siguiente texto: con un solo texto, termina la intro.
+        Press(keyboard.spaceKey);
+        yield return null;
+        yield return null;
+        Release(keyboard.spaceKey);
+        yield return new WaitForSeconds(0.3f);
+        Assert.IsFalse(intro.IsPlaying, "Espacio adelanta los textos de la introducción.");
+        Assert.IsFalse(player.IsInputLocked, "Al terminar la introducción el personaje recupera el control.");
+    }
+
+    private static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
+
+    [UnityTest]
     public IEnumerator Kael_cae_al_suelo_y_queda_apoyado()
     {
         yield return LoadLevel();

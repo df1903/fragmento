@@ -4,9 +4,10 @@ using UnityEngine;
 /// <summary>
 /// QUÉ HACE
 ///   Secuencia de cierre del Nivel 9 ("El Salto de Fe"): al atrapar el 7.º fragmento en el aire, desactiva la
-///   zona de muerte y mantiene a Adán cayendo de forma continua y controlada hacia el vacío blanco durante
-///   "fallDurationSeconds" (60 s por defecto, dejando espacio para cinemáticas y diálogos). Al cumplirse ese
-///   tiempo, dispara el fundido a blanco y los créditos finales (FinalCredits).
+///   zona de muerte y mantiene a Adán cayendo de forma continua y controlada hacia el vacío blanco. Si tiene una
+///   cinemática de recuerdos (<see cref="FallMemoryCinematic"/>), la caída dura lo que ella dure (alrededor de un
+///   minuto más lo que tarde el jugador en tomar cada mano); si no, dura "fallDurationSeconds" (60 s). Al terminar,
+///   dispara el fundido a blanco y los créditos finales (FinalCredits).
 ///
 /// POR QUÉ EXISTE
 ///   En el último nivel no hay suelo ni portal tras el salto: el clímax es sostener la caída libre hacia la luz
@@ -37,10 +38,17 @@ public class FallFinaleSequence : WorldEventBase
         "Una voz tranquila permanece contigo: todavía quieres volver a abrir los ojos.",
     };
 
+    [Tooltip("Opcional: cinemática de recuerdos. Si está asignada, la caída dura lo que dure la cinemática " +
+             "(con las esperas de las manos) y las frases de arriba no se usan.")]
+    [SerializeField] private FallMemoryCinematic memoryCinematic;
+
     private PlayerController player;
 
-    /// <summary>Duración configurada para la caída libre (60 s por defecto en la escena).</summary>
+    /// <summary>Duración configurada para la caída libre sin cinemática (60 s por defecto).</summary>
     public float FallDurationSeconds => fallDurationSeconds;
+
+    /// <summary>Cinemática de recuerdos de la caída (puede ser null).</summary>
+    public FallMemoryCinematic MemoryCinematic => memoryCinematic;
 
     /// <summary>Velocidad vertical constante configurada para la caída (m/s).</summary>
     public float FallSpeed => fallSpeed;
@@ -59,10 +67,23 @@ public class FallFinaleSequence : WorldEventBase
         fallingMotes = motes;
     }
 
-    /// <summary>Permite acortar la caída en pruebas PlayMode sin esperar 60 segundos.</summary>
+    /// <summary>Asigna la cinemática de recuerdos (desde el constructor de escena).</summary>
+    public void SetMemoryCinematic(FallMemoryCinematic cinematic)
+    {
+        memoryCinematic = cinematic;
+    }
+
+    /// <summary>
+    /// Permite acortar la caída en pruebas PlayMode sin esperar 60 segundos. Si hay cinemática, la comprime a esa
+    /// duración y hace que las manos se tomen solas.
+    /// </summary>
     public void SetFallDurationForTest(float seconds)
     {
         fallDurationSeconds = Mathf.Max(0.05f, seconds);
+        if (memoryCinematic != null)
+        {
+            memoryCinematic.CompressForTest(fallDurationSeconds);
+        }
     }
 
     protected override void Prepare()
@@ -126,6 +147,36 @@ public class FallFinaleSequence : WorldEventBase
 
         IsFalling = true;
 
+        if (memoryCinematic != null)
+        {
+            yield return FallWithMemories();
+        }
+        else
+        {
+            yield return FallWithTimer();
+        }
+
+        IsFalling = false;
+        IsCompleted = true;
+
+        GameEvents.RaiseCoreRestored();
+        GameEvents.RaiseLevelCompleted();
+    }
+
+    // Con cinemática: la caída sigue hasta que termina el último recuerdo. El paso del fondo a blanco lo hace la
+    // propia cinemática (FallMemoryCinematic.fadeToWhite), poco a poco durante toda la caída.
+    private IEnumerator FallWithMemories()
+    {
+        memoryCinematic.Begin(player);
+        while (!memoryCinematic.IsFinished)
+        {
+            yield return null;
+        }
+    }
+
+    // Sin cinemática: temporizador fijo con las frases espaciadas (comportamiento original).
+    private IEnumerator FallWithTimer()
+    {
         float initialFog = RenderSettings.fogDensity;
         bool useSpacedMessages = fallDurationSeconds >= 18f && fallMessages != null && fallMessages.Length > 0;
         bool[] shown = new bool[useSpacedMessages ? fallMessages.Length : 0];
@@ -157,12 +208,6 @@ public class FallFinaleSequence : WorldEventBase
 
             yield return null;
         }
-
-        IsFalling = false;
-        IsCompleted = true;
-
-        GameEvents.RaiseCoreRestored();
-        GameEvents.RaiseLevelCompleted();
     }
 
     private static float[] BuildTriggerTimes(int count, float duration)

@@ -145,13 +145,17 @@ public static partial class FragmentoSceneBuilder
         hint.color = new Color(0.38f, 0.33f, 0.28f);
         hint.text = "Pulsa Enter para volver al principio";
 
-        canvas.AddComponent<FinalCredits>().Setup(panelObject.GetComponent<CanvasGroup>(), line, hint, new[]
+        FinalCredits credits = canvas.AddComponent<FinalCredits>();
+        credits.SetAppendAttemptsLine(true); // frase final: "Lo intentaste N veces. Y sigues aquí."
+        credits.Setup(panelObject.GetComponent<CanvasGroup>(), line, hint, new[]
         {
             "No importa lo alto que caigas...\nsiempre hay una voz que te pide intentar una vez más.",
             "Adán volvió a abrir los ojos al significado de existir.",
             "Cada fragmento fue un recuerdo aceptado.\nCada intento, el deseo de seguir aquí.",
             "Gracias por acompañar a Adán.",
         });
+
+        WireFallMemories(canvas);
 
         Transform restartOverlay = canvas.transform.Find("Transicion reinicio");
         if (restartOverlay != null)
@@ -281,6 +285,7 @@ public static partial class FragmentoSceneBuilder
         fallFinaleObject.transform.position = SaltoFreeFallFragment;
         FallFinaleSequence fallFinale = fallFinaleObject.AddComponent<FallFinaleSequence>();
         fallFinale.Setup(60f, -13f, fallingMotes.transform);
+        fallFinale.SetMemoryCinematic(BuildFallMemories(level, materials, real, city)); // recuerdos durante la caída (Nivel09Recuerdos.cs)
         SetEventId(fallFinale, "nucleo_7");
 
         ConfigureEvent(ladder1Event, ladder1.transform, real.Flame);

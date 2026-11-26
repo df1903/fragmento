@@ -102,6 +102,7 @@ public static partial class FragmentoSceneBuilder
 
         ConfigureRealSky("CieloNoche", new Color(0.18f, 0.22f, 0.38f), new Color(0.04f, 0.04f, 0.05f), 0.35f, 0.16f, 0.025f);
         new GameObject("Pistas del nivel").AddComponent<LevelHint>().Setup(
+            "Buscabas un futuro, pero la ciudad solo aprendió a juzgarte. Evita las luces.",
             "Los reflectores te matan si te ven un segundo: escóndete tras coches y muros.",
             "Pulsa F cerca de un reflector o un dron para cegarlo. Enciende farolas para reaparecer en ellas.",
             "Para tomar una tirolina, acércate a su poste.");

@@ -207,6 +207,7 @@ public static partial class FragmentoSceneBuilder
         ConfigureRealSky("CieloCrepusculo", new Color(0.66f, 0.42f, 0.55f), new Color(0.2f, 0.16f, 0.16f), 2.4f, 1.15f, 0.06f);
 
         new GameObject("Pistas del nivel").AddComponent<LevelHint>().Setup(
+            "Hay sombras que persiguen porque nunca aprendimos a encararlas.",
             "Mantén Shift para correr. Los lobos te oyen si corres.",
             "Pulsa F para lanzar un Pulso de luz: enciende faros y aturde a los lobos.",
             "La hierba alta te esconde si caminas. Un faro encendido es refugio y punto de regreso.");
@@ -276,6 +277,18 @@ public static partial class FragmentoSceneBuilder
         BoxCollider trunkBox = trunk.AddComponent<BoxCollider>();
         trunkBox.center = new Vector3(0f, 8.25f, 0f);
         trunkBox.size = new Vector3(1.3f, 16.5f, 1.3f); // tumbado, la cara de arriba es plana: se camina bien
+        // Tapas de madera cortada en los dos extremos: la malla del tronco es un tubo abierto y, tumbado, se veía hueco.
+        Material cutWood = GetOrCreateMaterial("RealMaderaCortada", new Color(0.62f, 0.46f, 0.3f), null, 0f, 0.15f);
+        Material cutRings = GetOrCreateMaterial("RealMaderaAnillos", new Color(0.45f, 0.31f, 0.19f), null, 0f, 0.1f);
+        float[] capY = { 0.02f, 16.48f };
+        float[] capRadius = { 0.77f, 0.62f };
+        for (int i = 0; i < 2; i++)
+        {
+            string end = i == 0 ? "base" : "punta";
+            CreateVisualPart("Corte " + end, pivot, PrimitiveType.Cylinder, new Vector3(0f, capY[i], 0f), new Vector3(capRadius[i] * 2f, 0.04f, capRadius[i] * 2f), Vector3.zero, cutWood);
+            CreateVisualPart("Anillo " + end, pivot, PrimitiveType.Cylinder, new Vector3(0f, capY[i] + (i == 0 ? -0.025f : 0.025f), 0f), new Vector3(capRadius[i] * 1.1f, 0.04f, capRadius[i] * 1.1f), Vector3.zero, cutRings);
+            CreateVisualPart("Corazon " + end, pivot, PrimitiveType.Cylinder, new Vector3(0f, capY[i] + (i == 0 ? -0.03f : 0.03f), 0f), new Vector3(capRadius[i] * 0.55f, 0.04f, capRadius[i] * 0.55f), Vector3.zero, cutWood);
+        }
         FallingTreeBridge fall = deadTree.AddComponent<FallingTreeBridge>();
         fall.Setup(pivot, 90f);
         SetEventId(fall, "arbol_1");
@@ -358,7 +371,8 @@ public static partial class FragmentoSceneBuilder
         // 7. Núcleo y portal en el claro alto.
         GameObject core = CreateCoreAndPortal(materials, CoreOffset(new Vector3(ForestMesa.x, mesaTop, ForestMesa.y)));
 
-        ConfigureEvent(deadTree, trunk.transform, real.Flame);
+        // El árbol se construye de pie y cae hacia el norte: la cámara encuadra dónde queda tumbado.
+        ConfigureEvent(deadTree, trunk.transform, real.Flame, new Bounds(treeBase + new Vector3(0f, 2f, 8.25f), new Vector3(3f, 5f, 17f)));
         ConfigureEvent(bramblesEvent, brambles.transform, real.Flame);
         ConfigureEvent(vinesEvent, vines.transform, real.Flame);
         ConfigureEvent(streamEvent, stream.transform, real.Flame);

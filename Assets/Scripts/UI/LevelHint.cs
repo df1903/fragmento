@@ -1,28 +1,44 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 /// <summary>
 /// QUÉ HACE
-///   Muestra uno o varios mensajes cortos al empezar el nivel (los controles nuevos), uno detrás de otro.
+///   La introducción del nivel: al empezar, muestra uno tras otro los textos de inicio (la voz de la conciencia y
+///   los controles nuevos) y, mientras tanto, el personaje NO se puede mover. Al terminar el último texto devuelve
+///   el control. Con Espacio / Enter / botón sur se pasa al siguiente texto sin esperar.
 ///
 /// POR QUÉ EXISTE
-///   Los niveles 6 y 7 añaden correr, el Pulso de luz y trepar. Sin un aviso, el jugador no sabría que existen.
-///   Reutiliza el texto del HUD: solo lanza GameEvents.MessageRequested.
+///   Antes los textos salían mientras el jugador ya corría, y al recoger el primer fragmento la cámara de evento lo
+///   frenaba en seco a mitad de frase. Ahora la intro es un momento propio del nivel, como una presentación.
+///   Cuando se ponga voz a los textos, cada texto deberá durar lo que dure su clip (ver "Seconds Per Hint").
 ///
 /// CÓMO SE USA
-///   Objeto vacío con este script. "Hints" son los textos; "Seconds Between" la pausa entre uno y otro.
+///   Objeto vacío con este script (lo crea el constructor de escena). "Hints" son los textos y "Seconds Per Hint"
+///   lo que dura cada uno.
+///   Bloquea con GameEvents.CinematicStarted y libera con CinematicEnded, como las cámaras de evento.
 /// </summary>
 public class LevelHint : MonoBehaviour
 {
     [SerializeField] private string[] hints = new string[0];
 
-    [Tooltip("Segundos de espera antes de mostrar la primera pista del nivel.")]
-    [SerializeField] private float initialDelay = 2f;
+    [Tooltip("Segundos de espera antes del primer texto (con el personaje ya quieto).")]
+    [SerializeField] private float initialDelay = 1f;
 
-    [SerializeField] private float secondsBetween = 5f;
+    [Tooltip("Segundos que dura cada texto.")]
+    [SerializeField] private float secondsPerHint = 5f;
+
+    [Tooltip("Si está marcado, el personaje no se mueve mientras dura la introducción.")]
+    [SerializeField] private bool lockPlayer = true;
 
     private Coroutine hintRoutine;
-    private bool cancelled;
+    private InputAction skipAction;
+
+    /// <summary>True mientras dura la introducción (para pruebas).</summary>
+    public bool IsPlaying { get; private set; }
+
+    /// <summary>Cuántos textos tiene la introducción.</summary>
+    public int HintCount => hints != null ? hints.Length : 0;
 
     /// <summary>Configura los mensajes desde código (lo usa el constructor de escena).</summary>
     public void Setup(params string[] texts)
@@ -39,46 +55,91 @@ public class LevelHint : MonoBehaviour
 
     private void OnEnable()
     {
-        GameEvents.FragmentCollected += OnFragmentCollected;
+        skipAction = new InputAction("SaltarTexto", InputActionType.Button);
+        skipAction.AddBinding("<Keyboard>/space");
+        skipAction.AddBinding("<Keyboard>/enter");
+        skipAction.AddBinding("<Keyboard>/numpadEnter");
+        skipAction.AddBinding("<Gamepad>/buttonSouth");
+        skipAction.Enable();
     }
 
     private void OnDisable()
     {
-        GameEvents.FragmentCollected -= OnFragmentCollected;
+        skipAction?.Disable();
+        skipAction?.Dispose();
+        skipAction = null;
+        if (IsPlaying)
+        {
+            Finish();
+        }
     }
 
     private void Start()
     {
-        if (!cancelled && hints != null && hints.Length > 0)
+        if (hints != null && hints.Length > 0)
         {
             hintRoutine = StartCoroutine(ShowHints());
         }
     }
 
-    private void OnFragmentCollected(FragmentData data)
+    /// <summary>Pruebas: termina la introducción ya y devuelve el control.</summary>
+    public void EndIntroForTest()
     {
-        cancelled = true;
         if (hintRoutine != null)
         {
             StopCoroutine(hintRoutine);
             hintRoutine = null;
         }
+
+        if (IsPlaying)
+        {
+            Finish();
+        }
     }
 
     private IEnumerator ShowHints()
     {
-        yield return new WaitForSeconds(initialDelay);
-        foreach (string hint in hints)
+        IsPlaying = true;
+        if (lockPlayer)
         {
-            if (cancelled)
+            GameEvents.RaiseCinematicStarted();
+        }
+
+        yield return new WaitForSeconds(initialDelay);
+        for (int i = 0; i < hints.Length; i++)
+        {
+            if (string.IsNullOrEmpty(hints[i]))
             {
-                yield break;
+                continue;
             }
 
-            GameEvents.RaiseMessageRequested(hint);
-            yield return new WaitForSeconds(secondsBetween);
+            GameEvents.RaiseMessageRequested(hints[i]);
+            float seconds = secondsPerHint;
+
+            // Un fotograma de margen para que la pulsación que mostró el texto no lo salte también.
+            yield return null;
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                if (skipAction != null && skipAction.WasPressedThisFrame())
+                {
+                    break;
+                }
+
+                yield return null;
+            }
         }
 
         hintRoutine = null;
+        Finish();
+    }
+
+    private void Finish()
+    {
+        IsPlaying = false;
+
+        if (lockPlayer)
+        {
+            GameEvents.RaiseCinematicEnded();
+        }
     }
 }

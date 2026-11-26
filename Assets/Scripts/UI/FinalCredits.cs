@@ -16,7 +16,8 @@ using UnityEngine.SceneManagement;
 /// CÓMO SE USA
 ///   Va en el Canvas del HUD. "Panel" es un panel blanco a pantalla completa (con CanvasGroup) y "Line" el texto
 ///   donde se escriben las frases. "Lines" son las frases y los créditos: se pueden cambiar en el Inspector
-///   (por ejemplo, para poner los nombres del equipo).
+///   (por ejemplo, para poner los nombres del equipo). En el Nivel 9, "Append Attempts Line" añade al final la frase
+///   con los intentos de la partida ("Lo intentaste N veces. Y sigues aquí.").
 /// </summary>
 public class FinalCredits : MonoBehaviour
 {
@@ -31,11 +32,38 @@ public class FinalCredits : MonoBehaviour
     [SerializeField] private float lineSeconds = 3.2f;
     [SerializeField] private string firstSceneName = "Nivel01_Santuario";
     [SerializeField] private string closingTitle = "Fragmento";
+    [Tooltip("Si está marcado, la última frase antes del título es \"Lo intentaste N veces. Y sigues aquí.\" con los intentos de la partida.")]
+    [SerializeField] private bool appendAttemptsLine;
+    [SerializeField] private float attemptsLineSeconds = 5f;
 
     private bool canRestart;
 
     /// <summary>True cuando empezó el final (para pruebas).</summary>
     public bool IsShown { get; private set; }
+
+    /// <summary>True si el final termina con la frase de los intentos (Nivel 9).</summary>
+    public bool AppendsAttemptsLine => appendAttemptsLine;
+
+    /// <summary>Texto que se muestra en pantalla ahora mismo (para pruebas).</summary>
+    public string CurrentLine => line != null ? line.text : "";
+
+    /// <summary>
+    /// La frase final del juego con los intentos acumulados (<see cref="PlayerProgress.Attempts"/>): cada intento
+    /// fue un "aún no quieres irte".
+    /// </summary>
+    public static string AttemptsLine(int attempts)
+    {
+        if (attempts <= 0)
+        {
+            return "No tuviste que intentarlo otra vez.\nY sigues aquí.";
+        }
+
+        return attempts == 1
+            ? "Lo intentaste 1 vez.\nY sigues aquí."
+            : "Lo intentaste " + attempts + " veces.\nY sigues aquí.";
+    }
+
+    public void SetAppendAttemptsLine(bool value) => appendAttemptsLine = value;
 
     public void Setup(CanvasGroup whitePanel, TMP_Text lineText, TMP_Text hintText, string[] creditLines)
     {
@@ -97,6 +125,14 @@ public class FinalCredits : MonoBehaviour
             yield return FadeLine(0f, 1f, 0.6f);
             yield return new WaitForSeconds(lineSeconds);
             yield return FadeLine(1f, 0f, 0.6f);
+        }
+
+        if (appendAttemptsLine)
+        {
+            line.text = AttemptsLine(PlayerProgress.Attempts);
+            yield return FadeLine(0f, 1f, 1f);
+            yield return new WaitForSeconds(attemptsLineSeconds);
+            yield return FadeLine(1f, 0f, 0.8f);
         }
 
         line.text = closingTitle;

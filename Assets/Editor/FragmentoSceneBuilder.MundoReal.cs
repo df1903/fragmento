@@ -155,25 +155,7 @@ public static partial class FragmentoSceneBuilder
         root.transform.SetParent(parent, false);
         root.transform.position = ground;
 
-        Transform body = CreatePivot("Cuerpo", root.transform, Vector3.zero);
-        CreateVisualPart("Lomo", body, PrimitiveType.Capsule, new Vector3(0f, 0.75f, 0f), new Vector3(0.5f, 0.7f, 0.55f), new Vector3(90f, 0f, 0f), real.Shadow);
-        CreateVisualPart("Pecho", body, PrimitiveType.Sphere, new Vector3(0f, 0.82f, 0.45f), new Vector3(0.6f, 0.65f, 0.6f), Vector3.zero, real.Shadow);
-        CreateVisualPart("Cabeza", body, PrimitiveType.Sphere, new Vector3(0f, 1.02f, 0.85f), new Vector3(0.4f, 0.38f, 0.45f), Vector3.zero, real.Shadow);
-        CreateVisualPart("Hocico", body, PrimitiveType.Cube, new Vector3(0f, 0.95f, 1.12f), new Vector3(0.18f, 0.16f, 0.34f), Vector3.zero, real.Shadow);
-        CreateVisualPart("Cola", body, PrimitiveType.Capsule, new Vector3(0f, 0.8f, -0.85f), new Vector3(0.14f, 0.35f, 0.14f), new Vector3(60f, 0f, 0f), real.Shadow);
-        for (int i = 0; i < 4; i++)
-        {
-            float x = i % 2 == 0 ? -0.2f : 0.2f;
-            float z = i < 2 ? 0.45f : -0.5f;
-            CreateVisualPart("Pata " + (i + 1), body, PrimitiveType.Capsule, new Vector3(x, 0.32f, z), new Vector3(0.13f, 0.34f, 0.13f), Vector3.zero, real.Shadow);
-        }
-
-        for (int i = 0; i < 2; i++)
-        {
-            float x = i == 0 ? -0.1f : 0.1f;
-            CreateVisualPart("Oreja " + (i + 1), body, PrimitiveType.Cube, new Vector3(x * 1.3f, 1.25f, 0.8f), new Vector3(0.09f, 0.2f, 0.07f), new Vector3(-15f, 0f, x * 150f), real.Shadow);
-            NoShadow(CreateVisualPart("Ojo " + (i + 1), body, PrimitiveType.Sphere, new Vector3(x, 1.07f, 1.03f), Vector3.one * 0.07f, Vector3.zero, real.ShadowEye));
-        }
+        Transform body = CreateWolfBody(root.transform, real.Shadow, real.ShadowEye);
 
         GameObject lightObject = new GameObject("Luz");
         lightObject.transform.SetParent(body, false);
@@ -187,6 +169,32 @@ public static partial class FragmentoSceneBuilder
 
         root.AddComponent<ShadowWolf>().Setup(body, prowlRadius);
         return root;
+    }
+
+    // Cuerpo visual del lobo de sombra (sin comportamiento): lo usan el lobo del nivel 5 y el recuerdo del padre (nivel 9).
+    private static Transform CreateWolfBody(Transform root, Material shadow, Material eye)
+    {
+        Transform body = CreatePivot("Cuerpo", root, Vector3.zero);
+        CreateVisualPart("Lomo", body, PrimitiveType.Capsule, new Vector3(0f, 0.75f, 0f), new Vector3(0.5f, 0.7f, 0.55f), new Vector3(90f, 0f, 0f), shadow);
+        CreateVisualPart("Pecho", body, PrimitiveType.Sphere, new Vector3(0f, 0.82f, 0.45f), new Vector3(0.6f, 0.65f, 0.6f), Vector3.zero, shadow);
+        CreateVisualPart("Cabeza", body, PrimitiveType.Sphere, new Vector3(0f, 1.02f, 0.85f), new Vector3(0.4f, 0.38f, 0.45f), Vector3.zero, shadow);
+        CreateVisualPart("Hocico", body, PrimitiveType.Cube, new Vector3(0f, 0.95f, 1.12f), new Vector3(0.18f, 0.16f, 0.34f), Vector3.zero, shadow);
+        CreateVisualPart("Cola", body, PrimitiveType.Capsule, new Vector3(0f, 0.8f, -0.85f), new Vector3(0.14f, 0.35f, 0.14f), new Vector3(60f, 0f, 0f), shadow);
+        for (int i = 0; i < 4; i++)
+        {
+            float x = i % 2 == 0 ? -0.2f : 0.2f;
+            float z = i < 2 ? 0.45f : -0.5f;
+            CreateVisualPart("Pata " + (i + 1), body, PrimitiveType.Capsule, new Vector3(x, 0.32f, z), new Vector3(0.13f, 0.34f, 0.13f), Vector3.zero, shadow);
+        }
+
+        for (int i = 0; i < 2; i++)
+        {
+            float x = i == 0 ? -0.1f : 0.1f;
+            CreateVisualPart("Oreja " + (i + 1), body, PrimitiveType.Cube, new Vector3(x * 1.3f, 1.25f, 0.8f), new Vector3(0.09f, 0.2f, 0.07f), new Vector3(-15f, 0f, x * 150f), shadow);
+            NoShadow(CreateVisualPart("Ojo " + (i + 1), body, PrimitiveType.Sphere, new Vector3(x, 1.07f, 1.03f), Vector3.one * 0.07f, Vector3.zero, eye));
+        }
+
+        return body;
     }
 
     // Eco: silueta de aldeano hecha de sombra, con sombrero de ala ancha y dos ojos pálidos.
