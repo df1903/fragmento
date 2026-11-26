@@ -33,6 +33,7 @@ public class LevelHint : MonoBehaviour
 
     private Coroutine hintRoutine;
     private InputAction skipAction;
+    private bool skipped;
 
     /// <summary>True mientras dura la introducción (para pruebas).</summary>
     public bool IsPlaying { get; private set; }
@@ -76,7 +77,7 @@ public class LevelHint : MonoBehaviour
 
     private void Start()
     {
-        if (hints != null && hints.Length > 0)
+        if (!skipped && hints != null && hints.Length > 0)
         {
             hintRoutine = StartCoroutine(ShowHints());
         }
@@ -85,6 +86,7 @@ public class LevelHint : MonoBehaviour
     /// <summary>Pruebas: termina la introducción ya y devuelve el control.</summary>
     public void EndIntroForTest()
     {
+        skipped = true; // aunque Start aún no haya corrido, la intro ya no empieza
         if (hintRoutine != null)
         {
             StopCoroutine(hintRoutine);
@@ -120,7 +122,7 @@ public class LevelHint : MonoBehaviour
             yield return null;
             for (float t = 0f; t < seconds; t += Time.deltaTime)
             {
-                if (skipAction != null && skipAction.WasPressedThisFrame())
+                if (skipAction != null && !PauseMenu.IsPaused && skipAction.WasPressedThisFrame())
                 {
                     break;
                 }

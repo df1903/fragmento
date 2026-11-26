@@ -15,7 +15,7 @@ using UnityEngine.SceneManagement;
 ///
 /// CÓMO SE USA
 ///   Va en el Canvas del HUD, con un panel hijo (con CanvasGroup) que empieza oculto. Fragmento > Construir
-///   Escena lo crea. Si "Next Scene Name" no está vacío, al terminar el fundido aparece "Pulsa Enter para
+///   Escena lo crea. Si "Next Scene Name" no está vacío, al terminar el fundido aparece "Pulsa Espacio para
 ///   continuar" y esa tecla carga el siguiente nivel (debe estar en Build Settings).
 /// </summary>
 public class EndScreen : MonoBehaviour
@@ -35,7 +35,7 @@ public class EndScreen : MonoBehaviour
     [Tooltip("Escena del siguiente nivel. Vacío = no hay siguiente (se queda en la pantalla final).")]
     [SerializeField] private string nextSceneName = "";
 
-    [Tooltip("Texto 'Pulsa Enter para continuar' (opcional).")]
+    [Tooltip("Texto 'Pulsa Espacio para continuar' (opcional).")]
     [SerializeField] private TMP_Text continueHint;
 
     private bool canContinue;
@@ -82,8 +82,8 @@ public class EndScreen : MonoBehaviour
 
     private void Update()
     {
-        if (canContinue && Keyboard.current != null &&
-            (Keyboard.current.enterKey.wasPressedThisFrame || Keyboard.current.numpadEnterKey.wasPressedThisFrame))
+        // Espacio (o el botón sur del mando) pasa al siguiente nivel.
+        if (canContinue && !PauseMenu.IsPaused && Keyboard.current != null && (Keyboard.current.spaceKey.wasPressedThisFrame || (Gamepad.current != null && Gamepad.current.buttonSouth.wasPressedThisFrame)))
         {
             canContinue = false;
             SceneManager.LoadScene(nextSceneName);

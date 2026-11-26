@@ -103,6 +103,11 @@ public class ThirdPersonCamera : MonoBehaviour
 
     private void Update()
     {
+        if (PauseMenu.IsPaused)
+        {
+            return; // en pausa las teclas son del menú
+        }
+
         Vector3 moved = transform.position - lastPosition;
         if (moved.sqrMagnitude > warpDistance * warpDistance)
         {

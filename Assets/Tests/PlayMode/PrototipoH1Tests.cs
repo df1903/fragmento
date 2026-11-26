@@ -48,6 +48,27 @@ public class PrototipoH1Tests : LevelTestBase
     private static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
 
     [UnityTest]
+    public IEnumerator Los_mensajes_llevan_una_caja_negra_ajustada_al_texto()
+    {
+        yield return LoadLevel();
+        SubtitleBackdrop backdrop = Object.FindFirstObjectByType<SubtitleBackdrop>();
+        Assert.IsNotNull(backdrop, "El mensaje del HUD lleva su fondo de subtítulo.");
+
+        GameEvents.RaiseMessageRequested("Un mensaje corto");
+        yield return null;
+        yield return null;
+        Assert.IsTrue(backdrop.IsShowing, "Con texto en pantalla, la caja negra se ve.");
+        float shortWidth = backdrop.Box.sizeDelta.x;
+        Assert.Greater(shortWidth, 80f);
+
+        GameEvents.RaiseMessageRequested("Un mensaje bastante más largo que el anterior para ver que la caja crece con él");
+        yield return null;
+        yield return null;
+        Assert.Greater(backdrop.Box.sizeDelta.x, shortWidth + 100f, "La caja se ajusta al largo del texto.");
+        Assert.Less(backdrop.Box.sizeDelta.x, 1500f, "La caja no ocupa más que el área del mensaje.");
+    }
+
+    [UnityTest]
     public IEnumerator Kael_cae_al_suelo_y_queda_apoyado()
     {
         yield return LoadLevel();

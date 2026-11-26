@@ -103,6 +103,10 @@ public class FallMemoryCinematic : MonoBehaviour
     [Tooltip("Luz de toda la caída (más clara y cálida que el atardecer del edificio). Los cortes ponen la suya encima.")]
     [SerializeField] private CutAtmosphere fallAtmosphere;
 
+    [Tooltip("Música de la caída: sustituye con un fundido cruzado a la de la subida (MusicPlayer).")]
+    [SerializeField] private AudioClip fallMusic;
+    [SerializeField] private float musicCrossfadeSeconds = 4f;
+
     [Header("Paso a blanco del fondo")]
     [Tooltip("Durante la caída, el cielo, la niebla y el fondo pasan poco a poco a blanco (fuera de los cortes).")]
     [SerializeField] private bool fadeToWhite = true;
@@ -185,6 +189,11 @@ public class FallMemoryCinematic : MonoBehaviour
     }
 
     public void SetAtmosphere(CutAtmosphere atmosphere) => fallAtmosphere = atmosphere;
+
+    public void SetFallMusic(AudioClip music) => fallMusic = music;
+
+    /// <summary>Música de la caída (para pruebas).</summary>
+    public AudioClip FallMusic => fallMusic;
 
     public void SetupInterface(CanvasGroup flash, CanvasGroup subtitles, TMP_Text subtitle, CanvasGroup prompt, TMP_Text promptLabel, GameObject[] hudToHide)
     {
@@ -272,6 +281,10 @@ public class FallMemoryCinematic : MonoBehaviour
         }
 
         PrepareWhiteFade();
+        if (fallMusic != null && MusicPlayer.Current != null)
+        {
+            MusicPlayer.Current.CrossfadeTo(fallMusic, musicCrossfadeSeconds);
+        }
 
         foreach (GameObject hudPart in hideDuringCinematic)
         {
@@ -421,7 +434,7 @@ public class FallMemoryCinematic : MonoBehaviour
             SetAlpha(promptGroup, 1f);
             // Un fotograma de margen: la pulsación que pudiera venir de antes no cuenta.
             yield return null;
-            while (handAction == null || !handAction.WasPressedThisFrame())
+            while (handAction == null || PauseMenu.IsPaused || !handAction.WasPressedThisFrame())
             {
                 yield return null;
             }

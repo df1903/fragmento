@@ -112,11 +112,18 @@ Código en `Assets/Scripts/` con su propio ensamblado (`Fragmento.asmdef`): comp
 - **Demuestra:** UI (Canvas, TextMeshPro, escalado por resolución).
 - **Nota:** TextMeshPro necesita sus recursos esenciales en `Assets/TextMesh Pro/` (fuente Liberation Sans, licencia SIL OFL; ya incluidos en el repositorio). Se quitaron los emojis de EmojiOne porque su licencia no está verificada.
 
+## Menú de inicio, pausa y música (`UI/MainMenu.cs`, `UI/PauseMenu.cs`, `UI/PauseAmbience.cs`, `Core/MusicPlayer.cs`)
+- **Menú de inicio** (`MenuInicio.unity`, primera escena de Build Settings): "Jugar" reinicia el progreso y carga el Nivel 1; "Salir" cierra el juego. Los créditos finales (Espacio) y la pausa ("Volver al menú") traen aquí.
+- **Pausa** (Esc / Start): `Time.timeScale = 0`, sonido del mundo en pausa y música más baja. `PauseMenu.IsPaused` lo consultan `PlayerController`, `ThirdPersonCamera`, `LightPulse`, `LevelHint` y la cinemática final para no reaccionar a las teclas del menú. No se puede pausar tras completar el nivel.
+- **Tema de cada nivel:** tabla `LevelPresentationFor` en `Editor/FragmentoSceneBuilder.Menus.cs` (colores, frase, animación de fondo y música). `PauseAmbience` anima el fondo con tiempo real: Neón (Santuario), Motas (Cavernas, Casa, Salto), Estrellas (Observatorio y menú), Luciérnagas (Granja, Bosque), Barrido de reflector (Ciudad) y Lluvia (Pueblo de la madre).
+- **Música:** `MusicPlayer` (uno por escena) con fundido de entrada, fundido cruzado (`CrossfadeTo`, la caída final del Nivel 9 pasa a "Ending Scene") y volumen bajo en pausa. Pistas CC0 en `Assets/Audio/Musica/`, importadas en *Streaming* (ver `CREDITS.md`).
+- **Botones:** UGUI con `EventSystem` + `InputSystemUIInputModule` (ratón, flechas/Enter y mando).
+
 ## LevelHint: la introducción de cada nivel (`UI/LevelHint.cs`)
 - **Qué hace:** al empezar el nivel muestra, uno tras otro, sus textos de inicio (la "pista inicial" de `NARRATIVA_NIVELES.md` y, en los niveles 5 a 9, los controles nuevos). Mientras dura, el personaje **no se puede mover** (`CinematicStarted` / `CinematicEnded`). Espacio, Enter o el botón sur pasan al siguiente texto.
 - **Por qué existe:** antes los textos salían con el jugador ya corriendo y la cámara del primer fragmento lo frenaba en seco a mitad de frase. Ahora la intro es un momento propio, como una presentación del nivel.
 - **Cómo se usa:** el constructor lo crea con `Setup("texto 1", "texto 2", ...)` (en los niveles temáticos, `LevelTheme.LevelHints`). `secondsPerHint` (5 s) es lo que dura cada texto. Las pruebas la saltan (`LoadLevel(keepIntro: false)`, por defecto).
-- **Sonido (pendiente):** el proyecto aún no tiene activado el módulo de audio de Unity (`com.unity.modules.audio` en `Packages/manifest.json`). Cuando se active, cada texto debería durar lo que dure su clip de voz.
+- **Sonido (pendiente):** el módulo de audio ya está activado; falta dar a cada texto su clip de voz y que dure lo que dure el clip.
 
 ## FragmentoSceneBuilder (`Editor/FragmentoSceneBuilder.cs`)
 - **Qué hace:** menú `Fragmento > Construir Escena`: crea materiales URP emisivos, datos, prefabs, perfil de Bloom y la escena `Nivel01_Santuario` (islas A–G, jugador, cámara, los 7 fragmentos y sus eventos, núcleo, portal, checkpoints, zona de caída, respawn, HUD y pantalla final).

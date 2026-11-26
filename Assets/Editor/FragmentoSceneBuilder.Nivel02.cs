@@ -242,6 +242,7 @@ public static partial class FragmentoSceneBuilder
             7,
             "El Primer Eco",
             "La estática cede lugar a la música.\nEstás comenzando a entender.");
+        AddLevelPresentation(Nivel02ScenePath);
 
         EditorSceneManager.SaveScene(scene, Nivel02ScenePath);
         RegisterScenesInBuildSettings();

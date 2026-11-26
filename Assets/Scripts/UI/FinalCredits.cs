@@ -7,7 +7,7 @@ using UnityEngine.SceneManagement;
 /// <summary>
 /// QUÉ HACE
 ///   El cierre del juego (nivel 10): al cruzar el último portal, la pantalla se funde a blanco y aparecen, una
-///   tras otra, las frases finales y los créditos. Al terminar, Enter vuelve al primer nivel.
+///   tras otra, las frases finales y los créditos. Al terminar, Espacio vuelve al menú de inicio.
 ///
 /// POR QUÉ EXISTE
 ///   Sustituye a la pantalla "Región restaurada" solo en el último nivel: el juego necesita un final, no un
@@ -30,7 +30,8 @@ public class FinalCredits : MonoBehaviour
 
     [SerializeField] private float fadeSeconds = 2.5f;
     [SerializeField] private float lineSeconds = 3.2f;
-    [SerializeField] private string firstSceneName = "Nivel01_Santuario";
+    [Tooltip("Escena a la que vuelve al terminar: el menú de inicio.")]
+    [SerializeField] private string firstSceneName = "MenuInicio";
     [SerializeField] private string closingTitle = "Fragmento";
     [Tooltip("Si está marcado, la última frase antes del título es \"Lo intentaste N veces. Y sigues aquí.\" con los intentos de la partida.")]
     [SerializeField] private bool appendAttemptsLine;
@@ -43,6 +44,9 @@ public class FinalCredits : MonoBehaviour
 
     /// <summary>True si el final termina con la frase de los intentos (Nivel 9).</summary>
     public bool AppendsAttemptsLine => appendAttemptsLine;
+
+    /// <summary>Escena a la que vuelve al terminar (el menú de inicio).</summary>
+    public string ReturnSceneName => firstSceneName;
 
     /// <summary>Texto que se muestra en pantalla ahora mismo (para pruebas).</summary>
     public string CurrentLine => line != null ? line.text : "";
@@ -85,8 +89,8 @@ public class FinalCredits : MonoBehaviour
 
     private void Update()
     {
-        if (canRestart && Keyboard.current != null &&
-            (Keyboard.current.enterKey.wasPressedThisFrame || Keyboard.current.numpadEnterKey.wasPressedThisFrame))
+        // Espacio (o el botón sur del mando) vuelve al menú de inicio.
+        if (canRestart && Keyboard.current != null && (Keyboard.current.spaceKey.wasPressedThisFrame || (Gamepad.current != null && Gamepad.current.buttonSouth.wasPressedThisFrame)))
         {
             canRestart = false;
             PlayerProgress.Reset(); // una partida nueva empieza sin las mejoras acumuladas

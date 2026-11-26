@@ -499,6 +499,7 @@ public static partial class FragmentoSceneBuilder
         cameraObject.AddComponent<CinemachineHardLookAt>();
 
         cinematic.Setup(ReadBeats(cinematic), fallCamera);
+        cinematic.SetFallMusic(LoadMusic(FallMusicFile)); // la música del final entra al empezar la caída
 
         TMP_FontAsset font = TMP_Settings.defaultFontAsset;
 
@@ -525,6 +526,7 @@ public static partial class FragmentoSceneBuilder
         subtitle.fontStyle = FontStyles.Italic;
         subtitle.color = new Color(1f, 0.86f, 0.62f);
         subtitle.text = "";
+        subtitle.gameObject.AddComponent<SubtitleBackdrop>();
 
         // Aviso de "tomar la mano", algo por debajo del centro.
         GameObject promptObject = new GameObject("Aviso mano", typeof(RectTransform), typeof(CanvasGroup));
@@ -537,6 +539,7 @@ public static partial class FragmentoSceneBuilder
         SetRect(prompt.rectTransform, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
         prompt.color = Color.white;
         prompt.text = HandPromptMadre;
+        prompt.gameObject.AddComponent<SubtitleBackdrop>();
 
         // Durante la cinemática se ocultan los contadores y las vidas: solo quedan Adán y sus recuerdos.
         var hudToHide = new System.Collections.Generic.List<GameObject>();

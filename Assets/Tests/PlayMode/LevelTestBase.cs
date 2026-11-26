@@ -32,6 +32,7 @@ public abstract class LevelTestBase : InputTestFixture
     {
         base.Setup();
         keyboard = InputSystem.AddDevice<Keyboard>();
+        Time.timeScale = 1f; // por si una prueba anterior terminó en pausa
 
         // En modo batch Unity corre a miles de FPS; se fija 60 para que las pruebas reflejen el juego real.
         previousTargetFrameRate = Application.targetFrameRate;
@@ -93,7 +94,7 @@ public abstract class LevelTestBase : InputTestFixture
         float timeout = 15f;
         while (player.IsInputLocked && timeout > 0f)
         {
-            timeout -= Time.deltaTime;
+            timeout -= Time.unscaledDeltaTime; // tiempo real: nunca se cuelga aunque el juego esté congelado
             yield return null;
         }
         Assert.Greater(timeout, 0f, "Kael no recuperó el control tras el evento.");

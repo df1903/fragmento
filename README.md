@@ -29,8 +29,8 @@ Proyecto del curso **Desarrollo de Videojuegos** (equipo de 2 estudiantes). Hist
 1. Instala **Unity 6000.3.23f1** desde Unity Hub (la versión exacta está en `ProjectSettings/ProjectVersion.txt`).
 2. Unity Hub → **Add** → selecciona esta carpeta (la raíz del repositorio, donde están `Assets/`, `Packages/` y `ProjectSettings/`).
 3. Espera a que Unity importe el proyecto y descargue los paquetes (la primera vez tarda varios minutos).
-4. Menú **Fragmento > Construir Escena** para generar la escena `Assets/Scenes/Nivel01_Santuario.unity`.
-5. Abre esa escena y pulsa **Play**.
+4. Menú **Fragmento > Construir Menu de Inicio** y **Fragmento > Construir Escena / Construir Nivel N** para generar las escenas (o todas por consola con `-executeMethod FragmentoSceneBuilder.BuildAllLevelsFromCommandLine`).
+5. Abre `Assets/Scenes/MenuInicio.unity` (la primera del juego) y pulsa **Play** → **Jugar**.
 
 > La escena se **genera por script**. No la edites a mano: se sobrescribe cada vez que se ejecuta el menú. Los cambios compartidos van en prefabs (`Assets/Prefabs/`) o en el propio script `Assets/Editor/FragmentoSceneBuilder.cs`.
 
@@ -42,6 +42,9 @@ Proyecto del curso **Desarrollo de Videojuegos** (equipo de 2 estudiantes). Hist
 | Correr (niveles 6 y 7) | `Shift` izquierdo | Gatillo derecho |
 | Pulso de luz (niveles 6 y 7) | `F` | Botón oeste (X / □) |
 | Tomar la mano (caída final del nivel 9) | `Espacio` o `F` | Botón sur o botón oeste |
+| Pausa (Continuar / Volver al menú) | `Esc` | Start |
+| Pasar al siguiente nivel / volver al menú tras los créditos | `Espacio` | Botón sur |
+| Adelantar los textos de inicio de nivel | `Espacio` o `Enter` | Botón sur |
 | Trepar (niveles 6 y 7) | Caminar contra la liana o la escalera | Igual |
 | Girar cámara | `Q` / `E`, o clic derecho + mover el ratón; también acompaña sola al avanzar y girar (`W` + `A`/`D`) | Stick derecho |
 

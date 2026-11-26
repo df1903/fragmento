@@ -119,6 +119,7 @@ public static partial class FragmentoSceneBuilder
     /// <summary>Punto de entrada para regenerar por consola los nueve niveles (p. ej. tras un cambio común a todos).</summary>
     public static void BuildAllLevelsFromCommandLine()
     {
+        BuildMainMenu();
         BuildScene();
         BuildNivel2();
         BuildNivel3();
@@ -675,6 +676,7 @@ public static partial class FragmentoSceneBuilder
             7,
             "El Despertar del Silencio",
             "El primer destello se ha encendido.\nPero la mente aún está envuelta en estática.");
+        AddLevelPresentation(ScenePath); // pausa con su tema y música (FragmentoSceneBuilder.Menus.cs)
 
         EditorSceneManager.SaveScene(scene, ScenePath);
         RegisterScenesInBuildSettings();
@@ -1351,6 +1353,7 @@ public static partial class FragmentoSceneBuilder
     {
         string[] paths =
         {
+            MenuScenePath, // lo primero que se ve al abrir el juego
             ScenePath,
             Nivel02ScenePath,
             Nivel03ScenePath,
@@ -1414,6 +1417,7 @@ public static partial class FragmentoSceneBuilder
         TextMeshProUGUI message = CreateText("Texto", messageObject.transform, font, 38f, TextAlignmentOptions.Center);
         SetRect(message.rectTransform, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
         message.text = "";
+        message.gameObject.AddComponent<SubtitleBackdrop>(); // caja negra detrás, como un subtítulo: se lee sobre cualquier luz
 
         HUDController hud = canvasObject.AddComponent<HUDController>();
         SerializedObject serialized = new SerializedObject(hud);
@@ -1440,7 +1444,7 @@ public static partial class FragmentoSceneBuilder
 
         TextMeshProUGUI continueHint = CreateText("Continuar", panelObject.transform, font, 34f, TextAlignmentOptions.Center);
         SetRect(continueHint.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -190f), new Vector2(1600f, 80f));
-        continueHint.text = "Pulsa Enter para continuar";
+        continueHint.text = "Pulsa Espacio para continuar";
 
         EndScreen endScreen = canvasObject.AddComponent<EndScreen>();
         SerializedObject endSerialized = new SerializedObject(endScreen);

@@ -309,6 +309,8 @@ public static partial class FragmentoSceneBuilder
             theme.AfterHud(GameObject.Find("HUD"));
         }
 
+        AddLevelPresentation(theme.ScenePath); // pausa con su tema y música, por encima de todo el HUD
+
         EditorSceneManager.SaveScene(scene, theme.ScenePath);
         RegisterScenesInBuildSettings();
     }

@@ -72,6 +72,11 @@ public class LightPulse : MonoBehaviour
 
     private void Update()
     {
+        if (PauseMenu.IsPaused)
+        {
+            return; // en pausa las teclas son del menú
+        }
+
         bool locked = player != null && player.IsInputLocked;
         if (!locked && pulseAction.WasPressedThisFrame())
         {

@@ -143,7 +143,7 @@ public static partial class FragmentoSceneBuilder
         TextMeshProUGUI hint = CreateText("Volver", panelObject.transform, font, 34f, TextAlignmentOptions.Center);
         SetRect(hint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 90f), new Vector2(1600f, 80f));
         hint.color = new Color(0.38f, 0.33f, 0.28f);
-        hint.text = "Pulsa Enter para volver al principio";
+        hint.text = "Pulsa Espacio para volver al menú";
 
         FinalCredits credits = canvas.AddComponent<FinalCredits>();
         credits.SetAppendAttemptsLine(true); // frase final: "Lo intentaste N veces. Y sigues aquí."

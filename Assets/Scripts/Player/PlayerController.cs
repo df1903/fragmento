@@ -174,6 +174,11 @@ public class PlayerController : MonoBehaviour
 
     private void Update()
     {
+        if (PauseMenu.IsPaused)
+        {
+            return; // en pausa las teclas son del menú
+        }
+
         if (frozen)
         {
             return;
