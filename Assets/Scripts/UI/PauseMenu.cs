@@ -43,6 +43,13 @@ public class PauseMenu : MonoBehaviour
     /// <summary>True si la escena tiene EventSystem (sin él los botones no responden). Para pruebas.</summary>
     public bool HasEventSystem => FindFirstObjectByType<EventSystem>() != null;
 
+    /// <summary>Centro en pantalla (píxeles) del botón Continuar o Volver al menú. Para pruebas con ratón.</summary>
+    public Vector2 ButtonScreenPoint(bool continueTarget)
+    {
+        RectTransform rect = (RectTransform)(continueTarget ? continueButton : menuButton).transform;
+        return RectTransformUtility.WorldToScreenPoint(null, rect.TransformPoint(rect.rect.center));
+    }
+
     public void Setup(CanvasGroup panel, Button continueTarget, Button menuTarget, PauseAmbience animation, string theme)
     {
         group = panel;

@@ -43,7 +43,7 @@ Proyecto del curso **Desarrollo de Videojuegos** (equipo de 2 estudiantes). Hist
 | Pulso de luz (niveles 6 y 7) | `F` | Botón oeste (X / □) |
 | Tomar la mano (caída final del nivel 9) | `Espacio` o `F` | Botón sur o botón oeste |
 | Pausa (Continuar / Volver al menú) | `Esc` | Start |
-| Pasar al siguiente nivel / volver al menú tras los créditos | `Espacio` | Botón sur |
+| Cerrar la tarjeta de inicio del nivel / volver al menú tras los créditos | `Espacio` | Botón sur |
 | Adelantar los textos de inicio de nivel | `Espacio` o `Enter` | Botón sur |
 | Trepar (niveles 6 y 7) | Caminar contra la liana o la escalera | Igual |
 | Girar cámara | `Q` / `E`, o clic derecho + mover el ratón; también acompaña sola al avanzar y girar (`W` + `A`/`D`) | Stick derecho |

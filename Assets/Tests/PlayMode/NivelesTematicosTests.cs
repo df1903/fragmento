@@ -297,7 +297,7 @@ public class Nivel04Tests : NivelesTematicosTestsBase
 
         EndScreen endScreen = Object.FindFirstObjectByType<EndScreen>();
         Assert.IsNotNull(endScreen);
-        Assert.AreEqual("Las Raíces de la Granja", endScreen.Title);
+        Assert.AreEqual("Las Raíces de la Granja", Object.FindFirstObjectByType<LevelIntroCard>().Title, "El nombre del nivel sale al empezar, en la tarjeta.");
         Assert.AreEqual("Nivel05_Bosque", endScreen.NextSceneName);
     }
 

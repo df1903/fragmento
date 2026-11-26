@@ -65,8 +65,6 @@ public static partial class FragmentoSceneBuilder
             FilePrefix = "N9_",
             KaelPrefabName = "Kael_Nivel9",
             Appearance = PlayerAppearance.Ciudad,
-            EndTitle = "El Salto de Fe",
-            EndSubtitle = "No importa lo alto que caigas... siempre hay una voz que te pide intentar una vez más. Adán volvió a abrir los ojos al significado de existir.",
             LevelHints = new[]
             {
                 "Sube una última vez. Mira hacia abajo y elige volver a sentir.",

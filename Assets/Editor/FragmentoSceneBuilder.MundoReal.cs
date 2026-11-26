@@ -257,13 +257,18 @@ public static partial class FragmentoSceneBuilder
         root.transform.position = basePosition;
         root.transform.rotation = Quaternion.LookRotation(outward, Vector3.up); // el +Z local sale de la pared
 
+        // De noche no se veían: los peldaños llevan un filo de neón cálido y las lianas brillan en verde.
+        Material neon = ClimbNeonMaterial();
         if (ladder)
         {
             CreateVisualPart("Larguero izquierdo", root.transform, PrimitiveType.Cube, new Vector3(-0.35f, height / 2f, 0.12f), new Vector3(0.08f, height + 0.6f, 0.08f), Vector3.zero, real.DarkPlanks);
             CreateVisualPart("Larguero derecho", root.transform, PrimitiveType.Cube, new Vector3(0.35f, height / 2f, 0.12f), new Vector3(0.08f, height + 0.6f, 0.08f), Vector3.zero, real.DarkPlanks);
+            NoShadow(CreateVisualPart("Neon izquierdo", root.transform, PrimitiveType.Cube, new Vector3(-0.35f, height / 2f, 0.165f), new Vector3(0.03f, height + 0.6f, 0.02f), Vector3.zero, neon));
+            NoShadow(CreateVisualPart("Neon derecho", root.transform, PrimitiveType.Cube, new Vector3(0.35f, height / 2f, 0.165f), new Vector3(0.03f, height + 0.6f, 0.02f), Vector3.zero, neon));
             for (float y = 0.4f; y < height + 0.3f; y += 0.4f)
             {
                 CreateVisualPart("Peldano", root.transform, PrimitiveType.Cube, new Vector3(0f, y, 0.12f), new Vector3(0.7f, 0.05f, 0.06f), Vector3.zero, real.Planks);
+                NoShadow(CreateVisualPart("Filo de neon", root.transform, PrimitiveType.Cube, new Vector3(0f, y + 0.027f, 0.15f), new Vector3(0.66f, 0.012f, 0.012f), Vector3.zero, neon));
             }
         }
         else
@@ -272,12 +277,28 @@ public static partial class FragmentoSceneBuilder
             {
                 float x = -0.6f + i * 0.4f;
                 NoShadow(CreateVisualPart("Liana " + (i + 1), root.transform, PrimitiveType.Cylinder, new Vector3(x, height / 2f, 0.1f + (i % 2) * 0.08f),
-                    new Vector3(0.1f, height / 2f + 0.3f, 0.1f), new Vector3(0f, 0f, (i - 1.5f) * 1.5f), real.Vine));
+                    new Vector3(0.1f, height / 2f + 0.3f, 0.1f), new Vector3(0f, 0f, (i - 1.5f) * 1.5f), ClimbVineGlowMaterial()));
                 for (float y = 0.8f + i * 0.3f; y < height; y += 1.3f)
                 {
                     NoShadow(CreateVisualPart("Hoja", root.transform, PrimitiveType.Sphere, new Vector3(x + 0.15f, y, 0.2f), new Vector3(0.35f, 0.08f, 0.22f), new Vector3(0f, i * 40f, 25f), real.Leaves));
                 }
             }
+        }
+
+        // Farolillos de luz abajo y arriba: marcan dónde empieza y dónde termina la subida.
+        for (int end = 0; end < 2; end++)
+        {
+            float y = end == 0 ? 1.1f : height + 0.4f;
+            NoShadow(CreateVisualPart(end == 0 ? "Farolillo abajo" : "Farolillo arriba", root.transform, PrimitiveType.Sphere, new Vector3(0.62f, y, 0.25f), Vector3.one * 0.16f, Vector3.zero, neon));
+            GameObject lampObject = new GameObject(end == 0 ? "Luz abajo" : "Luz arriba");
+            lampObject.transform.SetParent(root.transform, false);
+            lampObject.transform.localPosition = new Vector3(0.4f, y, 0.6f);
+            Light lamp = lampObject.AddComponent<Light>();
+            lamp.type = LightType.Point;
+            lamp.color = ladder ? new Color(1f, 0.72f, 0.38f) : new Color(0.55f, 1f, 0.55f);
+            lamp.range = 6f;
+            lamp.intensity = 2.2f;
+            lamp.shadows = LightShadows.None;
         }
 
         // Zona: 1.8 m de ancho, 1.3 m de fondo delante de la pared, y 1 m más alta que el borde.
@@ -369,6 +390,10 @@ public static partial class FragmentoSceneBuilder
             pivot.SetParent(root.transform, false);
             pivot.position = tops[i] + Vector3.down * size.y;
             CreateRealBlock("Cuerpo", pivot, pivot.position + Vector3.up * size.y / 2f, size, material);
+            // Filo de neón en los bordes de arriba: se ve dónde pisar aunque sea de noche.
+            Material neon = ClimbNeonMaterial();
+            NoShadow(CreateVisualPart("Filo de neon frontal", pivot, PrimitiveType.Cube, new Vector3(0f, size.y + 0.01f, -size.z / 2f + 0.03f), new Vector3(size.x - 0.06f, 0.025f, 0.05f), Vector3.zero, neon));
+            NoShadow(CreateVisualPart("Filo de neon trasero", pivot, PrimitiveType.Cube, new Vector3(0f, size.y + 0.01f, size.z / 2f - 0.03f), new Vector3(size.x - 0.06f, 0.025f, 0.05f), Vector3.zero, neon));
             pivots[i] = pivot;
         }
 
@@ -520,5 +545,17 @@ public static partial class FragmentoSceneBuilder
         CreateRealBlock(name + " dintel", parent, lintel[0], lintel[1], real.Plaster);
         Vector3[] frame = piece(0f, doorWidth + 0.3f, doorHeight + 0.1f, 0.2f);
         CreateRealBlock(name + " marco", parent, frame[0], frame[1] + (alongZ ? new Vector3(0.1f, 0f, 0f) : new Vector3(0f, 0f, 0.1f)), real.DarkPlanks, false);
+    }
+
+    // Neón cálido de escaleras y escalones: brilla lo justo para verse de noche sin parecer otra cosa.
+    private static Material ClimbNeonMaterial()
+    {
+        return GetOrCreateMaterial("RealNeonEscalada", new Color(1f, 0.78f, 0.45f), new Color(1f, 0.62f, 0.25f), 2.6f, 0.4f);
+    }
+
+    // Lianas que brillan en verde (bioluminiscentes).
+    private static Material ClimbVineGlowMaterial()
+    {
+        return GetOrCreateMaterial("RealLianaLuz", new Color(0.35f, 0.7f, 0.3f), new Color(0.35f, 1f, 0.35f), 1.1f, 0.3f);
     }
 }

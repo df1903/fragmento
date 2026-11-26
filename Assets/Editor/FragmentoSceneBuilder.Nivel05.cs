@@ -153,8 +153,6 @@ public static partial class FragmentoSceneBuilder
             FilePrefix = "N5_",
             KaelPrefabName = "Kael_Nivel5",
             Appearance = PlayerAppearance.Bosque,
-            EndTitle = "La Sombra del Padre",
-            EndSubtitle = "Los lobos se alejan. El padre se fue, dejando un silencio pesado pero también el fin del miedo.",
             FragmentFiles = new[] { "Claro", "Zarzal", "Liana", "Arroyo", "Tronco", "Raiz", "Nucleo" },
             FragmentTitles = new[]
             {
@@ -289,6 +287,27 @@ public static partial class FragmentoSceneBuilder
             CreateVisualPart("Anillo " + end, pivot, PrimitiveType.Cylinder, new Vector3(0f, capY[i] + (i == 0 ? -0.025f : 0.025f), 0f), new Vector3(capRadius[i] * 1.1f, 0.04f, capRadius[i] * 1.1f), Vector3.zero, cutRings);
             CreateVisualPart("Corazon " + end, pivot, PrimitiveType.Cylinder, new Vector3(0f, capY[i] + (i == 0 ? -0.03f : 0.03f), 0f), new Vector3(capRadius[i] * 0.55f, 0.04f, capRadius[i] * 0.55f), Vector3.zero, cutWood);
         }
+        // Hongos de luz y lucecitas a lo largo del tronco: se ve de noche, de pie y ya tumbado como puente.
+        Material fungus = GetOrCreateMaterial("RealHongoLuz", new Color(0.7f, 1f, 0.85f), new Color(0.4f, 1f, 0.75f), 2.2f, 0.3f);
+        for (int i = 0; i < 7; i++)
+        {
+            float y = 1.5f + i * 2.2f;
+            float side = i % 2 == 0 ? 1f : -1f;
+            NoShadow(CreateVisualPart("Hongo de luz " + (i + 1), pivot, PrimitiveType.Sphere, new Vector3(0.62f * side, y, 0.25f), new Vector3(0.36f, 0.12f, 0.3f), new Vector3(0f, 0f, side * 80f), fungus));
+            if (i % 2 == 0)
+            {
+                GameObject glowObject = new GameObject("Luz del tronco " + (i / 2 + 1));
+                glowObject.transform.SetParent(pivot, false);
+                glowObject.transform.localPosition = new Vector3(0f, y, 0.9f);
+                Light glow = glowObject.AddComponent<Light>();
+                glow.type = LightType.Point;
+                glow.color = new Color(0.5f, 1f, 0.75f);
+                glow.range = 6f;
+                glow.intensity = 2f;
+                glow.shadows = LightShadows.None;
+            }
+        }
+
         FallingTreeBridge fall = deadTree.AddComponent<FallingTreeBridge>();
         fall.Setup(pivot, 90f);
         SetEventId(fall, "arbol_1");

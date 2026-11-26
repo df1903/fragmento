@@ -30,6 +30,10 @@ public class ClimbZone : PlayerZone
 
     protected override void WhileInside(PlayerController kael)
     {
+        // Agarrado: el cuerpo recto hacia la pared, sin moverse a los lados (ver PlayerController.ClimbWall).
+        kael.ClimbWall = intoWall;
+        kael.ClimbCenter = transform.position;
+
         // Si acaba de saltar (va hacia arriba por el salto), se le deja ir: así se puede soltar de la liana.
         if (kael.VerticalVelocity > 0.1f)
         {
@@ -47,5 +51,6 @@ public class ClimbZone : PlayerZone
     protected override void OnExit(PlayerController kael)
     {
         kael.GravityScale = 1f;
+        kael.ClimbWall = Vector3.zero;
     }
 }

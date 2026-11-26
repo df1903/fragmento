@@ -35,7 +35,7 @@ El juego representa el viaje introspectivo de **Adán**, un hombre que intentó 
 1. **Evolución Sonora:** Transición desde el ruido blanco inicial hacia una música etérea, la introducción de susurros, reflejos sonoros de peleas de fondo, murmullos con diálogos en la comunidad, distorsión en el clímax y el silencio/armonía final.
 2. **Mensajes de Fragmento (`FragmentData.message`):** Frases breves al recoger cada fragmento que revelan aspectos emocionales del pasado de Adán.
 3. **Pistas de Nivel (`LevelHint`):** Mensajes ambientales al iniciar cada nivel.
-4. **Pantalla de Fin de Nivel:** Texto reflexivo al cruzar el portal de cada región.
+4. **Tarjeta de inicio de nivel:** al empezar cada nivel, a pantalla completa, "Nivel N", su nombre y lo que representa en la historia de Adán ("Pulsa Espacio para continuar"). Al cruzar el portal, un destello blanco lleva al siguiente nivel, que sale de ese blanco con su tarjeta. *(Antes era una pantalla con texto reflexivo al final; los textos "Fin de Nivel" de abajo quedan como referencia de diseño.)*
 
 ---
 
@@ -118,9 +118,9 @@ El juego representa el viaje introspectivo de **Adán**, un hombre que intentó 
 * **Clímax de Jugabilidad:** Al llegar a la cima del edificio, Adán debe **saltar al vacío** para recoger el último fragmento de recuerdo mientras flota/cae en el aire.
 * **La caída: la vida al revés.** Al atrapar el fragmento, Adán cae durante alrededor de un minuto y revive su vida desde el final hasta el origen:
   1. **La ciudad deja de mirar** (nivel 6): los reflectores que lo juzgaban se apagan uno a uno.
-  2. **La madre** (nivel 7, corte): en una habitación a la luz de una vela, su silueta le tiende la mano: *"Mi niño…"*. El jugador **toma su mano** (la escena espera hasta que lo haga) y ella se deshace en luz cálida: *"No tienes que cargar con todo tú solo."*
-  3. **El padre se va** (nivel 5): su sombra se aleja por el camino; los lobos se sientan y se convierten en luciérnagas.
-  4. **Los hermanos** (nivel 4): junto al río y la casa del campo, Adán niño carga leña. Un hermano le tiende la mano: *"¡Adán! ¡Ven a jugar al río!"*. Al **tomarla**, suelta la leña y juegan: *"Deja la leña… hoy no."*
+  2. **La madre** (nivel 7, corte): en una habitación a la luz de una vela, su silueta (con la etiqueta *"Mamá"*) abre los brazos: *"Mi niño…"*. El jugador pulsa para **abrazarla** (la escena espera hasta que lo haga): Adán entra, se abrazan y, después, ella se deshace en luz cálida: *"No tienes que cargar con todo tú solo."*
+  3. **El padre se va** (nivel 5): su sombra (con la etiqueta *"Padre"*) se aleja por el camino; los lobos se sientan y se convierten en luciérnagas.
+  4. **Los hermanos** (nivel 4, corte): de día, junto al río y la casa del campo, Adán niño carga leña. Sus cuatro hermanos llegan corriendo y lo rodean: *"¡Adán! ¡Ven a jugar al río!"*, *"Deja la leña… hoy no."*. El jugador pulsa para **soltar la leña**: la lanza por el aire y todos juegan.
   5. **Las estrellas** (nivel 3, corte): de noche junto al río, el cielo se llena de estrellas y sale la luna, lo que el nivel 3 solo insinuaba: *"Ahí estaban. Siempre estuvieron ahí."*
   6. **La voz**: la madre y los hermanos susurran *"Aún no quieres irte…"*, la misma frase que acompaña cada intento durante el juego.
 * **Final Abierto:**

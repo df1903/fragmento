@@ -51,8 +51,6 @@ public static partial class FragmentoSceneBuilder
             KaelPrefabName = "Kael_Nivel4",
             Appearance = PlayerAppearance.HumanoideJardin,
             KaelRings = false,
-            EndTitle = "Las Raíces de la Granja",
-            EndSubtitle = "Recordaste tu nombre, Adán. Recordaste a tu madre, a tus hermanos y el peso de crecer antes de tiempo.",
             LevelHints = new[] { "Adán... El agua recuerda el río donde solías mirar las estrellas." },
             FragmentFiles = new[] { "Semilla", "Raiz", "Polen", "Espina", "Brote", "Copa", "Nucleo" },
             FragmentTitles = new[]

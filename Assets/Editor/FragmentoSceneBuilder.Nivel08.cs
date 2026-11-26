@@ -94,8 +94,6 @@ public static partial class FragmentoSceneBuilder
             FilePrefix = "N8_",
             KaelPrefabName = "Kael_Nivel8",
             Appearance = PlayerAppearance.Hogar,
-            EndTitle = "La Casa Anhelada y el Patio",
-            EndSubtitle = "Viviste la calidez del hogar anhelado, entendiendo que el amor que deseabas siempre estuvo en ti.",
             LevelHints = new[]
             {
                 "Esta es la casa de cuento que soñabas... aunque de fondo aún resuenen los viejos gritos.",

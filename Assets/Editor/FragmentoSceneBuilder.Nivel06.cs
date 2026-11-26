@@ -49,8 +49,6 @@ public static partial class FragmentoSceneBuilder
             FilePrefix = "N6_",
             KaelPrefabName = "Kael_Nivel6",
             Appearance = PlayerAppearance.Ciudad,
-            EndTitle = "La Mirada del Asfalto",
-            EndSubtitle = "Te sentías observado y diminuto entre el concreto. Querías huir de las miradas.",
             FragmentFiles = new[] { "Avenida", "Cable", "Forjado", "Antena", "Grua", "Balcon", "Nucleo" },
             FragmentTitles = new[]
             {

@@ -12,7 +12,7 @@ using UnityEngine.Rendering;
 ///
 /// CÓMO SE USA
 ///   En la escena de un recuerdo de corte. FallMemoryCinematic llama a BeginMemory y EndMemory bajo el blanco del
-///   destello, así que el cambio no se ve. "Sun Factor" multiplica la intensidad del sol (0 = apagado).
+///   destello, así que el cambio no se ve. "Sun Factor" multiplica la intensidad de las luces direccionales (sol y luna; 0 = apagadas).
 /// </summary>
 public class CutAtmosphere : MemoryVignette
 {
@@ -27,8 +27,8 @@ public class CutAtmosphere : MemoryVignette
     private AmbientMode savedMode;
     private Color savedSky, savedEquator, savedGround, savedFog;
     private float savedFogDensity;
-    private Light sun;
-    private float savedSunIntensity;
+    private Light[] directionals = new Light[0];
+    private float[] savedIntensities = new float[0];
 
     public void Setup(Color sky, Color equator, Color ground, Color fog, float density, float sunMultiplier)
     {
@@ -62,23 +62,13 @@ public class CutAtmosphere : MemoryVignette
         RenderSettings.fogColor = fogColor;
         RenderSettings.fogDensity = fogDensity;
 
-        sun = RenderSettings.sun;
-        if (sun == null)
+        // Todas las luces direccionales (el sol y la luz de luna de visibilidad): si no, iluminarían el corte.
+        directionals = System.Array.FindAll(FindObjectsByType<Light>(FindObjectsSortMode.None), l => l.type == LightType.Directional);
+        savedIntensities = new float[directionals.Length];
+        for (int i = 0; i < directionals.Length; i++)
         {
-            foreach (Light light in FindObjectsByType<Light>(FindObjectsSortMode.None))
-            {
-                if (light.type == LightType.Directional)
-                {
-                    sun = light;
-                    break;
-                }
-            }
-        }
-
-        if (sun != null)
-        {
-            savedSunIntensity = sun.intensity;
-            sun.intensity = savedSunIntensity * sunFactor;
+            savedIntensities[i] = directionals[i].intensity;
+            directionals[i].intensity = savedIntensities[i] * sunFactor;
         }
     }
 
@@ -100,9 +90,12 @@ public class CutAtmosphere : MemoryVignette
         RenderSettings.ambientGroundColor = savedGround;
         RenderSettings.fogColor = savedFog;
         RenderSettings.fogDensity = savedFogDensity;
-        if (sun != null)
+        for (int i = 0; i < directionals.Length; i++)
         {
-            sun.intensity = savedSunIntensity;
+            if (directionals[i] != null)
+            {
+                directionals[i].intensity = savedIntensities[i];
+            }
         }
     }
 }

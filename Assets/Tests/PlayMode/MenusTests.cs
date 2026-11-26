@@ -37,6 +37,13 @@ public class MenuInicioTests : InputTestFixture
         Assert.AreEqual("Nivel01_Santuario", menu.FirstLevel);
         Assert.IsNotNull(MusicPlayer.Current, "El menú tiene música.");
         Assert.IsNotNull(MusicPlayer.Current.CurrentClip, "La música del menú tiene su pista.");
+        Assert.IsNotNull(Object.FindFirstObjectByType<MenuCameraDrift>(), "El fondo del menú se mueve (cámara que flota).");
+        MenuIntro intro = Object.FindFirstObjectByType<MenuIntro>();
+        Assert.IsNotNull(intro, "El menú tiene su entrada animada.");
+        Assert.IsFalse(intro.IsComplete, "Al abrir el menú, el título y los botones aún están apareciendo.");
+        yield return new WaitForSecondsRealtime(3.8f);
+        Assert.IsTrue(intro.IsComplete, "A los pocos segundos ya se ve todo el menú.");
+        Assert.AreEqual(1, intro.TitleLineCount, "El título \"FRAGMENTO\" ocupa una sola línea (no se parte en \"FRAGMENT\" + \"O\").");
 
         PlayerProgress.Attempts = 5;
         menu.Play();
@@ -105,6 +112,71 @@ public class MenuPausaTests : LevelTestBase
         yield return null;
         Assert.IsFalse(PauseMenu.IsPaused, "Esc otra vez continúa.");
         Assert.AreEqual(1f, Time.timeScale);
+    }
+
+    // Clic de verdad con un ratón simulado: pasa por el Input System, el módulo de UI, el raycaster y el botón.
+    private IEnumerator ClickAt(Mouse mouse, Vector2 point)
+    {
+        Set(mouse.position, point);
+        yield return null;
+        yield return null;
+        Press(mouse.leftButton);
+        yield return null;
+        Release(mouse.leftButton);
+        yield return null;
+        yield return null;
+    }
+
+    [UnityTest]
+    public IEnumerator El_boton_Continuar_de_la_pausa_responde_al_raton()
+    {
+        yield return LoadLevel();
+        Mouse mouse = InputSystem.AddDevice<Mouse>();
+        PauseMenu pause = Object.FindFirstObjectByType<PauseMenu>();
+        pause.Pause();
+        yield return null;
+        Assert.IsTrue(PauseMenu.IsPaused);
+
+        yield return ClickAt(mouse, pause.ButtonScreenPoint(true));
+        Assert.IsFalse(PauseMenu.IsPaused, "Clic en Continuar: el juego sigue.");
+        Assert.AreEqual(1f, Time.timeScale);
+    }
+
+    [UnityTest]
+    public IEnumerator El_boton_Volver_al_menu_de_la_pausa_responde_al_raton()
+    {
+        yield return LoadLevel();
+        Mouse mouse = InputSystem.AddDevice<Mouse>();
+        PauseMenu pause = Object.FindFirstObjectByType<PauseMenu>();
+        pause.Pause();
+        yield return null;
+
+        yield return ClickAt(mouse, pause.ButtonScreenPoint(false));
+        yield return null;
+        Assert.AreEqual("MenuInicio", SceneManager.GetActiveScene().name, "Clic en Volver al menú: carga el menú de inicio.");
+        Assert.AreEqual(1f, Time.timeScale);
+    }
+
+    [UnityTest]
+    public IEnumerator Cada_nivel_empieza_con_su_tarjeta_y_Espacio_la_cierra()
+    {
+        yield return LoadLevel(keepIntro: true, keepIntroCard: true);
+        LevelIntroCard card = Object.FindFirstObjectByType<LevelIntroCard>();
+        Assert.IsNotNull(card, "El nivel empieza con su tarjeta de presentación.");
+        Assert.IsTrue(LevelIntroCard.IsShowing);
+        Assert.AreEqual("El Despertar del Silencio", card.Title);
+        Assert.IsTrue(player.IsInputLocked, "Con la tarjeta en pantalla el personaje no se mueve.");
+        LevelHint intro = Object.FindFirstObjectByType<LevelHint>();
+        Assert.IsFalse(intro.IsPlaying, "Los textos de inicio esperan a que se cierre la tarjeta.");
+
+        yield return new WaitForSecondsRealtime(2f);
+        Press(keyboard.spaceKey);
+        yield return null;
+        yield return null;
+        Release(keyboard.spaceKey);
+        yield return new WaitForSecondsRealtime(1.2f);
+        Assert.IsFalse(LevelIntroCard.IsShowing, "Espacio cierra la tarjeta.");
+        Assert.IsTrue(intro.IsPlaying, "Después de la tarjeta empiezan los textos de inicio.");
     }
 
     [UnityTest]

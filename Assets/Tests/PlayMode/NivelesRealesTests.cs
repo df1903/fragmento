@@ -582,6 +582,39 @@ public class Nivel07Tests : NivelesRealesTestsBase
     }
 
     [UnityTest]
+    public IEnumerator En_la_escalera_el_cuerpo_va_recto_y_no_se_mueve_a_los_lados()
+    {
+        yield return LoadLevel();
+        yield return CollectAndWait(3);
+
+        Teleport(new Vector3(17.2f, 0.2f, 125f)); // al pie de la escalera de la posada (pared al este)
+        yield return new WaitForSeconds(0.4f);
+        // Sube un poco (la azotea está a 5.2 m) y se queda colgado a media escalera.
+        Press(keyboard.dKey);
+        yield return new WaitForSeconds(0.55f);
+        Release(keyboard.dKey);
+        yield return new WaitForSeconds(0.2f);
+        Assert.IsTrue(player.IsClimbing, "Kael está agarrado a la escalera.");
+        float startZ = player.transform.position.z;
+        float startY = player.transform.position.y;
+        Assert.Less(startY, 4.5f, "Sigue a media escalera, por debajo de la azotea.");
+
+        // Intentar moverse a un lado (W/S van a lo largo de la pared) colgado de la escalera.
+        Press(keyboard.wKey);
+        yield return new WaitForSeconds(0.6f);
+        Release(keyboard.wKey);
+        Press(keyboard.sKey);
+        yield return new WaitForSeconds(0.6f);
+        Release(keyboard.sKey);
+
+        Assert.Less(Mathf.Abs(player.transform.position.z - startZ), 0.35f, "En la escalera no se mueve a los lados.");
+        Assert.Greater(player.transform.position.y, 1.5f, "No se cae de la escalera al intentar moverse a un lado.");
+        Assert.IsTrue(player.IsClimbing, "Sigue agarrado a la escalera.");
+        Transform visual = player.transform.Find("Visual");
+        Assert.Greater(Vector3.Dot(visual.forward, Vector3.right), 0.8f, "El cuerpo mira recto a la pared.");
+    }
+
+    [UnityTest]
     public IEnumerator El_montacargas_arranca_con_el_fragmento_4()
     {
         yield return LoadLevel();
@@ -783,7 +816,7 @@ public class Nivel08Tests : NivelesRealesTestsBase
         EndScreen endScreen = Object.FindFirstObjectByType<EndScreen>();
         Assert.IsNotNull(endScreen, "Nivel 8 debe usar EndScreen estándar en lugar de FinalCredits.");
         Assert.AreEqual("Nivel09_SaltoDeFe", endScreen.NextSceneName, "El portal de Nivel 8 debe enlazar a Nivel09_SaltoDeFe.");
-        Assert.AreEqual("La Casa Anhelada y el Patio", endScreen.Title);
+        Assert.AreEqual("La Casa Anhelada y el Patio", Object.FindFirstObjectByType<LevelIntroCard>().Title, "El nombre del nivel sale al empezar, en la tarjeta.");
         Assert.IsNull(Object.FindFirstObjectByType<FinalCredits>(), "Nivel 8 no debe tener FinalCredits.");
         Assert.IsNull(Object.FindFirstObjectByType<DawnFinale>(), "Nivel 8 no debe tener DawnFinale.");
         Assert.IsNull(Object.FindFirstObjectByType<RisingShadow>(), "Nivel 8 no debe tener RisingShadow.");
@@ -826,7 +859,7 @@ public class Nivel09Tests : NivelesRealesTestsBase
     }
 
     [UnityTest]
-    public IEnumerator La_caida_tiene_siete_recuerdos_con_dos_manos_y_dos_cortes()
+    public IEnumerator La_caida_tiene_siete_recuerdos_con_dos_interacciones_y_tres_cortes()
     {
         yield return LoadLevel();
         FallMemoryCinematic cinematic = Object.FindFirstObjectByType<FallFinaleSequence>().MemoryCinematic;
@@ -855,8 +888,8 @@ public class Nivel09Tests : NivelesRealesTestsBase
             }
         }
 
-        Assert.AreEqual(2, hands, "Se toma la mano dos veces: la madre y los hermanos.");
-        Assert.AreEqual(2, cuts, "Solo hay dos cortes: la madre y las estrellas.");
+        Assert.AreEqual(2, hands, "El jugador actúa dos veces: abrazar a la madre y soltar la leña con los hermanos.");
+        Assert.AreEqual(3, cuts, "Hay tres cortes: la madre, los hermanos y las estrellas.");
         Assert.AreEqual("La madre", cinematic.GetBeat(2).name);
         Assert.AreEqual("Los hermanos", cinematic.GetBeat(4).name);
         Assert.That(cinematic.BaseDurationSeconds, Is.InRange(80f, 115f), "Sin contar las esperas, la caída dura minuto y medio largo: da tiempo a mirar cada recuerdo.");
@@ -875,16 +908,22 @@ public class Nivel09Tests : NivelesRealesTestsBase
         Assert.AreEqual(4, System.Array.FindAll(ciudad.GetComponentsInChildren<Light>(true), l => l.type == LightType.Spot).Length, "La ciudad tiene cuatro reflectores.");
 
         Transform madre = cinematic.GetBeat(2).scene;
-        Assert.IsNotNull(madre.GetComponentInChildren<FigureReach>(true), "La madre tiende la mano.");
+        EmbraceVignette embrace = madre.GetComponentInChildren<EmbraceVignette>(true);
+        Assert.IsNotNull(embrace, "En el recuerdo de la madre, Adán la abraza.");
+        Assert.IsNotNull(madre.Find("Adan"), "Adán aparece en la escena de la madre.");
+        Assert.IsTrue(System.Array.Exists(madre.GetComponentsInChildren<MemoryLabel>(true), l => l.Text == "Mamá"), "La madre lleva la etiqueta \"Mamá\".");
         Assert.IsNotNull(madre.GetComponentInChildren<DissolveIntoLight>(true), "La madre se disuelve en luz.");
         Assert.IsNotNull(madre.GetComponentInChildren<CutAtmosphere>(true), "La habitación de la madre tiene su penumbra.");
         Assert.IsNotNull(madre.GetComponentInChildren<CandleFlicker>(true), "La habitación de la madre tiene una vela.");
 
-        Assert.IsNotNull(cinematic.GetBeat(3).scene.GetComponentInChildren<FatherLeaves>(true), "El padre se va y los lobos se calman.");
+        Transform padre = cinematic.GetBeat(3).scene;
+        Assert.IsNotNull(padre.GetComponentInChildren<FatherLeaves>(true), "El padre se va y los lobos se calman.");
+        Assert.IsTrue(System.Array.Exists(padre.GetComponentsInChildren<MemoryLabel>(true), l => l.Text == "Padre"), "El padre lleva la etiqueta \"Padre\".");
 
         Transform hermanos = cinematic.GetBeat(4).scene;
-        Assert.IsNotNull(hermanos.GetComponentInChildren<SiblingsPlay>(true), "Los hermanos juegan al tomar la mano.");
-        Assert.AreEqual(1, hermanos.GetComponentsInChildren<FigureReach>(true).Length, "Un solo hermano tiende la mano.");
+        Assert.IsNotNull(hermanos.GetComponentInChildren<SiblingsPlay>(true), "Los hermanos llegan y, al soltar la leña, juegan.");
+        Assert.IsNotNull(hermanos.GetComponentInChildren<CutAtmosphere>(true), "El recuerdo de los hermanos es de día.");
+        Assert.Greater(Vector3.Distance(hermanos.position, Vector3.zero), 500f, "Las escenas de corte están lejos del edificio.");
 
         Transform estrellas = cinematic.GetBeat(5).scene;
         Assert.IsNotNull(estrellas.GetComponentInChildren<StarsReveal>(true), "Las estrellas se encienden y sale la luna.");
@@ -945,8 +984,16 @@ public class Nivel09Tests : NivelesRealesTestsBase
             yield return null;
             Assert.IsFalse(cinematic.IsWaitingForHand, "Al pulsar Espacio se toma la mano y el recuerdo continúa.");
             Assert.AreEqual(hand + 1, cinematic.HandsTaken);
-            Assert.IsTrue(cinematic.GetBeat(cinematic.CurrentBeatIndex).scene.GetComponentInChildren<FigureReach>().HandTaken,
-                "La figura que tendía la mano debe saber que Adán la tomó (" + expected[hand] + ").");
+            Transform scene = cinematic.GetBeat(cinematic.CurrentBeatIndex).scene;
+            if (hand == 0)
+            {
+                Assert.IsTrue(scene.GetComponentInChildren<EmbraceVignette>().HandTaken, "Al pulsar, Adán va a abrazar a su madre.");
+            }
+            else
+            {
+                Assert.IsTrue(scene.GetComponentInChildren<SiblingsPlay>().IsPlaying, "Al pulsar, Adán niño suelta la leña y juegan.");
+                Assert.IsTrue(scene.GetComponentInChildren<SiblingsPlay>().SiblingsArrived, "Antes de soltar la leña, los hermanos ya lo rodean.");
+            }
         }
 
         for (float t = 0f; t < 8f && !finale.IsCompleted; t += Time.deltaTime)

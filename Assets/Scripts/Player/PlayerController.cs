@@ -123,6 +123,19 @@ public class PlayerController : MonoBehaviour
     /// </summary>
     public Vector3 ExternalVelocity { get; set; }
 
+    /// <summary>
+    /// Mientras está en una escalera o liana (lo pone <see cref="ClimbZone"/>): dirección horizontal hacia la pared.
+    /// Vector cero si no trepa. En el aire, trepando, no se mueve a los lados ni se aleja de la pared, se centra en
+    /// la escalera y el cuerpo mira recto a la pared: así es difícil caerse.
+    /// </summary>
+    public Vector3 ClimbWall { get; set; }
+
+    /// <summary>Punto delante de la escalera en el que se centra al trepar (lo pone <see cref="ClimbZone"/>).</summary>
+    public Vector3 ClimbCenter { get; set; }
+
+    /// <summary>True mientras está agarrado a una escalera o liana (no en el suelo).</summary>
+    public bool IsClimbing => ClimbWall != Vector3.zero && !isGrounded;
+
     /// <summary>True si Kael pisa el suelo (calculado en el último Update).</summary>
     public bool IsGrounded => isGrounded;
 
@@ -250,12 +263,30 @@ public class PlayerController : MonoBehaviour
         MoveDirection = moveDirection;
         float acceleration = isGrounded ? groundAcceleration : airAcceleration;
         float sprint = IsSprinting ? sprintMultiplier : 1f;
-        horizontalVelocity = Vector3.MoveTowards(horizontalVelocity, moveDirection * moveSpeed * SpeedMultiplier * sprint, acceleration * dt);
+        Vector3 targetVelocity = moveDirection * moveSpeed * SpeedMultiplier * sprint;
+        if (IsClimbing)
+        {
+            // En la escalera: solo cuenta empujar hacia la pared (para pasar arriba al llegar al borde); nada de
+            // moverse a los lados ni de alejarse (eso lo convierte ClimbZone en bajar). Y se centra suavemente.
+            float intoWall = Mathf.Max(0f, Vector3.Dot(targetVelocity, ClimbWall));
+            Vector3 offset = ClimbCenter - transform.position;
+            offset.y = 0f;
+            offset -= ClimbWall * Vector3.Dot(offset, ClimbWall);
+            targetVelocity = ClimbWall * intoWall + Vector3.ClampMagnitude(offset * 6f, 3f);
+            horizontalVelocity = targetVelocity;
+            IsSprinting = false;
+        }
+        else
+        {
+            horizontalVelocity = Vector3.MoveTowards(horizontalVelocity, targetVelocity, acceleration * dt);
+        }
+
         Vector3 velocity = horizontalVelocity + ExternalVelocity + Vector3.up * verticalVelocity;
         controller.Move(velocity * dt);
         ExternalVelocity = Vector3.zero; // el empuje vale un fotograma: quien empuja lo vuelve a sumar
 
-        RotateVisual(moveDirection, dt);
+        // Trepando, el cuerpo mira recto a la pared; si no, hacia donde camina.
+        RotateVisual(IsClimbing ? ClimbWall : moveDirection, dt);
     }
 
     /// <summary>
@@ -294,6 +325,7 @@ public class PlayerController : MonoBehaviour
         ExternalVelocity = Vector3.zero;
         GravityScale = 1f;
         IsCarried = false;
+        ClimbWall = Vector3.zero;
         timeSinceGrounded = 999f;
         timeSinceJumpPressed = 999f;
         isGrounded = false;

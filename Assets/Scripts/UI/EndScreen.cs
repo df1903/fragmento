@@ -1,69 +1,42 @@
 using System.Collections;
-using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 /// <summary>
 /// QUÉ HACE
-///   Pantalla final "Región restaurada": un panel que aparece con un fundido al cruzar el portal, con un
-///   texto placeholder de la siguiente región. Libera el cursor y quita el control a Kael.
+///   Final de un nivel: al cruzar el portal (GameEvents.LevelCompleted) la pantalla se llena de luz blanca y, en
+///   cuanto está toda blanca, se carga el siguiente nivel. El siguiente nivel empieza saliendo de ese mismo blanco
+///   con su tarjeta de presentación (<see cref="LevelIntroCard"/>): la transición queda limpia, sin cortes.
 ///
 /// POR QUÉ EXISTE
-///   Cierra el bucle del nivel (regla: cruzar el portal muestra "Región restaurada"). Solo escucha
-///   GameEvents.LevelCompleted; no conoce al portal.
+///   Antes, al final salía una pantalla con el nombre del nivel y había que pulsar para seguir. Ese mensaje ahora
+///   presenta el nivel al empezar; el final solo es un destello que lleva al siguiente recuerdo.
 ///
 /// CÓMO SE USA
-///   Va en el Canvas del HUD, con un panel hijo (con CanvasGroup) que empieza oculto. Fragmento > Construir
-///   Escena lo crea. Si "Next Scene Name" no está vacío, al terminar el fundido aparece "Pulsa Espacio para
-///   continuar" y esa tecla carga el siguiente nivel (debe estar en Build Settings).
+///   Va en el Canvas del HUD; "Panel" es una imagen blanca a pantalla completa con CanvasGroup (lo crea el
+///   constructor de escena). "Next Scene Name" es la escena siguiente (vacío = no carga nada).
 /// </summary>
 public class EndScreen : MonoBehaviour
 {
-    [Tooltip("Grupo del panel final (controla su transparencia).")]
+    [Tooltip("Imagen blanca a pantalla completa (con CanvasGroup) del destello final.")]
     [SerializeField] private CanvasGroup panel;
 
-    [Tooltip("Texto principal de la pantalla de cierre de nivel (opcional).")]
-    [SerializeField] private TMP_Text titleText;
+    [Tooltip("Segundos que tarda la pantalla en quedar toda blanca.")]
+    [SerializeField] private float fadeSeconds = 1.2f;
 
-    [Tooltip("Texto narrativo o reflexivo de cierre de nivel (opcional).")]
-    [SerializeField] private TMP_Text subtitleText;
-
-    [Tooltip("Segundos que tarda el panel en aparecer.")]
-    [SerializeField] private float fadeSeconds = 1.5f;
-
-    [Tooltip("Escena del siguiente nivel. Vacío = no hay siguiente (se queda en la pantalla final).")]
+    [Tooltip("Escena que se carga al quedar todo blanco (vacío = ninguna).")]
     [SerializeField] private string nextSceneName = "";
 
-    [Tooltip("Texto 'Pulsa Espacio para continuar' (opcional).")]
-    [SerializeField] private TMP_Text continueHint;
-
-    private bool canContinue;
-
-    /// <summary>True cuando el panel ya se mostró (para pruebas y depuración).</summary>
+    /// <summary>True cuando empezó el destello final (para pruebas).</summary>
     public bool IsShown { get; private set; }
 
-    /// <summary>Título configurado en la pantalla final (para pruebas y depuración).</summary>
-    public string Title => titleText != null ? titleText.text : "";
-
-    /// <summary>Subtítulo configurado en la pantalla final (para pruebas y depuración).</summary>
-    public string Subtitle => subtitleText != null ? subtitleText.text : "";
-
-    /// <summary>Nombre de la escena siguiente configurada en el portal (para pruebas y depuración).</summary>
+    /// <summary>Nombre de la escena siguiente (para pruebas).</summary>
     public string NextSceneName => nextSceneName;
 
-    /// <summary>Actualiza dinámicamente los textos de cierre del nivel.</summary>
-    public void SetTexts(string title, string subtitle)
+    public void Setup(CanvasGroup whitePanel, string nextScene)
     {
-        if (titleText != null && !string.IsNullOrEmpty(title))
-        {
-            titleText.text = title;
-        }
-
-        if (subtitleText != null && !string.IsNullOrEmpty(subtitle))
-        {
-            subtitleText.text = subtitle;
-        }
+        panel = whitePanel;
+        nextSceneName = nextScene;
     }
 
     private void Awake()
@@ -71,22 +44,8 @@ public class EndScreen : MonoBehaviour
         if (panel != null)
         {
             panel.alpha = 0f;
+            panel.blocksRaycasts = false;
             panel.gameObject.SetActive(false);
-        }
-
-        if (continueHint != null)
-        {
-            continueHint.gameObject.SetActive(false);
-        }
-    }
-
-    private void Update()
-    {
-        // Espacio (o el botón sur del mando) pasa al siguiente nivel.
-        if (canContinue && !PauseMenu.IsPaused && Keyboard.current != null && (Keyboard.current.spaceKey.wasPressedThisFrame || (Gamepad.current != null && Gamepad.current.buttonSouth.wasPressedThisFrame)))
-        {
-            canContinue = false;
-            SceneManager.LoadScene(nextSceneName);
         }
     }
 
@@ -109,30 +68,23 @@ public class EndScreen : MonoBehaviour
 
         IsShown = true;
         GameEvents.RaiseCinematicStarted(); // Kael y la cámara dejan de responder
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
-        StartCoroutine(FadeIn());
+        StartCoroutine(FlashAndLoad());
     }
 
-    private IEnumerator FadeIn()
+    private IEnumerator FlashAndLoad()
     {
         panel.gameObject.SetActive(true);
-        float elapsed = 0f;
-        while (elapsed < fadeSeconds)
+        panel.transform.SetAsLastSibling(); // por encima de todo el HUD
+        for (float t = 0f; t < fadeSeconds; t += Time.unscaledDeltaTime)
         {
-            elapsed += Time.deltaTime;
-            panel.alpha = Mathf.Clamp01(elapsed / fadeSeconds);
+            panel.alpha = Mathf.SmoothStep(0f, 1f, t / fadeSeconds);
             yield return null;
         }
-        panel.alpha = 1f;
 
+        panel.alpha = 1f;
         if (!string.IsNullOrEmpty(nextSceneName))
         {
-            if (continueHint != null)
-            {
-                continueHint.gameObject.SetActive(true);
-            }
-            canContinue = true;
+            SceneManager.LoadScene(nextSceneName);
         }
     }
 }

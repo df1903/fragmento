@@ -36,8 +36,6 @@ public static partial class FragmentoSceneBuilder
     private const string SettingsFolder = "Assets/Settings";
     private const string ScenesFolder = "Assets/Scenes";
     private const string VolumeProfilePath = SettingsFolder + "/Nivel01_PerfilVolumen.asset";
-    private const string DefaultEndTitle = "Región restaurada";
-    private const string DefaultEndSubtitle = "A lo lejos, otros recuerdos aguardan en la penumbra…";
 
     // Color del vacío: fondo y niebla comparten color para que las islas lejanas se disuelvan en la oscuridad.
     private static readonly Color VoidColor = new Color(0.015f, 0.02f, 0.05f);
@@ -671,11 +669,7 @@ public static partial class FragmentoSceneBuilder
         new GameObject("Pistas del nivel").AddComponent<LevelHint>().Setup(
             "Respira... Escucha el vacío. El viaje para recordar comienza aquí.");
 
-        CreateHud(
-            Nivel02ScenePath,
-            7,
-            "El Despertar del Silencio",
-            "El primer destello se ha encendido.\nPero la mente aún está envuelta en estática.");
+        CreateHud(Nivel02ScenePath, 7);
         AddLevelPresentation(ScenePath); // pausa con su tema y música (FragmentoSceneBuilder.Menus.cs)
 
         EditorSceneManager.SaveScene(scene, ScenePath);
@@ -1376,7 +1370,7 @@ public static partial class FragmentoSceneBuilder
     }
 
     // nextScene: ruta de la escena a la que lleva el portal (vacío = ninguna). totalFragments: solo para el texto inicial.
-    private static void CreateHud(string nextScene, int totalFragments, string endTitle = DefaultEndTitle, string endSubtitle = DefaultEndSubtitle)
+    private static void CreateHud(string nextScene, int totalFragments)
     {
         TMP_FontAsset font = TMP_Settings.defaultFontAsset;
         if (font == null)
@@ -1392,6 +1386,8 @@ public static partial class FragmentoSceneBuilder
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920f, 1080f);
         scaler.matchWidthOrHeight = 0.5f;
+        // Sin esto el ratón no puede pulsar los botones del HUD (menú de pausa).
+        canvasObject.AddComponent<GraphicRaycaster>();
 
         // Contador arriba a la izquierda.
         TextMeshProUGUI counter = CreateText("Contador", canvasObject.transform, font, 44f, TextAlignmentOptions.TopLeft);
@@ -1427,33 +1423,18 @@ public static partial class FragmentoSceneBuilder
         Property(serialized, "messageGroup").objectReferenceValue = messageGroup;
         serialized.ApplyModifiedPropertiesWithoutUndo();
 
-        // Pantalla final: panel a pantalla completa, oculto hasta cruzar el portal.
+        // Destello final: blanco a pantalla completa al cruzar el portal; al quedar todo blanco carga el siguiente
+        // nivel (que empieza saliendo del blanco con su tarjeta de presentación, ver LevelIntroCard).
         GameObject panelObject = new GameObject("Pantalla final", typeof(RectTransform), typeof(CanvasGroup), typeof(Image));
         panelObject.transform.SetParent(canvasObject.transform, false);
         SetRect(panelObject.GetComponent<RectTransform>(), Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
-        panelObject.GetComponent<Image>().color = new Color(0.02f, 0.02f, 0.07f, 0.88f);
+        Image whiteImage = panelObject.GetComponent<Image>();
+        whiteImage.color = new Color(1f, 0.99f, 0.96f, 1f);
+        whiteImage.raycastTarget = false;
         CanvasGroup panelGroup = panelObject.GetComponent<CanvasGroup>();
 
-        TextMeshProUGUI title = CreateText("Titulo", panelObject.transform, font, 96f, TextAlignmentOptions.Center);
-        SetRect(title.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 70f), new Vector2(1600f, 160f));
-        title.text = string.IsNullOrEmpty(endTitle) ? DefaultEndTitle : endTitle;
-
-        TextMeshProUGUI subtitle = CreateText("Subtitulo", panelObject.transform, font, 40f, TextAlignmentOptions.Center);
-        SetRect(subtitle.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -60f), new Vector2(1600f, 160f));
-        subtitle.text = string.IsNullOrEmpty(endSubtitle) ? DefaultEndSubtitle : endSubtitle;
-
-        TextMeshProUGUI continueHint = CreateText("Continuar", panelObject.transform, font, 34f, TextAlignmentOptions.Center);
-        SetRect(continueHint.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -190f), new Vector2(1600f, 80f));
-        continueHint.text = "Pulsa Espacio para continuar";
-
         EndScreen endScreen = canvasObject.AddComponent<EndScreen>();
-        SerializedObject endSerialized = new SerializedObject(endScreen);
-        Property(endSerialized, "panel").objectReferenceValue = panelGroup;
-        Property(endSerialized, "titleText").objectReferenceValue = title;
-        Property(endSerialized, "subtitleText").objectReferenceValue = subtitle;
-        Property(endSerialized, "continueHint").objectReferenceValue = continueHint;
-        Property(endSerialized, "nextSceneName").stringValue = string.IsNullOrEmpty(nextScene) ? "" : Path.GetFileNameWithoutExtension(nextScene);
-        endSerialized.ApplyModifiedPropertiesWithoutUndo();
+        endScreen.Setup(panelGroup, string.IsNullOrEmpty(nextScene) ? "" : Path.GetFileNameWithoutExtension(nextScene));
 
         CreateLivesDisplay(canvasObject.transform);
 

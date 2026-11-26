@@ -2,68 +2,100 @@ using UnityEngine;
 
 /// <summary>
 /// QUÉ HACE
-///   Recuerdo de los hermanos (nivel 4): Adán niño carga un haz de leña junto al río. Cuando el jugador toma la mano
-///   del hermano, el niño suelta la leña y los cuatro hermanos saltan de alegría a su alrededor.
+///   Recuerdo de los hermanos (nivel 4): Adán niño carga un haz de leña junto al río y la casa. Sus cuatro hermanos
+///   llegan corriendo desde los lados y lo rodean ("¡Ven a jugar!", "Deja la leña… hoy no"). Cuando el jugador pulsa
+///   el botón, el niño lanza la leña por el aire y todos saltan de alegría a su alrededor.
 ///
 /// POR QUÉ EXISTE
-///   Adán creció antes de tiempo, trabajando. Este recuerdo le devuelve, por un instante, la niñez que no tuvo.
+///   Adán creció antes de tiempo, trabajando. Soltar la leña es el gesto que nunca pudo hacer: por un momento, es
+///   un niño que juega con sus hermanos.
 ///
 /// CÓMO SE USA
-///   En la escena del recuerdo. "Firewood" cae hasta "Firewood Drop" (posición local) y gira "Firewood Drop Euler"
-///   al tomar la mano. "Children" son las figuras que saltan (incluido el niño Adán), cada una con su desfase.
+///   En la escena del recuerdo. "Siblings" caminan de su posición inicial a su "Targets" (locales) entre "Arrive
+///   From" y "Arrive Until" y al llegar miran al niño ("Child"). "Firewood" vuela hasta "Firewood Drop" al pulsar.
 /// </summary>
 public class SiblingsPlay : MemoryVignette
 {
+    [SerializeField] private Transform child;
     [SerializeField] private Transform firewood;
-    [SerializeField] private Vector3 firewoodDrop = new Vector3(0f, 0.1f, -0.4f);
-    [SerializeField] private Vector3 firewoodDropEuler = new Vector3(0f, 30f, 90f);
-    [SerializeField] private float dropSeconds = 0.6f;
-    [SerializeField] private Transform[] children = new Transform[0];
+    [SerializeField] private Vector3 firewoodDrop = new Vector3(1.8f, 0.1f, 0.6f);
+    [SerializeField] private float throwSeconds = 0.9f;
+    [SerializeField] private float throwHeight = 1.4f;
+    [SerializeField] private Transform[] siblings = new Transform[0];
+    [SerializeField] private Vector3[] targets = new Vector3[0];
+    [Range(0f, 1f)] [SerializeField] private float arriveFrom = 0.04f;
+    [Range(0f, 1f)] [SerializeField] private float arriveUntil = 0.38f;
     [SerializeField] private float hopHeight = 0.35f;
     [SerializeField] private float hopSpeed = 7f;
 
     private Vector3 firewoodStart;
     private Quaternion firewoodStartRotation;
-    private Vector3[] childStarts = new Vector3[0];
+    private Vector3[] starts = new Vector3[0];
+    private Vector3 childStart;
     private float playTime = -1f;
 
+    /// <summary>True cuando ya se lanzó la leña y juegan (para pruebas).</summary>
     public bool IsPlaying => playTime >= 0f;
 
-    public void Setup(Transform woodBundle, Vector3 dropPosition, Transform[] figures)
+    /// <summary>True cuando los hermanos ya rodean al niño (para pruebas).</summary>
+    public bool SiblingsArrived { get; private set; }
+
+    public void Setup(Transform childFigure, Transform woodBundle, Vector3 dropPosition, Transform[] brothers, Vector3[] arrivePoints)
     {
+        child = childFigure;
         firewood = woodBundle;
         firewoodDrop = dropPosition;
-        children = figures;
+        siblings = brothers;
+        targets = arrivePoints;
     }
 
     private void Awake()
     {
-        if (firewood != null)
+        firewoodStart = firewood.localPosition;
+        firewoodStartRotation = firewood.localRotation;
+        childStart = child.localPosition;
+        starts = new Vector3[siblings.Length];
+        for (int i = 0; i < siblings.Length; i++)
         {
-            firewoodStart = firewood.localPosition;
-            firewoodStartRotation = firewood.localRotation;
-        }
-
-        childStarts = new Vector3[children.Length];
-        for (int i = 0; i < children.Length; i++)
-        {
-            childStarts[i] = children[i].localPosition;
+            starts[i] = siblings[i].localPosition;
         }
     }
 
     public override void BeginMemory()
     {
         playTime = -1f;
-        if (firewood != null)
+        SiblingsArrived = false;
+        firewood.localPosition = firewoodStart;
+        firewood.localRotation = firewoodStartRotation;
+        child.localPosition = childStart;
+        UpdateMemory(0f);
+    }
+
+    public override void UpdateMemory(float progress)
+    {
+        if (playTime >= 0f)
         {
-            firewood.localPosition = firewoodStart;
-            firewood.localRotation = firewoodStartRotation;
+            return; // jugando: lo anima Update
         }
 
-        for (int i = 0; i < children.Length; i++)
+        float arrive = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(arriveFrom, arriveUntil, progress));
+        for (int i = 0; i < siblings.Length; i++)
         {
-            children[i].localPosition = childStarts[i];
+            Vector3 position = Vector3.Lerp(starts[i], targets[i], arrive);
+            // Carrerita: botan un poco mientras corren.
+            position += Vector3.up * Mathf.Abs(Mathf.Sin(arrive * 22f + i)) * 0.12f * (1f - arrive);
+            siblings[i].localPosition = position;
+
+            // Las figuras miran hacia -Z: mientras corren miran hacia donde van, al llegar miran al niño.
+            Vector3 look = arrive < 0.98f ? targets[i] - starts[i] : child.localPosition - targets[i];
+            look.y = 0f;
+            if (look.sqrMagnitude > 0.001f)
+            {
+                siblings[i].localRotation = Quaternion.LookRotation(-look.normalized, Vector3.up);
+            }
         }
+
+        SiblingsArrived = arrive >= 0.99f;
     }
 
     public override void OnHandTaken() => playTime = 0f;
@@ -76,18 +108,19 @@ public class SiblingsPlay : MemoryVignette
         }
 
         playTime += Time.deltaTime;
-        if (firewood != null)
-        {
-            // Cae con aceleración (t²) y gira al tocar el suelo.
-            float t = Mathf.Clamp01(playTime / dropSeconds);
-            firewood.localPosition = Vector3.Lerp(firewoodStart, firewoodDrop, t * t);
-            firewood.localRotation = Quaternion.Slerp(firewoodStartRotation, Quaternion.Euler(firewoodDropEuler), t);
-        }
 
-        for (int i = 0; i < children.Length; i++)
+        // La leña sale volando en arco, dando vueltas, y cae en la hierba.
+        float t = Mathf.Clamp01(playTime / throwSeconds);
+        Vector3 arc = Vector3.Lerp(firewoodStart, firewoodDrop, t) + Vector3.up * Mathf.Sin(t * Mathf.PI) * throwHeight;
+        firewood.localPosition = arc;
+        firewood.localRotation = firewoodStartRotation * Quaternion.Euler(t * 540f, t * 120f, 0f);
+
+        // Todos saltan de alegría, cada uno a su ritmo.
+        child.localPosition = childStart + Vector3.up * Mathf.Abs(Mathf.Sin(playTime * hopSpeed)) * hopHeight;
+        for (int i = 0; i < siblings.Length; i++)
         {
-            float hop = Mathf.Abs(Mathf.Sin(playTime * hopSpeed + i * 1.3f)) * hopHeight;
-            children[i].localPosition = childStarts[i] + Vector3.up * hop;
+            float hop = Mathf.Abs(Mathf.Sin(playTime * hopSpeed + (i + 1) * 1.3f)) * hopHeight;
+            siblings[i].localPosition = targets[i] + Vector3.up * hop;
         }
     }
 }

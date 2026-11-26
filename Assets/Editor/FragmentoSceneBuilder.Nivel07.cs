@@ -80,8 +80,6 @@ public static partial class FragmentoSceneBuilder
             FilePrefix = "N7_",
             KaelPrefabName = "Kael_Nivel7",
             Appearance = PlayerAppearance.Pueblo,
-            EndTitle = "Murmullos en el Pueblo",
-            EndSubtitle = "En la iglesia te despediste de ella. El portal se abre con la luz de tu duelo.",
             FragmentFiles = new[] { "Camino", "Farol", "Tejado", "Molino", "Umbral", "Campana", "Nucleo" },
             FragmentTitles = new[]
             {

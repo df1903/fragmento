@@ -67,8 +67,6 @@ public static partial class FragmentoSceneBuilder
             },
             EventIds = new[] { "cristal_1", "puente_2", "orbita_3", "ingravidez_4", "puerta_5", "cristal_6", "nucleo_7" },
             LevelHints = new[] { "Sientes el aire de las estrellas... aunque aún no puedas ver la luna, sus voces ya se escuchan." },
-            EndTitle = "Susurros en el Aire",
-            EndSubtitle = "Te acurrucas buscando la luz del cielo.\nLos susurros empiezan a tomar forma.",
             Growth = growth,
             Accent = brass,
             Background = new Color(0.01f, 0.012f, 0.04f),

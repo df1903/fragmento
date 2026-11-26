@@ -101,6 +101,12 @@ public class LevelHint : MonoBehaviour
 
     private IEnumerator ShowHints()
     {
+        // Primero la tarjeta de presentación del nivel; los textos de inicio vienen después.
+        while (LevelIntroCard.IsShowing)
+        {
+            yield return null;
+        }
+
         IsPlaying = true;
         if (lockPlayer)
         {

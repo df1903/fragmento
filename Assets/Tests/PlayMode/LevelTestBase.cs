@@ -45,11 +45,22 @@ public abstract class LevelTestBase : InputTestFixture
         base.TearDown();
     }
 
-    protected IEnumerator LoadLevel(bool enemiesEnabled = false, bool livesEnabled = false, bool keepIntro = false)
+    protected IEnumerator LoadLevel(bool enemiesEnabled = false, bool livesEnabled = false, bool keepIntro = false, bool keepIntroCard = false)
     {
         PlayerProgress.Reset(); // el progreso es estático: cada prueba empieza como una partida nueva
         yield return SceneManager.LoadSceneAsync(LevelScene);
         yield return null;
+
+        // La tarjeta de presentación del nivel espera a que se pulse Espacio: las pruebas la cierran salvo que la pidan.
+        if (!keepIntroCard)
+        {
+            foreach (LevelIntroCard card in Object.FindObjectsByType<LevelIntroCard>(FindObjectsSortMode.None))
+            {
+                card.DismissForTest();
+            }
+
+            yield return null; // los textos de inicio (LevelHint) empiezan al cerrarse la tarjeta
+        }
 
         // La introducción del nivel deja quieto al personaje unos segundos: las pruebas la saltan salvo que la pidan.
         if (!keepIntro)

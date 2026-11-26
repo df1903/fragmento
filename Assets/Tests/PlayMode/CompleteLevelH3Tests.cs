@@ -220,6 +220,7 @@ public class CompleteLevelH3Tests : LevelTestBase
         bool completed = false;
         System.Action onCompleted = () => completed = true;
         GameEvents.LevelCompleted += onCompleted;
+        EndScreen endScreen = Object.FindFirstObjectByType<EndScreen>(); // antes de cruzar: luego se carga el nivel 2
 
         Teleport(new Vector3(2f, 12.55f, 181f));
         yield return new WaitForSeconds(0.3f);
@@ -230,9 +231,10 @@ public class CompleteLevelH3Tests : LevelTestBase
         GameEvents.WorldEventFinished -= onFinished;
 
         Assert.IsTrue(completed, "Cruzar el portal abierto debe completar el nivel.");
-        EndScreen endScreen = Object.FindFirstObjectByType<EndScreen>();
         yield return new WaitForSeconds(2f);
-        Assert.IsTrue(endScreen.IsShown, "Debe verse la pantalla 'Región restaurada'.");
+        Assert.IsTrue(endScreen.IsShown, "Al cruzar el portal empieza el destello blanco.");
+        Assert.AreEqual("Nivel02_Cavernas", UnityEngine.SceneManagement.SceneManager.GetActiveScene().name,
+            "Tras el destello se carga el siguiente nivel, sin pulsar nada.");
 
         CollectionAssert.AreEquivalent(
             new List<string> { "puente_1", "escalera_2", "plataforma_3", "puerta_4", "puente_5", "plataformas_6", "nucleo_7" },

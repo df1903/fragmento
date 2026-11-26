@@ -28,18 +28,22 @@ public static partial class FragmentoSceneBuilder
     // Las escenas de corte se construyen lejos del edificio y del recorrido de la caída.
     private static readonly Vector3 CorteMadrePosition = new Vector3(3000f, 0f, 0f);
     private static readonly Vector3 CorteEstrellasPosition = new Vector3(-3000f, 0f, 0f);
+    private static readonly Vector3 CorteHermanosPosition = new Vector3(3000f, 0f, 3000f);
 
-    private const string HandPromptMadre = "Pulsa Espacio para tomar su mano";
-    private const string HandPromptHermanos = "Pulsa Espacio para tomar la mano de tu hermano";
+    private const string HandPromptMadre = "Pulsa Espacio para abrazarla";
+    private const string HandPromptHermanos = "Pulsa Espacio para soltar la leña";
 
     // Materiales de luz de los recuerdos (se crean en BuildFallMemories).
-    private static Material memoryWarm, memoryChild, memoryHand;
+    private static Material memoryWarm, memoryChild, memoryHand, memoryAdan, labelPlate;
 
     private static FallMemoryCinematic BuildFallMemories(Transform level, Materials materials, RealMaterials real, CityMaterials city)
     {
         memoryWarm = GetOrCreateMaterial("RecuerdoLuzCalida", new Color(1f, 0.88f, 0.72f), new Color(1f, 0.74f, 0.45f), 1.8f, 0.3f);
         memoryChild = GetOrCreateMaterial("RecuerdoLuzNino", new Color(0.97f, 0.94f, 0.86f), new Color(1f, 0.86f, 0.62f), 1.5f, 0.3f);
         memoryHand = GetOrCreateMaterial("RecuerdoManoLuz", new Color(1f, 0.9f, 0.7f), new Color(1f, 0.85f, 0.6f), 3f, 0.3f);
+        // Adán en sus recuerdos: luz fría, distinta de la luz cálida de su familia.
+        memoryAdan = GetOrCreateMaterial("RecuerdoLuzAdan", new Color(0.78f, 0.9f, 1f), new Color(0.45f, 0.75f, 1f), 1.5f, 0.3f);
+        labelPlate = GetOrCreateTransparentMaterial("RecuerdoEtiquetaFondo", "Universal Render Pipeline/Unlit", new Color(0f, 0f, 0f, 0.55f), null, 0f, false);
 
         GameObject root = new GameObject("Cinematica de recuerdos");
         root.transform.SetParent(level, false);
@@ -47,9 +51,10 @@ public static partial class FragmentoSceneBuilder
 
         Transform ciudad = BuildMemoryCity(scenes, city);
         Transform madre = BuildMemoryMother(scenes, materials, real);
-        CinemachineCamera madreCamera = CreateCutCamera(madre, "Camara corte - La madre", new Vector3(0.5f, 1.6f, -2.7f), new Vector3(-0.1f, 1.2f, 0.8f), 48f);
+        CinemachineCamera madreCamera = CreateCutCamera(madre, "Camara corte - La madre", new Vector3(0.25f, 1.55f, -2.9f), new Vector3(0.05f, 1.2f, 0.8f), 50f);
         Transform padre = BuildMemoryFather(scenes, materials, real);
         Transform hermanos = BuildMemorySiblings(scenes, real);
+        CinemachineCamera hermanosCamera = CreateCutCamera(hermanos, "Camara corte - Los hermanos", new Vector3(0.3f, 1.7f, -5.4f), new Vector3(0f, 0.85f, 1.1f), 52f);
         Transform estrellas = BuildMemoryStars(scenes, materials, real);
         CinemachineCamera estrellasCamera = CreateCutCamera(estrellas, "Camara corte - Las estrellas", new Vector3(0f, 1.7f, -8f), new Vector3(0f, 4.2f, 0f), 55f);
         Transform todos = BuildMemoryEveryone(scenes);
@@ -114,19 +119,17 @@ public static partial class FragmentoSceneBuilder
             new MemoryBeat
             {
                 name = "Los hermanos",
-                staging = MemoryStaging.DePaso,
+                staging = MemoryStaging.Corte,
                 scene = hermanos,
+                cutCamera = hermanosCamera,
                 seconds = 16f,
                 waitForHand = true,
                 handAt = 0.5f,
                 handPrompt = HandPromptHermanos,
-                passByOffset = new Vector3(-3f, 0f, 13f),
-                riseFrom = -20f,
-                riseTo = 16f,
                 lines = new[]
                 {
-                    new MemoryLine(2.5f, "¡Adán! ¡Ven a jugar al río!", MemoryVoice.Recuerdo, 4f),
-                    new MemoryLine(9f, "Deja la leña… hoy no.", MemoryVoice.Recuerdo, 4f),
+                    new MemoryLine(1.5f, "¡Adán! ¡Ven a jugar al río!", MemoryVoice.Recuerdo, 3.5f),
+                    new MemoryLine(5f, "Deja la leña… hoy no.", MemoryVoice.Recuerdo, 4f),
                 },
             },
             new MemoryBeat
@@ -231,9 +234,10 @@ public static partial class FragmentoSceneBuilder
         return root;
     }
 
-    // ================================================================== 2. La madre (corte, tomar la mano)
+    // ================================================================== 2. La madre (corte, abrazo)
 
-    // Habitación en penumbra con una vela. La silueta de luz de la madre tiende la mano y, al tomarla, se hace luz.
+    // Habitación en penumbra con una vela. La madre abre los brazos; al pulsar, Adán entra y se abrazan; después ella
+    // se deshace en luz. De perfil a la cámara: ella mira a la derecha, por donde llega él.
     private static Transform BuildMemoryMother(Transform parent, Materials materials, RealMaterials real)
     {
         Vector3 o = CorteMadrePosition;
@@ -246,20 +250,19 @@ public static partial class FragmentoSceneBuilder
         CreateRealBlock("Pared izquierda", root, o + new Vector3(-3.4f, 1.6f, 0f), new Vector3(0.2f, 3.4f, 7f), real.Plaster, false);
         CreateRealBlock("Pared derecha", root, o + new Vector3(3.4f, 1.6f, 0f), new Vector3(0.2f, 3.4f, 7f), real.Plaster, false);
 
-        // Ventana con luz de luna en el fondo y una cama sencilla.
+        // Ventana con luz de luna al fondo; la cama y la mesa a la izquierda (el camino de Adán, a la derecha, libre).
         Material moonlight = GetOrCreateMaterial("RecuerdoLuzLuna", new Color(0.55f, 0.62f, 0.85f), new Color(0.5f, 0.6f, 0.95f), 1.2f, 0.2f);
         NoShadow(CreateVisualPart("Ventana", root, PrimitiveType.Cube, new Vector3(1.6f, 1.9f, 3.28f), new Vector3(1.1f, 1.2f, 0.04f), Vector3.zero, moonlight));
         CreateRealBlock("Marco de la ventana", root, o + new Vector3(1.6f, 1.9f, 3.25f), new Vector3(0.08f, 1.25f, 0.06f), real.DarkPlanks, false);
-        CreateRealBlock("Cama", root, o + new Vector3(2.1f, 0.3f, 1.6f), new Vector3(1.6f, 0.6f, 2.6f), real.Planks, false);
-        CreateRealBlock("Manta", root, o + new Vector3(2.1f, 0.65f, 1.4f), new Vector3(1.5f, 0.12f, 2f), real.Cloth, false);
+        CreateRealBlock("Cama", root, o + new Vector3(-2.2f, 0.3f, 2.2f), new Vector3(1.6f, 0.6f, 2.2f), real.Planks, false);
+        CreateRealBlock("Manta", root, o + new Vector3(-2.2f, 0.65f, 2.0f), new Vector3(1.5f, 0.12f, 1.7f), real.Cloth, false);
 
-        // Mesa con la vela.
-        CreateRealBlock("Mesa", root, o + new Vector3(-1.5f, 0.4f, 1f), new Vector3(1f, 0.8f, 0.8f), real.Planks, false);
-        NoShadow(CreateVisualPart("Vela", root, PrimitiveType.Cylinder, new Vector3(-1.5f, 0.95f, 1f), new Vector3(0.1f, 0.15f, 0.1f), Vector3.zero, real.Plaster));
-        NoShadow(CreateVisualPart("Llama", root, PrimitiveType.Sphere, new Vector3(-1.5f, 1.16f, 1f), new Vector3(0.06f, 0.1f, 0.06f), Vector3.zero, real.Flame));
+        CreateRealBlock("Mesa", root, o + new Vector3(-2.5f, 0.4f, 0.2f), new Vector3(0.9f, 0.8f, 0.8f), real.Planks, false);
+        NoShadow(CreateVisualPart("Vela", root, PrimitiveType.Cylinder, new Vector3(-2.5f, 0.95f, 0.2f), new Vector3(0.1f, 0.15f, 0.1f), Vector3.zero, real.Plaster));
+        NoShadow(CreateVisualPart("Llama", root, PrimitiveType.Sphere, new Vector3(-2.5f, 1.16f, 0.2f), new Vector3(0.06f, 0.1f, 0.06f), Vector3.zero, real.Flame));
         GameObject candleObject = new GameObject("Luz de la vela");
         candleObject.transform.SetParent(root, false);
-        candleObject.transform.localPosition = new Vector3(-1.5f, 1.25f, 0.9f);
+        candleObject.transform.localPosition = new Vector3(-2.4f, 1.25f, 0.1f);
         Light candle = candleObject.AddComponent<Light>();
         candle.type = LightType.Point;
         candle.color = new Color(1f, 0.62f, 0.3f);
@@ -268,17 +271,23 @@ public static partial class FragmentoSceneBuilder
         candle.shadows = LightShadows.Soft;
         candleObject.AddComponent<CandleFlicker>();
 
-        // La madre: silueta de luz cálida frente a la cámara.
-        Transform mother = CreateMemoryFigure(root, "Madre", new Vector3(-0.1f, 0f, 0.8f), 1.65f, memoryWarm, memoryHand, true);
+        // La madre, de perfil, mirando hacia la derecha (+X), por donde entrará Adán.
+        Transform mother = CreateMemoryFigure(root, "Madre", new Vector3(-0.35f, 0f, 0.8f), 1.65f, memoryWarm, memoryHand, false);
+        mother.localRotation = Quaternion.Euler(0f, -90f, 0f);
+        CreateMemoryLabel(mother, "Mamá", 1.95f, 2.2f);
 
-        CreateMotes("Luz de la madre", root, o + new Vector3(-0.1f, 1.2f, 0.8f), new Vector3(1f, 1.6f, 0.6f), materials.Star, new Color(1.6f, 1.25f, 0.8f, 0.8f), 160, 70f, 0.06f, 0.35f);
+        // Adán: empieza fuera de cuadro a la derecha, mirando hacia ella (-X).
+        Transform adan = CreateMemoryFigure(root, "Adan", new Vector3(3.5f, 0f, 0.8f), 1.75f, memoryAdan, memoryHand, false);
+        adan.localRotation = Quaternion.Euler(0f, 90f, 0f);
+
+        CreateMotes("Luz de la madre", root, o + new Vector3(-0.35f, 1.2f, 0.8f), new Vector3(0.8f, 1.6f, 0.8f), materials.Star, new Color(1.6f, 1.25f, 0.8f, 0.8f), 160, 70f, 0.06f, 0.35f);
         ParticleSystem motes = root.Find("Luz de la madre").GetComponent<ParticleSystem>();
         ParticleSystem.MainModule motesMain = motes.main;
         motesMain.playOnAwake = false;
 
         GameObject glowObject = new GameObject("Resplandor de la madre");
         glowObject.transform.SetParent(root, false);
-        glowObject.transform.localPosition = new Vector3(-0.1f, 1.3f, 0.6f);
+        glowObject.transform.localPosition = new Vector3(-0.2f, 1.3f, 0.5f);
         Light glow = glowObject.AddComponent<Light>();
         glow.type = LightType.Point;
         glow.color = new Color(1f, 0.8f, 0.55f);
@@ -296,7 +305,14 @@ public static partial class FragmentoSceneBuilder
         fill.intensity = 1.8f;
         fill.shadows = LightShadows.None;
 
-        root.gameObject.AddComponent<DissolveIntoLight>().Setup(mother, motes, glow);
+        // El abrazo primero (EmbraceVignette) y, un poco después, la madre se hace luz (DissolveIntoLight).
+        root.gameObject.AddComponent<EmbraceVignette>().Setup(adan, new Vector3(0.2f, 0f, 0.8f),
+            adan.Find("Hombro izquierdo"), adan.Find("Hombro derecho"), mother.Find("Hombro izquierdo"), mother.Find("Hombro derecho"));
+        DissolveIntoLight dissolve = root.gameObject.AddComponent<DissolveIntoLight>();
+        dissolve.Setup(mother, motes, glow);
+        SerializedObject dissolveSerialized = new SerializedObject(dissolve);
+        Property(dissolveSerialized, "delay").floatValue = 0.32f; // que se vea el abrazo antes de que ella se vaya
+        dissolveSerialized.ApplyModifiedPropertiesWithoutUndo();
         root.gameObject.AddComponent<CutAtmosphere>().Setup(
             new Color(0.26f, 0.21f, 0.18f), new Color(0.18f, 0.14f, 0.12f), new Color(0.07f, 0.06f, 0.05f),
             new Color(0.1f, 0.08f, 0.07f), 0.004f, 0f);
@@ -318,10 +334,11 @@ public static partial class FragmentoSceneBuilder
             CreateVisualPart("Tronco seco " + (i + 1), root, PrimitiveType.Cylinder, new Vector3(trunks[i, 0], h / 2f, trunks[i, 1]), new Vector3(0.35f, h / 2f, 0.35f), new Vector3(0f, 0f, (i % 2 == 0 ? 4f : -5f)), real.Bark);
         }
 
-        // El padre, de espaldas a la cámara: una sombra alta que se va por el camino.
+        // El padre, de espaldas a la cámara: una sombra alta que se va por el camino. Lleva su nombre encima.
         Transform father = CreatePivot("Padre", root, new Vector3(0f, 0f, 2f));
         father.localRotation = Quaternion.Euler(0f, 180f, 0f);
         CreateMemoryFigure(father, "Silueta", Vector3.zero, 1.95f, real.Shadow, real.ShadowEye, false);
+        CreateMemoryLabel(father, "Padre", 2.6f, 7f);
 
         float[,] wolves = { { -2.8f, 1.5f, 25f }, { 3f, 2.5f, -35f }, { -1.6f, 5f, 160f } };
         var wolfBodies = new Transform[wolves.GetLength(0)];
@@ -346,16 +363,18 @@ public static partial class FragmentoSceneBuilder
         return root;
     }
 
-    // ================================================================== 4. Los hermanos (de paso, tomar la mano)
+    // ================================================================== 4. Los hermanos (corte, soltar la leña)
 
-    // La casa humilde junto al río (nivel 4). Adán niño carga leña; un hermano le tiende la mano y, al tomarla, juegan.
+    // La casa humilde junto al río (nivel 4), de día. Adán niño carga leña; sus cuatro hermanos llegan corriendo y lo
+    // rodean. Al pulsar, lanza la leña por el aire y todos juegan.
     private static Transform BuildMemorySiblings(Transform parent, RealMaterials real)
     {
-        Transform root = CreateMemoryRoot(parent, "Recuerdo - Los hermanos", Vector3.zero);
-        CreateRealBlock("Prado", root, new Vector3(0f, -0.15f, 4f), new Vector3(16f, 0.3f, 12f), real.Grass, false);
-        CreateWaterSheet(root, "Rio", new Vector3(0f, 0.03f, 4.5f), new Vector2(16f, 2.6f), new Vector2(0.15f, 0f), real);
-        CreateHouse(root, "Casa del campo", new Vector3(4.5f, 0f, 8.2f), 4f, 3.2f, 2.5f, 1, false, real, new System.Random(4));
-        CreateRealBlock("Tablon del puente", root, new Vector3(-3.5f, 0.12f, 4.5f), new Vector3(1.1f, 0.12f, 3f), real.Planks, false);
+        Vector3 o = CorteHermanosPosition;
+        Transform root = CreateMemoryRoot(parent, "Recuerdo - Los hermanos", o);
+        CreateRealBlock("Prado", root, o + new Vector3(0f, -0.15f, 4f), new Vector3(30f, 0.3f, 24f), real.Grass, false);
+        CreateWaterSheet(root, "Rio", o + new Vector3(0f, 0.03f, 6.5f), new Vector2(30f, 2.6f), new Vector2(0.15f, 0f), real);
+        CreateHouse(root, "Casa del campo", o + new Vector3(4.5f, 0f, 10.5f), 4f, 3.2f, 2.5f, 1, false, real, new System.Random(4));
+        CreateRealBlock("Tablon del puente", root, o + new Vector3(-3.5f, 0.12f, 6.5f), new Vector3(1.1f, 0.12f, 3f), real.Planks, false);
 
         // Adán niño en el centro, con el haz de leña en brazos.
         Transform child = CreateMemoryFigure(root, "Adan nino", new Vector3(0f, 0f, 0.6f), 1.15f, memoryChild, memoryHand, false);
@@ -365,17 +384,23 @@ public static partial class FragmentoSceneBuilder
             CreateVisualPart("Tronco " + (i + 1), firewood, PrimitiveType.Cylinder, new Vector3(0f, (i % 2) * 0.1f, (i - 1) * 0.09f), new Vector3(0.09f, 0.34f, 0.09f), new Vector3(0f, 0f, 90f), real.Bark);
         }
 
-        // Los cuatro hermanos; el más cercano a la cámara tiende la mano hacia Adán.
-        Transform reaching = CreateMemoryFigure(root, "Hermano 1", new Vector3(1.5f, 0f, -0.4f), 1.35f, memoryWarm, memoryHand, true);
-        Transform brother2 = CreateMemoryFigure(root, "Hermana 2", new Vector3(-1.9f, 0f, 1.1f), 1.25f, memoryWarm, memoryHand, false);
-        Transform brother3 = CreateMemoryFigure(root, "Hermano 3", new Vector3(-1f, 0f, 2.4f), 1f, memoryWarm, memoryHand, false);
-        Transform brother4 = CreateMemoryFigure(root, "Hermana 4", new Vector3(2.6f, 0f, 1.9f), 0.85f, memoryWarm, memoryHand, false);
+        // Los cuatro hermanos empiezan lejos, a los lados, y llegan corriendo a su alrededor.
+        Vector3[] starts = { new Vector3(-5.5f, 0f, 2.5f), new Vector3(5.2f, 0f, 1.8f), new Vector3(-4.6f, 0f, 5f), new Vector3(4.8f, 0f, 4.8f) };
+        Vector3[] targets = { new Vector3(-1.1f, 0f, 1.1f), new Vector3(1.15f, 0f, 0.9f), new Vector3(-0.55f, 0f, 2f), new Vector3(0.7f, 0f, 2.1f) };
+        string[] names = { "Hermano 1", "Hermana 2", "Hermano 3", "Hermana 4" };
+        float[] heights = { 1.35f, 1.25f, 1f, 0.85f };
+        var siblings = new Transform[4];
+        for (int i = 0; i < 4; i++)
+        {
+            siblings[i] = CreateMemoryFigure(root, names[i], starts[i], heights[i], memoryWarm, memoryHand, false);
+        }
 
-        CreateZoneLight(root, new Vector3(0f, 4f, -2f), new Color(1f, 0.87f, 0.65f), 18f, 3f);
+        CreateZoneLight(root, o + new Vector3(0f, 4f, -2f), new Color(1f, 0.9f, 0.7f), 18f, 2.5f);
 
-        root.gameObject.AddComponent<SiblingsPlay>().Setup(firewood, new Vector3(0.2f, 0.1f, 0f),
-            new[] { child, reaching, brother2, brother3, brother4 });
-        AddMemoryFade(root, 0.12f, 0.15f);
+        root.gameObject.AddComponent<SiblingsPlay>().Setup(child, firewood, new Vector3(1.9f, 0.1f, 0.7f), siblings, targets);
+        root.gameObject.AddComponent<CutAtmosphere>().Setup(
+            new Color(0.75f, 0.8f, 0.9f), new Color(0.6f, 0.62f, 0.6f), new Color(0.35f, 0.33f, 0.3f),
+            new Color(0.78f, 0.84f, 0.9f), 0.006f, 1.3f);
         return root;
     }
 
@@ -618,8 +643,9 @@ public static partial class FragmentoSceneBuilder
         return material;
     }
 
-    // Figura de luz de un recuerdo (madre, hermano...) que mira hacia la cámara (-Z). Con "reaches", el brazo
-    // derecho cuelga de un hombro que gira (FigureReach) para tender la mano.
+    // Figura de luz de un recuerdo (madre, hermano...) que mira hacia la cámara (-Z). Los dos brazos cuelgan de un
+    // hombro que gira ("Hombro izquierdo" / "Hombro derecho"): así se pueden animar el abrazo o el brazo tendido.
+    // Con "reaches", el brazo derecho lleva una mano de luz y se tiende hacia la cámara (FigureReach).
     private static Transform CreateMemoryFigure(Transform parent, string name, Vector3 localPosition, float height, Material body, Material glow, bool reaches)
     {
         Transform root = CreatePivot(name, parent, localPosition);
@@ -627,8 +653,10 @@ public static partial class FragmentoSceneBuilder
         NoShadow(CreateVisualPart("Piernas", root, PrimitiveType.Capsule, new Vector3(0f, 0.45f, 0f) * s, new Vector3(0.36f, 0.45f, 0.28f) * s, Vector3.zero, body));
         NoShadow(CreateVisualPart("Torso", root, PrimitiveType.Capsule, new Vector3(0f, 1.1f, 0f) * s, new Vector3(0.44f, 0.42f, 0.3f) * s, Vector3.zero, body));
         NoShadow(CreateVisualPart("Cabeza", root, PrimitiveType.Sphere, new Vector3(0f, 1.6f, 0f) * s, Vector3.one * 0.3f * s, Vector3.zero, body));
-        NoShadow(CreateVisualPart("Brazo izquierdo", root, PrimitiveType.Capsule, new Vector3(-0.3f, 1.08f, 0f) * s, new Vector3(0.11f, 0.34f, 0.11f) * s, new Vector3(0f, 0f, -6f), body));
 
+        Transform left = CreatePivot("Hombro izquierdo", root, new Vector3(-0.3f, 1.4f, 0f) * s);
+        NoShadow(CreateVisualPart("Brazo izquierdo", left, PrimitiveType.Capsule, new Vector3(0f, -0.33f, 0f) * s, new Vector3(0.11f, 0.33f, 0.11f) * s, Vector3.zero, body));
+        left.localRotation = Quaternion.Euler(0f, 0f, -6f);
         Transform shoulder = CreatePivot("Hombro derecho", root, new Vector3(0.3f, 1.4f, 0f) * s);
         NoShadow(CreateVisualPart("Brazo derecho", shoulder, PrimitiveType.Capsule, new Vector3(0f, -0.33f, 0f) * s, new Vector3(0.11f, 0.33f, 0.11f) * s, Vector3.zero, body));
         if (!reaches)
@@ -651,5 +679,37 @@ public static partial class FragmentoSceneBuilder
         // Girar +X lleva el brazo, que cuelga hacia -Y, a apuntar hacia -Z: hacia la cámara, hacia Adán.
         root.gameObject.AddComponent<FigureReach>().Setup(shoulder, new Vector3(75f, 0f, 0f), handLight);
         return root;
+    }
+
+    // Nombre sobre la cabeza de una figura ("Mamá", "Padre"): texto blanco sobre una placa oscura, siempre de cara a
+    // la cámara (MemoryLabel). "size" es el tamaño de letra de TextMeshPro (10 ≈ 1 m de alto).
+    private static void CreateMemoryLabel(Transform figure, string text, float height, float size)
+    {
+        GameObject labelObject = new GameObject("Etiqueta " + text);
+        labelObject.transform.SetParent(figure, false);
+        labelObject.transform.localPosition = new Vector3(0f, height, 0f);
+        TextMeshPro label = labelObject.AddComponent<TextMeshPro>();
+        label.font = TMP_Settings.defaultFontAsset;
+        label.fontSize = size;
+        label.alignment = TextAlignmentOptions.Center;
+        label.textWrappingMode = TextWrappingModes.NoWrap;
+        label.color = new Color(1f, 0.97f, 0.92f);
+        label.text = text;
+        float lineHeight = size * 0.13f;
+        float width = text.Length * size * 0.065f + size * 0.06f;
+        label.rectTransform.sizeDelta = new Vector2(width * 1.4f, lineHeight * 1.4f);
+
+        // Placa detrás del texto (el texto mira a -Z; detrás es +Z).
+        GameObject plate = GameObject.CreatePrimitive(PrimitiveType.Quad);
+        plate.name = "Placa";
+        Object.DestroyImmediate(plate.GetComponent<Collider>());
+        plate.transform.SetParent(labelObject.transform, false);
+        plate.transform.localPosition = new Vector3(0f, 0f, 0.02f);
+        plate.transform.localScale = new Vector3(width + size * 0.04f, lineHeight + size * 0.03f, 1f);
+        Renderer plateRenderer = plate.GetComponent<Renderer>();
+        plateRenderer.sharedMaterial = labelPlate;
+        plateRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+
+        labelObject.AddComponent<MemoryLabel>().Setup(text);
     }
 }

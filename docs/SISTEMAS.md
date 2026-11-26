@@ -90,8 +90,12 @@ Código en `Assets/Scripts/` con su propio ensamblado (`Fragmento.asmdef`): comp
 - **Cómo se usan:** los arma el builder. Toda subida entre plataformas ≤ 1.5 m y brecha ≤ 3 m (Kael salta 1.8 m): las pruebas lo comprueban.
 
 ## ExitPortal y EndScreen (`Core/`, `UI/`)
-- **Qué hacen:** `ExitPortal` está sellado (disco con collider, trigger apagado) hasta `CoreRestored`; entonces se enciende y, al cruzarlo, lanza `LevelCompleted`. `EndScreen` muestra "Región restaurada" y quita el control.
-- **Nota:** el menú principal y la pausa llegan en el siguiente bloque de H3.
+- **Qué hacen:** `ExitPortal` está sellado (disco con collider, trigger apagado) hasta `CoreRestored`; entonces se enciende y, al cruzarlo, lanza `LevelCompleted`. `EndScreen` llena la pantalla de blanco (1.2 s) y carga el siguiente nivel, sin pulsar nada.
+- **Tarjeta de inicio (`UI/LevelIntroCard.cs`):** cada nivel empieza saliendo de ese blanco con una tarjeta a pantalla completa ("Nivel N", nombre y lo que representa, con los colores y la animación de fondo del tema). El personaje no se mueve hasta pulsar Espacio; después empiezan los textos de inicio (`LevelHint`). Los textos están en la tabla `LevelPresentationFor` (`LevelNumber`, `LevelTitle`, `Represents`). Las pruebas la cierran con `LoadLevel(keepIntroCard: false)`.
+
+## Trepar y escaleras visibles (`Mechanics/ClimbZone.cs`, `PlayerController.ClimbWall`)
+- **Trepar sin caerse:** dentro de una escalera o liana, en el aire, `PlayerController` solo deja empujar hacia la pared (para pasar arriba), anula el movimiento lateral y el de alejarse (alejarse = bajar), se centra en la escalera y gira el cuerpo recto hacia la pared.
+- **Visibles de noche:** las escaleras llevan filos de neón cálido en largueros y peldaños, las lianas brillan en verde y cada una tiene un farolillo de luz abajo y arriba (`CreateClimb`). Los escalones que aparecen con los fragmentos llevan filos de neón (`CreateStepChain`) y el tronco-puente del bosque, hongos de luz y lucecitas.
 
 ## CameraEventShot y GroundMarker (`Player/`)
 - **Qué hacen:** `CameraEventShot` sube una segunda cámara virtual (prioridad 20; la de Kael tiene 10) para enseñar el objeto del evento unos segundos y bloquea el control. `GroundMarker` dibuja un disco bajo Kael para juzgar dónde aterriza.
@@ -117,7 +121,9 @@ Código en `Assets/Scripts/` con su propio ensamblado (`Fragmento.asmdef`): comp
 - **Pausa** (Esc / Start): `Time.timeScale = 0`, sonido del mundo en pausa y música más baja. `PauseMenu.IsPaused` lo consultan `PlayerController`, `ThirdPersonCamera`, `LightPulse`, `LevelHint` y la cinemática final para no reaccionar a las teclas del menú. No se puede pausar tras completar el nivel.
 - **Tema de cada nivel:** tabla `LevelPresentationFor` en `Editor/FragmentoSceneBuilder.Menus.cs` (colores, frase, animación de fondo y música). `PauseAmbience` anima el fondo con tiempo real: Neón (Santuario), Motas (Cavernas, Casa, Salto), Estrellas (Observatorio y menú), Luciérnagas (Granja, Bosque), Barrido de reflector (Ciudad) y Lluvia (Pueblo de la madre).
 - **Música:** `MusicPlayer` (uno por escena) con fundido de entrada, fundido cruzado (`CrossfadeTo`, la caída final del Nivel 9 pasa a "Ending Scene") y volumen bajo en pausa. Pistas CC0 en `Assets/Audio/Musica/`, importadas en *Streaming* (ver `CREDITS.md`).
-- **Botones:** UGUI con `EventSystem` + `InputSystemUIInputModule` (ratón, flechas/Enter y mando).
+- **Botones:** UGUI con `EventSystem` + `InputSystemUIInputModule` (ratón, flechas/Enter y mando). El Canvas del HUD necesita `GraphicRaycaster` para que el ratón pulse los botones de la pausa.
+- **Menú de inicio animado:** cámara que flota y sigue un poco al ratón (`MenuCameraDrift`), nebulosa de partículas, fragmento con anillos de cuentas y remolino, islas que flotan (`FloatBob`), entrada escalonada del título y los botones (`MenuIntro`), botones de cristal que reaccionan al elegirlos (`MenuButtonFx`) y degradados de interfaz (`UIGradient`).
+- **Visibilidad (sala iluminada):** cada nivel tiene en la tabla `AmbientFloor` (luz ambiente mínima) y `MoonIntensity` (una luz de luna suave, sin sombras). `ApplyVisibility` sube la luz sin oscurecer nada; los cortes de la cinemática (`CutAtmosphere`) atenúan también esa luna.
 
 ## LevelHint: la introducción de cada nivel (`UI/LevelHint.cs`)
 - **Qué hace:** al empezar el nivel muestra, uno tras otro, sus textos de inicio (la "pista inicial" de `NARRATIVA_NIVELES.md` y, en los niveles 5 a 9, los controles nuevos). Mientras dura, el personaje **no se puede mover** (`CinematicStarted` / `CinematicEnded`). Espacio, Enter o el botón sur pasan al siguiente texto.
@@ -227,9 +233,9 @@ Guion (en `Editor/FragmentoSceneBuilder.Nivel09Recuerdos.cs`):
 |---|---|---|---|
 | 0 | El salto | caída | — |
 | 1 | La ciudad deja de mirar (nivel 6) | de paso | `LightsSwitchOff`: los 4 reflectores parpadean y se apagan |
-| 2 | La madre (nivel 7) | corte + **mano** | `FigureReach` (tiende la mano), `DissolveIntoLight` (se hace luz), `CandleFlicker` |
-| 3 | El padre se va (nivel 5) | de paso | `FatherLeaves`: el padre se aleja; los lobos se sientan y se vuelven luciérnagas |
-| 4 | Los hermanos (nivel 4) | de paso + **mano** | `FigureReach`, `SiblingsPlay`: Adán niño suelta la leña y juegan |
+| 2 | La madre (nivel 7) | corte + **abrazo** | `EmbraceVignette` (ella abre los brazos; al pulsar, Adán entra y se abrazan), `DissolveIntoLight` (después se hace luz), `CandleFlicker`, etiqueta "Mamá" (`MemoryLabel`) |
+| 3 | El padre se va (nivel 5) | de paso | `FatherLeaves`: el padre se aleja; los lobos se sientan y se vuelven luciérnagas; etiqueta "Padre" |
+| 4 | Los hermanos (nivel 4) | corte + **soltar la leña** | `SiblingsPlay`: los hermanos llegan corriendo y lo rodean; al pulsar, lanza la leña y juegan |
 | 5 | Las estrellas (nivel 3) | corte | `StarsReveal`: el cielo se llena de estrellas y sale la luna sobre el río |
 | 6 | La voz | de paso | La madre y los hermanos susurran "Aún no quieres irte…"; niebla blanca y créditos |
 
