@@ -30,6 +30,7 @@ public class FinalCredits : MonoBehaviour
     [SerializeField] private float fadeSeconds = 2.5f;
     [SerializeField] private float lineSeconds = 3.2f;
     [SerializeField] private string firstSceneName = "Nivel01_Santuario";
+    [SerializeField] private string closingTitle = "Fragmento";
 
     private bool canRestart;
 
@@ -98,7 +99,7 @@ public class FinalCredits : MonoBehaviour
             yield return FadeLine(1f, 0f, 0.6f);
         }
 
-        line.text = "Fragmento\nEl Restaurador de Sombras";
+        line.text = closingTitle;
         yield return FadeLine(0f, 1f, 1f);
         hint.gameObject.SetActive(true);
         canRestart = true;

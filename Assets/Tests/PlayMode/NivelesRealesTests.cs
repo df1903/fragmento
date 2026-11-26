@@ -26,6 +26,15 @@ public abstract class NivelesRealesTestsBase : LevelTestBase
     /// <summary>Dónde probar la carrera (x, z) si al norte del inicio hay un fragmento (lo recogería y bloquearía el control).</summary>
     protected virtual Vector2? SprintTestStart => null;
 
+    /// <summary>Fragmentos que flotan a propósito en el aire (se atrapan saltando): no se les exige suelo debajo.</summary>
+    protected virtual int[] AirborneFragments => new int[0];
+
+    /// <summary>True si el nivel cierra con un Portal de Salida estándar; false si cierra con secuencia especial (Nivel 9).</summary>
+    protected virtual bool HasExitPortal => true;
+
+    /// <summary>Cuántos fragmentos activan los tramos caminables antes de probar Nivel/Camino.</summary>
+    protected virtual int WalkableFragmentsCount => 7;
+
     [UnityTest]
     public IEnumerator La_escena_tiene_fragmentos_vidas_y_portal()
     {
@@ -35,12 +44,25 @@ public abstract class NivelesRealesTestsBase : LevelTestBase
         {
             Fragment fragment = FindFragment(id);
             Assert.IsNotNull(fragment, "Falta el fragmento " + id);
+            if (System.Array.IndexOf(AirborneFragments, id) >= 0)
+            {
+                continue;
+            }
+
             Assert.IsTrue(Physics.Raycast(fragment.transform.position, Vector3.down, 3f, ~0, QueryTriggerInteraction.Ignore),
                 "El fragmento " + id + " flota: no hay suelo a menos de 3 m.");
         }
 
         Assert.IsNotNull(Object.FindFirstObjectByType<LivesManager>());
-        Assert.IsNotNull(Object.FindFirstObjectByType<ExitPortal>());
+        if (HasExitPortal)
+        {
+            Assert.IsNotNull(Object.FindFirstObjectByType<ExitPortal>());
+        }
+        else
+        {
+            Assert.IsNotNull(Object.FindFirstObjectByType<FallFinaleSequence>(), "El nivel sin portal debe tener FallFinaleSequence.");
+            Assert.IsNotNull(Object.FindFirstObjectByType<FinalCredits>(), "El nivel final debe tener FinalCredits.");
+        }
     }
 
     [UnityTest]
@@ -95,6 +117,24 @@ public abstract class NivelesRealesTestsBase : LevelTestBase
     [UnityTest]
     public IEnumerator Los_siete_fragmentos_abren_el_portal()
     {
+        if (!HasExitPortal)
+        {
+            yield return LoadLevel();
+            FallFinaleSequence finale = Object.FindFirstObjectByType<FallFinaleSequence>();
+            Assert.IsNotNull(finale);
+            finale.SetFallDurationForTest(0.5f);
+            for (int id = 1; id <= 6; id++)
+            {
+                CollectFragment(id);
+                yield return WaitForControl(1.5f);
+            }
+            CollectFragment(7);
+            yield return new WaitForSeconds(1.2f);
+            Assert.IsTrue(finale.IsCompleted, "Tras cumplirse el tiempo de caída debe completarse la secuencia final.");
+            Assert.IsTrue(Object.FindFirstObjectByType<FinalCredits>().IsShown, "Al terminar la caída deben mostrarse los créditos finales.");
+            yield break;
+        }
+
         yield return CollectAllFragments();
         Assert.IsTrue(Object.FindFirstObjectByType<ExitPortal>().IsOpen, "Con los siete fragmentos el portal debe abrirse.");
     }
@@ -104,7 +144,7 @@ public abstract class NivelesRealesTestsBase : LevelTestBase
     [UnityTest]
     public IEnumerator El_camino_principal_se_puede_caminar()
     {
-        yield return CollectAllFragments();
+        yield return CollectFragmentsUpTo(WalkableFragmentsCount);
 
         GameObject path = GameObject.Find("Nivel/Camino");
         Assert.IsNotNull(path, "El nivel no tiene puntos de camino.");
@@ -135,14 +175,19 @@ public abstract class NivelesRealesTestsBase : LevelTestBase
 
     protected IEnumerator CollectAllFragments()
     {
+        return CollectFragmentsUpTo(7);
+    }
+
+    protected IEnumerator CollectFragmentsUpTo(int maxId)
+    {
         yield return LoadLevel();
-        for (int id = 1; id <= 7; id++)
+        for (int id = 1; id <= maxId; id++)
         {
             CollectFragment(id);
             yield return WaitForControl(1.5f);
         }
 
-        yield return new WaitForSeconds(5f);
+        yield return new WaitForSeconds(maxId >= 7 ? 5f : 2.5f);
     }
 
     protected IEnumerator CollectAndWait(int id, float extraSeconds = 3f)
@@ -690,11 +735,117 @@ public class Nivel08Tests : NivelesRealesTestsBase
         yield return LoadLevel();
         EndScreen endScreen = Object.FindFirstObjectByType<EndScreen>();
         Assert.IsNotNull(endScreen, "Nivel 8 debe usar EndScreen estándar en lugar de FinalCredits.");
-        Assert.IsTrue(string.IsNullOrEmpty(endScreen.NextSceneName), "Hasta Fase 3, NextSceneName de Nivel 8 queda vacío.");
+        Assert.AreEqual("Nivel09_SaltoDeFe", endScreen.NextSceneName, "El portal de Nivel 8 debe enlazar a Nivel09_SaltoDeFe.");
         Assert.AreEqual("La Casa Anhelada y el Patio", endScreen.Title);
         Assert.IsNull(Object.FindFirstObjectByType<FinalCredits>(), "Nivel 8 no debe tener FinalCredits.");
         Assert.IsNull(Object.FindFirstObjectByType<DawnFinale>(), "Nivel 8 no debe tener DawnFinale.");
         Assert.IsNull(Object.FindFirstObjectByType<RisingShadow>(), "Nivel 8 no debe tener RisingShadow.");
         Assert.IsNotNull(Object.FindFirstObjectByType<LevelHint>(), "Nivel 8 debe tener LevelHint.");
+    }
+}
+
+/// <summary>Nivel 9, El Salto de Fe: ascenso vertical por el edificio, caída libre continua de 60 s y panorama de recuerdos.</summary>
+public class Nivel09Tests : NivelesRealesTestsBase
+{
+    protected override string LevelScene => "Nivel09_SaltoDeFe";
+    protected override string[] KaelParts => new[] { "Halo", "Cadera/Torso/Capa" };
+    protected override int[] AirborneFragments => new[] { 7 };
+    protected override bool HasExitPortal => false;
+    protected override int WalkableFragmentsCount => 6;
+
+    [UnityTest]
+    public IEnumerator El_ascenso_es_vertical_y_no_hay_suelo_bajo_el_septimo_fragmento()
+    {
+        yield return LoadLevel();
+        Vector3 start = player.transform.position;
+        Fragment sixth = FindFragment(6);
+        Fragment seventh = FindFragment(7);
+        Assert.Greater(sixth.transform.position.y, start.y + 40f, "El 6.º fragmento debe estar en la azotea, muy por encima del inicio.");
+        for (int id = 2; id <= 6; id++)
+        {
+            Assert.Greater(FindFragment(id).transform.position.y, FindFragment(id - 1).transform.position.y, "Cada fragmento del ascenso debe estar más alto que el anterior (" + id + ").");
+        }
+
+        Transform killZone = GameObject.Find("Zona de caida").transform;
+        Assert.Greater(seventh.transform.position.y, killZone.position.y + 40f, "El 7.º fragmento debe flotar muy por encima de la zona de caída.");
+        Assert.Less(seventh.transform.position.y, sixth.transform.position.y, "El 7.º fragmento se atrapa cayendo desde la azotea.");
+        Assert.IsFalse(Physics.SphereCast(seventh.transform.position, 2.5f, Vector3.down, out _, 500f, ~0, QueryTriggerInteraction.Ignore),
+            "Debajo del 7.º fragmento y en la trayectoria del salto no debe haber ninguna plataforma ni collider.");
+        Assert.GreaterOrEqual(seventh.GetComponent<SphereCollider>().radius, 3f, "El fragmento de la caída necesita un trigger generoso.");
+
+        FallFinaleSequence finale = Object.FindFirstObjectByType<FallFinaleSequence>();
+        Assert.IsNotNull(finale, "Debe existir FallFinaleSequence en Nivel 9.");
+        Assert.AreEqual(60f, finale.FallDurationSeconds, 0.01f, "Por defecto la caída libre hacia el vacío debe durar 60 segundos.");
+    }
+
+    [UnityTest]
+    public IEnumerator Saltar_desde_la_cornisa_atrapa_el_fragmento_cae_al_vacio_y_muestra_creditos()
+    {
+        yield return LoadLevel();
+        FallFinaleSequence finale = Object.FindFirstObjectByType<FallFinaleSequence>();
+        Assert.IsNotNull(finale);
+        Assert.AreEqual(60f, finale.FallDurationSeconds, 0.01f);
+        finale.SetFallDurationForTest(0.8f);
+
+        for (int id = 1; id <= 6; id++)
+        {
+            CollectFragment(id);
+            yield return WaitForControl(1.5f);
+        }
+        yield return new WaitForSeconds(2f);
+
+        Teleport(new Vector3(0f, 48.2f, 22.5f)); // sobre la cornisa del salto
+        yield return new WaitForSeconds(0.4f);
+        Press(keyboard.wKey); // hacia el vacío (norte)
+        bool caught = false;
+        for (float t = 0f; t < 3f && !caught; t += Time.deltaTime)
+        {
+            caught = FindFragment(7) == null || FindFragment(7).IsCollected;
+            yield return null;
+        }
+        Release(keyboard.wKey);
+        Assert.IsTrue(caught, "Al caer desde la cornisa, Adán debe atrapar el fragmento que flota en el aire.");
+        Assert.IsTrue(finale.IsFalling, "Al recoger el 7.º fragmento debe activarse la caída libre continua.");
+
+        GameObject killZone = GameObject.Find("Zona de caida");
+        Assert.IsTrue(killZone == null || !killZone.activeInHierarchy, "La KillZone debe desactivarse al iniciar la caída final.");
+
+        float yStart = player.transform.position.y;
+        yield return new WaitForSeconds(0.35f);
+        float yMid = player.transform.position.y;
+        Assert.IsFalse(player.IsGrounded, "Adán debe seguir cayendo hacia el vacío sin pisar ningún suelo.");
+        Assert.Less(yMid, yStart - 2f, "Adán debe descender de forma continua durante la caída libre.");
+
+        yield return new WaitForSeconds(0.8f);
+        Assert.IsTrue(finale.IsCompleted, "Al cumplirse el tiempo de caída debe cerrarse la secuencia.");
+        Assert.IsTrue(Object.FindFirstObjectByType<FinalCredits>().IsShown, "Al terminar la caída debe iniciarse el fundido a blanco y FinalCredits.");
+    }
+
+    [UnityTest]
+    public IEnumerator Desde_la_azotea_se_ven_las_ocho_maquetas_de_los_recuerdos()
+    {
+        yield return LoadLevel();
+        Transform panorama = GameObject.Find("Nivel/Panorama de recuerdos").transform;
+        Assert.AreEqual(8, panorama.childCount, "Debe haber ocho islas-maqueta, una por cada nivel anterior.");
+        Assert.AreEqual(0, panorama.GetComponentsInChildren<Collider>(true).Length, "Las maquetas son decorado: sin colliders.");
+
+        Vector3 roof = new Vector3(0f, 50f, 19f); // ojos de Adán junto al borde norte de la azotea
+        foreach (Transform island in panorama)
+        {
+            Vector3 toIsland = island.position - roof;
+            Assert.Greater(toIsland.z, 40f, island.name + " debe estar delante de la azotea (hacia el norte).");
+            Assert.Less(island.position.y, roof.y, island.name + " debe verse desde arriba.");
+            Assert.IsFalse(Physics.Linecast(roof, island.position + Vector3.up * 4f, ~0, QueryTriggerInteraction.Ignore), island.name + " no debe quedar tapada desde la azotea.");
+        }
+    }
+
+    [UnityTest]
+    public IEnumerator Nivel_9_configura_FinalCredits_sin_EndScreen()
+    {
+        yield return LoadLevel();
+        Assert.IsNull(Object.FindFirstObjectByType<EndScreen>(), "Nivel 9 usa FinalCredits en lugar de EndScreen.");
+        Assert.IsNull(Object.FindFirstObjectByType<ExitPortal>(), "Nivel 9 no tiene portal físico debajo de la caída.");
+        Assert.IsNotNull(Object.FindFirstObjectByType<FinalCredits>());
+        Assert.IsNotNull(Object.FindFirstObjectByType<LevelHint>());
     }
 }

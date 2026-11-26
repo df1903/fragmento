@@ -90,7 +90,7 @@ public static partial class FragmentoSceneBuilder
         {
             ScenePath = Nivel08ScenePath,
             VolumePath = SettingsFolder + "/Nivel08_PerfilVolumen.asset",
-            NextScenePath = "",
+            NextScenePath = Nivel09ScenePath,
             FilePrefix = "N8_",
             KaelPrefabName = "Kael_Nivel8",
             Appearance = PlayerAppearance.Hogar,

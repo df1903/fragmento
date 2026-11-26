@@ -29,6 +29,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Nivel08_Hogar.unity
     guid: 3f29c850d2bb04f4384ef3275b5f9212
+  - enabled: 1
+    path: Assets/Scenes/Nivel09_SaltoDeFe.unity
+    guid: 0f3c43b4ca9a6dd49a03a4f0d1ce3647
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0
