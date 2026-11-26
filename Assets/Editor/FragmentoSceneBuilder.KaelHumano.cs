@@ -240,6 +240,7 @@ public static partial class FragmentoSceneBuilder
         root.AddComponent<MovingPlatformCarrier>();
         root.AddComponent<PlayerPowerUp>();
         root.AddComponent<CratePusher>();
+        AddFootsteps(root);
         root.AddComponent<KaelAnimator>().Setup(hips, torso, head, thighs, shins, arms, forearms, cape);
         root.AddComponent<LightPulse>().Setup(ring.transform, light);
 

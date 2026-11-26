@@ -51,6 +51,22 @@ public class ShadowWolf : Hazard
     [SerializeField] private float killRadius = 1.1f;
     [SerializeField] private float stunSeconds = 3.5f;
 
+    [Header("Sonido (opcional)")]
+    [SerializeField] private SfxSource sfx;
+    [Tooltip("Aullidos: suena uno al empezar a perseguir a Kael.")]
+    [SerializeField] private AudioClip[] howls = new AudioClip[0];
+    [Tooltip("Segundos mínimos entre dos aullidos del mismo lobo.")]
+    [SerializeField] private float howlCooldown = 12f;
+
+    private float nextHowl;
+
+    /// <summary>Configura los aullidos desde código (lo usa el constructor de escena).</summary>
+    public void SetSounds(SfxSource source, AudioClip[] clips)
+    {
+        sfx = source;
+        howls = clips;
+    }
+
     private State state = State.Prowl;
     private Vector3 den;
     private Vector3 prowlTarget;
@@ -110,6 +126,7 @@ public class ShadowWolf : Hazard
                 if (CanSense(distance))
                 {
                     state = State.Chase;
+                    Howl();
                     break;
                 }
 
@@ -151,6 +168,17 @@ public class ShadowWolf : Hazard
                 }
                 break;
         }
+    }
+
+    private void Howl()
+    {
+        if (sfx == null || Time.time < nextHowl)
+        {
+            return;
+        }
+
+        nextHowl = Time.time + howlCooldown;
+        sfx.PlayRandom(howls, 1f, 0.1f);
     }
 
     private bool CanSense(float distance)

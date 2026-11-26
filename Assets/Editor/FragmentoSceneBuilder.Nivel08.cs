@@ -421,6 +421,7 @@ public static partial class FragmentoSceneBuilder
         }
         FallingTreeBridge rulerFall = ruler.AddComponent<FallingTreeBridge>();
         rulerFall.Setup(rulerPivot, 90f);
+        AddFallSounds(rulerFall, 0.7f);
         SetEventId(rulerFall, "regla_2");
 
         // ================= CÓMODA, CAJONES Y TOCADISCOS =================

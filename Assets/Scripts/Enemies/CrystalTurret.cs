@@ -51,6 +51,17 @@ public class CrystalTurret : Hazard
     /// <summary>Proyectiles disparados desde que existe la torreta (para pruebas y depuración).</summary>
     public int ShotsFired { get; private set; }
 
+    [Header("Sonido (opcional)")]
+    [SerializeField] private SfxSource sfx;
+    [SerializeField] private AudioClip[] shotClips = new AudioClip[0];
+
+    /// <summary>Configura el sonido del disparo desde código (lo usa el constructor de escena).</summary>
+    public void SetSounds(SfxSource source, AudioClip[] clips)
+    {
+        sfx = source;
+        shotClips = clips;
+    }
+
     /// <summary>True durante el aviso previo al disparo (para pruebas y depuración).</summary>
     public bool IsWindingUp => state == State.Windup;
 
@@ -131,6 +142,10 @@ public class CrystalTurret : Hazard
         TurretProjectile projectile = Instantiate(projectilePrefab, muzzle.position, muzzle.rotation);
         projectile.Speed = projectileSpeed;
         ShotsFired++;
+        if (sfx != null)
+        {
+            sfx.PlayRandom(shotClips, 0.8f);
+        }
     }
 
     // Hay línea de vista si el primer sólido que toca el rayo es Kael (o no hay ninguno antes de llegar a él).

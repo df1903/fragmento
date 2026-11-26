@@ -165,6 +165,8 @@ public static partial class FragmentoSceneBuilder
         CreateLevelIntroCard(canvas, presentation);
         CreatePauseMenu(canvas, presentation);
         CreateMusicPlayer(presentation.Music, presentation.MusicVolume);
+        CreateVoicePlayer();
+        CreateGameSounds();
         ApplyVisibility(presentation);
     }
 

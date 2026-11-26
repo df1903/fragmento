@@ -576,7 +576,9 @@ public static partial class FragmentoSceneBuilder
         Property(visualSerialized, "spinSpeed").floatValue = 0f; // el cristal no gira: giraría con la cabeza al apuntar
         visualSerialized.ApplyModifiedPropertiesWithoutUndo();
 
-        root.AddComponent<CrystalTurret>().Setup(head.transform, muzzle.transform, projectile, burst, cooldown);
+        CrystalTurret turret = root.AddComponent<CrystalTurret>();
+        turret.Setup(head.transform, muzzle.transform, projectile, burst, cooldown);
+        turret.SetSounds(AddSfxSource(muzzle, 0.7f, true, 35f), SfxSet("Laser", 3)); // el disparo suena desde la boca
         return root;
     }
 }

@@ -310,6 +310,7 @@ public static partial class FragmentoSceneBuilder
 
         FallingTreeBridge fall = deadTree.AddComponent<FallingTreeBridge>();
         fall.Setup(pivot, 90f);
+        AddFallSounds(fall, 1f);
         SetEventId(fall, "arbol_1");
 
         // 2. Zarzal que cierra el paso de la muralla; se hunde. A la vez despierta un enjambre de luciérnagas.

@@ -127,6 +127,10 @@ public static partial class FragmentoSceneBuilder
         BuildNivel7();
         BuildNivel8();
         BuildNivel9();
+        if (File.Exists(VoiceScriptPath))
+        {
+            BuildVoiceLibrary(); // las voces de Assets/Audio/Voces (ver FragmentoSceneBuilder.Voces.cs)
+        }
     }
 
     /// <summary>Punto de entrada para regenerar por consola los niveles 5, 6 y 7 reordenados.</summary>

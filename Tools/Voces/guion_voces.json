@@ -1,0 +1,592 @@
+{
+    "lines": [
+        {
+            "id": "adan_21559069c5",
+            "speaker": "adan",
+            "text": "Respira... Escucha el vacío. El viaje para recordar comienza aquí.",
+            "source": "Nivel01_Santuario / pista"
+        },
+        {
+            "id": "narrador_501174ddeb",
+            "speaker": "narrador",
+            "text": "Un primer latido rompe el silencio y tiende un puente de luz sobre el vacío.",
+            "source": "Nivel01_Santuario / fragmento 1"
+        },
+        {
+            "id": "narrador_1694483235",
+            "speaker": "narrador",
+            "text": "El eco del impacto aún tiembla; la piedra dispersa se ordena para dejarte subir.",
+            "source": "Nivel01_Santuario / fragmento 2"
+        },
+        {
+            "id": "narrador_262c26254b",
+            "speaker": "narrador",
+            "text": "Tu pulso vuelve despacio: algo dormido en la penumbra empieza a moverse.",
+            "source": "Nivel01_Santuario / fragmento 3"
+        },
+        {
+            "id": "narrador_d777783cab",
+            "speaker": "narrador",
+            "text": "El bloqueo cede ante tu presencia. Todavía hay camino más allá del miedo.",
+            "source": "Nivel01_Santuario / fragmento 4"
+        },
+        {
+            "id": "narrador_3b7686f937",
+            "speaker": "narrador",
+            "text": "Otro puente se enciende entre la bruma: tus sentidos buscan reconectarse.",
+            "source": "Nivel01_Santuario / fragmento 5"
+        },
+        {
+            "id": "narrador_0d75e5c4e6",
+            "speaker": "narrador",
+            "text": "Los pensamientos fragmentados se alinean; ya puedes ascender hacia la claridad.",
+            "source": "Nivel01_Santuario / fragmento 6"
+        },
+        {
+            "id": "narrador_eb586e0bcc",
+            "speaker": "narrador",
+            "text": "El primer destello de conciencia despierta en medio del silencio.",
+            "source": "Nivel01_Santuario / fragmento 7"
+        },
+        {
+            "id": "adan_d24432d1e9",
+            "speaker": "adan",
+            "text": "La melodía del pensamiento vuelve a fluir pacientemente.",
+            "source": "Nivel02_Cavernas / pista"
+        },
+        {
+            "id": "narrador_12f4156701",
+            "speaker": "narrador",
+            "text": "Del lago brotan cristales: un camino de pilares cruza las aguas.",
+            "source": "Nivel02_Cavernas / fragmento 1"
+        },
+        {
+            "id": "narrador_8f2487861f",
+            "speaker": "narrador",
+            "text": "Un puente de cristal sube hacia la galería.",
+            "source": "Nivel02_Cavernas / fragmento 2"
+        },
+        {
+            "id": "narrador_85226bf280",
+            "speaker": "narrador",
+            "text": "Una plataforma dormida despierta y cruza el vacío.",
+            "source": "Nivel02_Cavernas / fragmento 3"
+        },
+        {
+            "id": "narrador_54ac684fe2",
+            "speaker": "narrador",
+            "text": "La compuerta de sombras se hunde: el pasillo está libre.",
+            "source": "Nivel02_Cavernas / fragmento 4"
+        },
+        {
+            "id": "narrador_6643810854",
+            "speaker": "narrador",
+            "text": "Una escalera de cristal crece hacia la cámara del eco.",
+            "source": "Nivel02_Cavernas / fragmento 5"
+        },
+        {
+            "id": "narrador_dd75c2145c",
+            "speaker": "narrador",
+            "text": "Columnas de cristal ascienden hacia la cima.",
+            "source": "Nivel02_Cavernas / fragmento 6"
+        },
+        {
+            "id": "narrador_cea2d03f71",
+            "speaker": "narrador",
+            "text": "El Núcleo de la Realidad vuelve a brillar.",
+            "source": "Nivel02_Cavernas / fragmento 7"
+        },
+        {
+            "id": "adan_9e9137c60e",
+            "speaker": "adan",
+            "text": "Sientes el aire de las estrellas... aunque aún no puedas ver la luna, sus voces ya se escuchan.",
+            "source": "Nivel03_Observatorio / pista"
+        },
+        {
+            "id": "narrador_3f053e703d",
+            "speaker": "narrador",
+            "text": "Del abismo se alzan columnas: un camino de mármol sube a la terraza.",
+            "source": "Nivel03_Observatorio / fragmento 1"
+        },
+        {
+            "id": "narrador_f997b735bf",
+            "speaker": "narrador",
+            "text": "Un puente astral sube hacia la terraza del este.",
+            "source": "Nivel03_Observatorio / fragmento 2"
+        },
+        {
+            "id": "narrador_4190bff590",
+            "speaker": "narrador",
+            "text": "Dos plataformas de latón despiertan y giran en órbita.",
+            "source": "Nivel03_Observatorio / fragmento 3"
+        },
+        {
+            "id": "narrador_e0d5220f46",
+            "speaker": "narrador",
+            "text": "Un campo astral se enciende: dentro de él, casi flotas.",
+            "source": "Nivel03_Observatorio / fragmento 4"
+        },
+        {
+            "id": "narrador_c6b69fe09d",
+            "speaker": "narrador",
+            "text": "La compuerta de sombras se hunde: el fondo de la terraza está libre.",
+            "source": "Nivel03_Observatorio / fragmento 5"
+        },
+        {
+            "id": "narrador_c75bf324dc",
+            "speaker": "narrador",
+            "text": "Columnas de mármol ascienden hacia la cúpula.",
+            "source": "Nivel03_Observatorio / fragmento 6"
+        },
+        {
+            "id": "adan_41cac573c9",
+            "speaker": "adan",
+            "text": "Adán... El agua recuerda el río donde solías mirar las estrellas.",
+            "source": "Nivel04_Jardin / pista"
+        },
+        {
+            "id": "narrador_63db672603",
+            "speaker": "narrador",
+            "text": "Adán... ese es tu nombre. El campo donde creciste brota entre la bruma.",
+            "source": "Nivel04_Jardin / fragmento 1"
+        },
+        {
+            "id": "narrador_307a57130a",
+            "speaker": "narrador",
+            "text": "Tu madre sostenía el hogar con cansancio y ternura; los hongos despiertan para elevarte.",
+            "source": "Nivel04_Jardin / fragmento 2"
+        },
+        {
+            "id": "narrador_5afd527b94",
+            "speaker": "narrador",
+            "text": "Cuatro hermanos y tareas de adulto en manos pequeñas: un puente de raíces une el recuerdo.",
+            "source": "Nivel04_Jardin / fragmento 3"
+        },
+        {
+            "id": "narrador_ad30e071ed",
+            "speaker": "narrador",
+            "text": "Las espinas del miedo ya acechaban bajo el mismo techo; la compuerta del invernadero cede.",
+            "source": "Nivel04_Jardin / fragmento 4"
+        },
+        {
+            "id": "narrador_26f8590c49",
+            "speaker": "narrador",
+            "text": "El río y la cascada eran tu único escape; una plataforma cruza sobre el agua.",
+            "source": "Nivel04_Jardin / fragmento 5"
+        },
+        {
+            "id": "narrador_c83b2ffaf4",
+            "speaker": "narrador",
+            "text": "Crecer antes de tiempo dejó marcas, pero aún queda altura hacia la colina.",
+            "source": "Nivel04_Jardin / fragmento 6"
+        },
+        {
+            "id": "narrador_6045867ef4",
+            "speaker": "narrador",
+            "text": "Ya sabes quién eres, Adán. El agua calma el eco mientras el portal se abre.",
+            "source": "Nivel04_Jardin / fragmento 7"
+        },
+        {
+            "id": "adan_ca3b7f8d98",
+            "speaker": "adan",
+            "text": "Hay sombras que persiguen porque nunca aprendimos a encararlas.",
+            "source": "Nivel05_Bosque / pista"
+        },
+        {
+            "id": "adan_220a7e74b7",
+            "speaker": "adan",
+            "text": "Mantén Shift para correr. Los lobos te oyen si corres.",
+            "source": "Nivel05_Bosque / pista"
+        },
+        {
+            "id": "adan_d4612ff78b",
+            "speaker": "adan",
+            "text": "Pulsa F para lanzar un Pulso de luz: enciende faros y aturde a los lobos.",
+            "source": "Nivel05_Bosque / pista"
+        },
+        {
+            "id": "adan_0eb5437735",
+            "speaker": "adan",
+            "text": "La hierba alta te esconde si caminas. Un faro encendido es refugio y punto de regreso.",
+            "source": "Nivel05_Bosque / pista"
+        },
+        {
+            "id": "narrador_69dd72bfb8",
+            "speaker": "narrador",
+            "text": "Un árbol muerto cruje y cae sobre el río: ya hay puente.",
+            "source": "Nivel05_Bosque / fragmento 1"
+        },
+        {
+            "id": "narrador_ae596fa6fe",
+            "speaker": "narrador",
+            "text": "El zarzal de la muralla se hunde y las luciérnagas marcan el sendero.",
+            "source": "Nivel05_Bosque / fragmento 2"
+        },
+        {
+            "id": "narrador_359699a464",
+            "speaker": "narrador",
+            "text": "Lianas trepan por el barranco. Camina contra ellas para subir.",
+            "source": "Nivel05_Bosque / fragmento 3"
+        },
+        {
+            "id": "narrador_9d09295efb",
+            "speaker": "narrador",
+            "text": "El arroyo de la meseta se seca: se puede cruzar por el cauce.",
+            "source": "Nivel05_Bosque / fragmento 4"
+        },
+        {
+            "id": "narrador_62e9a014b1",
+            "speaker": "narrador",
+            "text": "El gran árbol hueco se abre.",
+            "source": "Nivel05_Bosque / fragmento 5"
+        },
+        {
+            "id": "narrador_4eba5b9f1b",
+            "speaker": "narrador",
+            "text": "Las raíces del gran árbol forman una escalera hacia el claro alto.",
+            "source": "Nivel05_Bosque / fragmento 6"
+        },
+        {
+            "id": "adan_30d5ee1075",
+            "speaker": "adan",
+            "text": "Buscabas un futuro, pero la ciudad solo aprendió a juzgarte. Evita las luces.",
+            "source": "Nivel06_Ciudad / pista"
+        },
+        {
+            "id": "adan_204899a99b",
+            "speaker": "adan",
+            "text": "Los reflectores te matan si te ven un segundo: escóndete tras coches y muros.",
+            "source": "Nivel06_Ciudad / pista"
+        },
+        {
+            "id": "adan_b09e881d2b",
+            "speaker": "adan",
+            "text": "Pulsa F cerca de un reflector o un dron para cegarlo. Enciende farolas para reaparecer en ellas.",
+            "source": "Nivel06_Ciudad / pista"
+        },
+        {
+            "id": "adan_52e65c961d",
+            "speaker": "adan",
+            "text": "Para tomar una tirolina, acércate a su poste.",
+            "source": "Nivel06_Ciudad / pista"
+        },
+        {
+            "id": "narrador_b807cb20df",
+            "speaker": "narrador",
+            "text": "Una escalera de incendios baja por la fachada. Camina contra ella para subir.",
+            "source": "Nivel06_Ciudad / fragmento 1"
+        },
+        {
+            "id": "narrador_a909953658",
+            "speaker": "narrador",
+            "text": "Se tensa un cable entre las azoteas. Acércate al poste para colgarte.",
+            "source": "Nivel06_Ciudad / fragmento 2"
+        },
+        {
+            "id": "narrador_f39fb4573d",
+            "speaker": "narrador",
+            "text": "El montacargas de la obra se pone en marcha.",
+            "source": "Nivel06_Ciudad / fragmento 3"
+        },
+        {
+            "id": "narrador_98633d27dc",
+            "speaker": "narrador",
+            "text": "Otro cable cruza la avenida hacia la azotea del este.",
+            "source": "Nivel06_Ciudad / fragmento 4"
+        },
+        {
+            "id": "narrador_b68a5fe7c2",
+            "speaker": "narrador",
+            "text": "La grúa gira su brazo hacia la torre.",
+            "source": "Nivel06_Ciudad / fragmento 5"
+        },
+        {
+            "id": "narrador_0696ab28da",
+            "speaker": "narrador",
+            "text": "Una escalera aparece en la fachada de la torre.",
+            "source": "Nivel06_Ciudad / fragmento 6"
+        },
+        {
+            "id": "narrador_86060a6dcd",
+            "speaker": "narrador",
+            "text": "El Núcleo de la Realidad vuelve a brillar sobre la ciudad.",
+            "source": "Nivel06_Ciudad / fragmento 7"
+        },
+        {
+            "id": "adan_58ad8823e3",
+            "speaker": "adan",
+            "text": "Las voces del pueblo traen el eco de un dolor antiguo.",
+            "source": "Nivel07_Aldea / pista"
+        },
+        {
+            "id": "adan_1258228f37",
+            "speaker": "adan",
+            "text": "Los Ecos solo se mueven cuando no los miras. Gira la cámara con Q y E.",
+            "source": "Nivel07_Aldea / pista"
+        },
+        {
+            "id": "adan_336604460c",
+            "speaker": "adan",
+            "text": "Pulsa F: el Pulso de luz los detiene y enciende los faroles. Shift para correr.",
+            "source": "Nivel07_Aldea / pista"
+        },
+        {
+            "id": "narrador_07fa691309",
+            "speaker": "narrador",
+            "text": "El puente levadizo de la aldea baja.",
+            "source": "Nivel07_Aldea / fragmento 1"
+        },
+        {
+            "id": "narrador_716ad39bb8",
+            "speaker": "narrador",
+            "text": "Los faroles de la calle se encienden: los Ecos no cruzan su luz.",
+            "source": "Nivel07_Aldea / fragmento 2"
+        },
+        {
+            "id": "narrador_9cc146cf13",
+            "speaker": "narrador",
+            "text": "Una escalera de mano aparece en la posada. Camina contra ella para subir.",
+            "source": "Nivel07_Aldea / fragmento 3"
+        },
+        {
+            "id": "narrador_ff8a1d06a0",
+            "speaker": "narrador",
+            "text": "El montacargas del molino arranca.",
+            "source": "Nivel07_Aldea / fragmento 4"
+        },
+        {
+            "id": "narrador_8a85d35c30",
+            "speaker": "narrador",
+            "text": "La puerta de la iglesia se abre. Dentro, alguien te espera para despedirse.",
+            "source": "Nivel07_Aldea / fragmento 5"
+        },
+        {
+            "id": "narrador_fc9a0f5457",
+            "speaker": "narrador",
+            "text": "Te despides de ella. Afuera, unos escalones suben hasta el tejado de la iglesia.",
+            "source": "Nivel07_Aldea / fragmento 6"
+        },
+        {
+            "id": "narrador_175b21d08a",
+            "speaker": "narrador",
+            "text": "El Núcleo de la Realidad vuelve a brillar y la campana suena.",
+            "source": "Nivel07_Aldea / fragmento 7"
+        },
+        {
+            "id": "adan_38cf113fe4",
+            "speaker": "adan",
+            "text": "Esta es la casa de cuento que soñabas... aunque de fondo aún resuenen los viejos gritos.",
+            "source": "Nivel08_Hogar / pista"
+        },
+        {
+            "id": "adan_8e622b8c15",
+            "speaker": "adan",
+            "text": "Cruza la vía cuando el tren haya pasado y sube por los muebles hasta abrir la puerta del patio.",
+            "source": "Nivel08_Hogar / pista"
+        },
+        {
+            "id": "adan_46b8c6cb73",
+            "speaker": "adan",
+            "text": "En el patio te esperan el sol, las abejas y el refugio en lo alto del roble.",
+            "source": "Nivel08_Hogar / pista"
+        },
+        {
+            "id": "narrador_902c4ece66",
+            "speaker": "narrador",
+            "text": "De niño imaginabas una casa de cuento donde el juego siempre ganaba al miedo.",
+            "source": "Nivel08_Hogar / fragmento 1"
+        },
+        {
+            "id": "narrador_f7e5ce7e5e",
+            "speaker": "narrador",
+            "text": "La regla cae como un puente: incluso entre gritos lejanos, buscabas tu propio camino.",
+            "source": "Nivel08_Hogar / fragmento 2"
+        },
+        {
+            "id": "narrador_8f9a3e463c",
+            "speaker": "narrador",
+            "text": "Los cajones de la cómoda se abren; guardabas en ellos las melodías que te daban calma.",
+            "source": "Nivel08_Hogar / fragmento 3"
+        },
+        {
+            "id": "narrador_21221c618f",
+            "speaker": "narrador",
+            "text": "La puerta del patio se abre hacia la luz de la tarde. Ya puedes salir afuera.",
+            "source": "Nivel08_Hogar / fragmento 4"
+        },
+        {
+            "id": "narrador_30b4ef5584",
+            "speaker": "narrador",
+            "text": "En el césped brota la cama elástica de tu infancia imaginada.",
+            "source": "Nivel08_Hogar / fragmento 5"
+        },
+        {
+            "id": "narrador_f83c59773c",
+            "speaker": "narrador",
+            "text": "Entre las abejas y el sol, las flores crecen hacia la casita del árbol.",
+            "source": "Nivel08_Hogar / fragmento 6"
+        },
+        {
+            "id": "narrador_23accac114",
+            "speaker": "narrador",
+            "text": "El Núcleo brilla en lo alto del roble: el cariño que anhelabas siempre estuvo dentro de ti.",
+            "source": "Nivel08_Hogar / fragmento 7"
+        },
+        {
+            "id": "adan_6ada35fd68",
+            "speaker": "adan",
+            "text": "Sube una última vez. Mira hacia abajo y elige volver a sentir.",
+            "source": "Nivel09_SaltoDeFe / pista"
+        },
+        {
+            "id": "adan_187811ad88",
+            "speaker": "adan",
+            "text": "Camina contra las escaleras de mano para subir por la fachada.",
+            "source": "Nivel09_SaltoDeFe / pista"
+        },
+        {
+            "id": "adan_e601fcdc56",
+            "speaker": "adan",
+            "text": "Desde la azotea, salta hacia la luz que flota en el vacío.",
+            "source": "Nivel09_SaltoDeFe / pista"
+        },
+        {
+            "id": "narrador_d83fc6c197",
+            "speaker": "narrador",
+            "text": "Este es el edificio del que caíste. Una escalera aparece en la portería: aún puedes subir.",
+            "source": "Nivel09_SaltoDeFe / fragmento 1"
+        },
+        {
+            "id": "narrador_be99508cf0",
+            "speaker": "narrador",
+            "text": "Cada tabla del andamio es un día en que seguiste adelante sin saber por qué.",
+            "source": "Nivel09_SaltoDeFe / fragmento 2"
+        },
+        {
+            "id": "narrador_b7d41b9d72",
+            "speaker": "narrador",
+            "text": "Otra escalera se apoya en la torre. Las voces de tu pasado suben contigo.",
+            "source": "Nivel09_SaltoDeFe / fragmento 3"
+        },
+        {
+            "id": "narrador_87acf9c05b",
+            "speaker": "narrador",
+            "text": "La góndola de los limpiacristales despierta. El viento trae ecos de todos tus recuerdos.",
+            "source": "Nivel09_SaltoDeFe / fragmento 4"
+        },
+        {
+            "id": "narrador_3f65a7553e",
+            "speaker": "narrador",
+            "text": "Desde el balcón ves todo el camino recorrido. Una última escalera lleva a la azotea.",
+            "source": "Nivel09_SaltoDeFe / fragmento 5"
+        },
+        {
+            "id": "narrador_b5d1b2e37b",
+            "speaker": "narrador",
+            "text": "En el borde se ilumina una cornisa. Mira hacia abajo: la luz te espera en el vacío.",
+            "source": "Nivel09_SaltoDeFe / fragmento 6"
+        },
+        {
+            "id": "narrador_0f76568687",
+            "speaker": "narrador",
+            "text": "Atrapas la última luz en plena caída. Eliges volver a sentir.",
+            "source": "Nivel09_SaltoDeFe / fragmento 7"
+        },
+        {
+            "id": "adan_8b10067419",
+            "speaker": "adan",
+            "text": "El vacío ya no da vértigo cuando dejas de huir de lo que fuiste.",
+            "source": "Nivel09_SaltoDeFe / recuerdo El salto"
+        },
+        {
+            "id": "adan_adfc73a566",
+            "speaker": "adan",
+            "text": "Las luces que te juzgaban se apagan, una a una.",
+            "source": "Nivel09_SaltoDeFe / recuerdo La ciudad deja de mirar"
+        },
+        {
+            "id": "adan_e31c6ec19c",
+            "speaker": "adan",
+            "text": "Cada recuerdo aceptado sostiene tu caída en silencio.",
+            "source": "Nivel09_SaltoDeFe / recuerdo La ciudad deja de mirar"
+        },
+        {
+            "id": "madre_576f4a4f79",
+            "speaker": "madre",
+            "text": "Mi niño…",
+            "source": "Nivel09_SaltoDeFe / recuerdo La madre"
+        },
+        {
+            "id": "madre_5a3a4adacf",
+            "speaker": "madre",
+            "text": "No tienes que cargar con todo tú solo.",
+            "source": "Nivel09_SaltoDeFe / recuerdo La madre"
+        },
+        {
+            "id": "adan_6ee80b46ce",
+            "speaker": "adan",
+            "text": "Los lobos ya no te persiguen. El miedo también puede quedarse atrás.",
+            "source": "Nivel09_SaltoDeFe / recuerdo El padre se va"
+        },
+        {
+            "id": "hermanos_122cb03b73",
+            "speaker": "hermanos",
+            "text": "¡Adán! ¡Ven a jugar al río!",
+            "source": "Nivel09_SaltoDeFe / recuerdo Los hermanos"
+        },
+        {
+            "id": "hermanos_f54093626b",
+            "speaker": "hermanos",
+            "text": "Deja la leña… hoy no.",
+            "source": "Nivel09_SaltoDeFe / recuerdo Los hermanos"
+        },
+        {
+            "id": "adan_a5b6707e35",
+            "speaker": "adan",
+            "text": "Ahí estaban. Siempre estuvieron ahí.",
+            "source": "Nivel09_SaltoDeFe / recuerdo Las estrellas"
+        },
+        {
+            "id": "lavoz_b4ed12f606",
+            "speaker": "lavoz",
+            "text": "Aún no quieres irte…",
+            "source": "Nivel09_SaltoDeFe / recuerdo La voz"
+        },
+        {
+            "id": "adan_f6226e1e7e",
+            "speaker": "adan",
+            "text": "Una voz tranquila permanece contigo: todavía quieres volver a abrir los ojos.",
+            "source": "Nivel09_SaltoDeFe / recuerdo La voz"
+        },
+        {
+            "id": "narrador_c4cfc87117",
+            "speaker": "narrador",
+            "text": "El portal está abierto.",
+            "source": "scripts del juego"
+        },
+        {
+            "id": "narrador_6eefa40a29",
+            "speaker": "narrador",
+            "text": "Faro encendido. Aquí reaparecerás.",
+            "source": "scripts del juego"
+        },
+        {
+            "id": "narrador_428470cb08",
+            "speaker": "narrador",
+            "text": "¡La Sombra del Olvido sube! Corre escaleras arriba, hacia la luz.",
+            "source": "scripts del juego"
+        },
+        {
+            "id": "lavoz_d0bf00eb99",
+            "speaker": "lavoz",
+            "text": "Aún no quieres irte",
+            "source": "scripts del juego"
+        },
+        {
+            "id": "lavoz_164ae60872",
+            "speaker": "lavoz",
+            "text": "Aún no quieres irte… vuelve a intentarlo",
+            "source": "scripts del juego"
+        }
+    ]
+}

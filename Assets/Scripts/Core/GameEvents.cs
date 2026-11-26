@@ -40,6 +40,13 @@ public static class GameEvents
     /// <summary>Hay un texto corto para mostrar al jugador en el HUD.</summary>
     public static event Action<string> MessageRequested;
 
+    /// <summary>Un personaje dice esta frase como subtítulo de cinemática (lo lanza <see cref="FallMemoryCinematic"/>).
+    /// <see cref="VoicePlayer"/> la escucha, igual que MessageRequested, para ponerle voz.</summary>
+    public static event Action<string> SubtitleShown;
+
+    /// <summary>Empieza (true) o termina (false) de sonar una voz. Los efectos de sonido bajan mientras tanto (SfxSource).</summary>
+    public static event Action<bool> VoiceSpeakingChanged;
+
     /// <summary>Kael cayó al vacío (lo lanza <see cref="KillZone"/>).</summary>
     public static event Action PlayerFell;
 
@@ -84,6 +91,8 @@ public static class GameEvents
     public static void RaiseCinematicStarted() => CinematicStarted?.Invoke();
     public static void RaiseCinematicEnded() => CinematicEnded?.Invoke();
     public static void RaiseMessageRequested(string message) => MessageRequested?.Invoke(message);
+    public static void RaiseSubtitleShown(string text) => SubtitleShown?.Invoke(text);
+    public static void RaiseVoiceSpeakingChanged(bool speaking) => VoiceSpeakingChanged?.Invoke(speaking);
     public static void RaisePlayerDied() => PlayerDied?.Invoke();
     public static void RaiseLivesChanged(int current, int max) => LivesChanged?.Invoke(current, max);
     public static void RaiseAttemptsChanged(int attempts) => AttemptsChanged?.Invoke(attempts);
@@ -112,6 +121,8 @@ public static class GameEvents
         CinematicStarted = null;
         CinematicEnded = null;
         MessageRequested = null;
+        SubtitleShown = null;
+        VoiceSpeakingChanged = null;
         PlayerFell = null;
         PlayerDied = null;
         LivesChanged = null;

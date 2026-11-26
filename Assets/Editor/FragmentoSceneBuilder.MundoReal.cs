@@ -167,7 +167,9 @@ public static partial class FragmentoSceneBuilder
         light.intensity = 2.5f;
         light.shadows = LightShadows.None;
 
-        root.AddComponent<ShadowWolf>().Setup(body, prowlRadius);
+        ShadowWolf wolf = root.AddComponent<ShadowWolf>();
+        wolf.Setup(body, prowlRadius);
+        wolf.SetSounds(AddSfxSource(root, 0.85f, true, 50f), SfxSet("Lobo_Aullido", 2)); // aúlla al empezar a perseguir
         return root;
     }
 
@@ -323,7 +325,8 @@ public static partial class FragmentoSceneBuilder
         return water;
     }
 
-    // Lluvia: un sistema de partículas que cuelga de Kael y cae a su alrededor.
+    // Lluvia: un sistema de partículas que cuelga de Kael y cae a su alrededor. Fina y translúcida: con más gotas
+    // o más opacas tapaba la vista y resultaba intrusiva.
     private static void CreateRain(Transform kael, Material particleMaterial)
     {
         GameObject rainObject = new GameObject("Lluvia");
@@ -335,14 +338,14 @@ public static partial class FragmentoSceneBuilder
         main.loop = true;
         main.startLifetime = 1.1f;
         main.startSpeed = 0f;
-        main.startSize = 0.05f;
+        main.startSize = new ParticleSystem.MinMaxCurve(0.018f, 0.03f);
         main.simulationSpace = ParticleSystemSimulationSpace.World;
-        main.maxParticles = 2600;
-        main.startColor = new Color(0.8f, 0.9f, 1f, 0.45f);
+        main.maxParticles = 900;
+        main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.75f, 0.82f, 0.9f, 0.1f), new Color(0.8f, 0.88f, 0.95f, 0.2f));
         main.gravityModifier = 0f;
 
         ParticleSystem.EmissionModule emission = rain.emission;
-        emission.rateOverTime = 2200f;
+        emission.rateOverTime = 700f;
 
         ParticleSystem.ShapeModule shape = rain.shape;
         shape.shapeType = ParticleSystemShapeType.Box;
@@ -361,6 +364,9 @@ public static partial class FragmentoSceneBuilder
         renderer.velocityScale = 0.05f;
         renderer.lengthScale = 1f;
         renderer.sharedMaterial = particleMaterial;
+
+        // El sonido de la lluvia en bucle, suave (ambiente: baja más cuando habla una voz).
+        AddSfxSource(rainObject, 0.55f, false, 100f, Sfx("Lluvia_Bucle"));
     }
 
     // ------------------------------------------------------------------ Eventos y puzles

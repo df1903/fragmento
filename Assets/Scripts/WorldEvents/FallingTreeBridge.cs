@@ -23,6 +23,21 @@ public class FallingTreeBridge : WorldEventBase
     [Tooltip("Segundos que tarda en caer.")]
     [SerializeField] private float fallSeconds = 1.6f;
 
+    [Header("Sonido (opcional)")]
+    [SerializeField] private SfxSource sfx;
+    [Tooltip("Crujido mientras tiembla y empieza a caer.")]
+    [SerializeField] private AudioClip creak;
+    [Tooltip("Golpe al tocar el suelo.")]
+    [SerializeField] private AudioClip impact;
+
+    /// <summary>Configura los sonidos desde código (lo usa el constructor de escena).</summary>
+    public void SetSounds(SfxSource source, AudioClip creakClip, AudioClip impactClip)
+    {
+        sfx = source;
+        creak = creakClip;
+        impact = impactClip;
+    }
+
     /// <summary>Configura el árbol desde código (lo usa el constructor de escena).</summary>
     public void Setup(Transform pivotTransform, float angle)
     {
@@ -33,6 +48,10 @@ public class FallingTreeBridge : WorldEventBase
     protected override IEnumerator Run()
     {
         Quaternion start = pivot.localRotation;
+        if (sfx != null)
+        {
+            sfx.Play(creak, 1f, 0.03f);
+        }
 
         // Cruje: tiembla un momento antes de caer.
         float shake = 0.6f;
@@ -54,6 +73,11 @@ public class FallingTreeBridge : WorldEventBase
         }
 
         // Rebote corto al golpear el suelo.
+        if (sfx != null)
+        {
+            sfx.Play(impact, 1f, 0.03f);
+        }
+
         float bounce = 0.35f;
         while (bounce > 0f)
         {

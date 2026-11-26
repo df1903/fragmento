@@ -138,7 +138,8 @@ public static partial class FragmentoSceneBuilder
         lightningLight.type = LightType.Directional;
         lightningLight.color = new Color(0.8f, 0.88f, 1f);
         lightningLight.shadows = LightShadows.None;
-        lightning.AddComponent<LightningFlash>();
+        // Su trueno suena para todo el nivel (2D), un poco después de cada relámpago.
+        lightning.AddComponent<LightningFlash>().SetThunder(AddSfxSource(lightning, 0.9f, false, 100f), SfxSet("Trueno", 3));
 
         new GameObject("Pistas del nivel").AddComponent<LevelHint>().Setup(
             "Las voces del pueblo traen el eco de un dolor antiguo.",

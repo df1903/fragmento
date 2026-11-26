@@ -465,6 +465,7 @@ public class FallMemoryCinematic : MonoBehaviour
         }
 
         subtitleRoutine = StartCoroutine(ShowSubtitle(line.text, line.seconds));
+        GameEvents.RaiseSubtitleShown(line.text); // para su voz (VoicePlayer)
     }
 
     private IEnumerator ShowSubtitle(string text, float seconds)

@@ -4,7 +4,8 @@ using UnityEngine;
 /// <summary>
 /// QUÉ HACE
 ///   Reproduce la música de la escena en bucle: entra con un fundido suave, puede cambiar de pista con un fundido
-///   cruzado (la caída final del Nivel 9 pasa de la subida a la música del final) y baja el volumen en la pausa.
+///   cruzado (la caída final del Nivel 9 pasa de la subida a la música del final) y baja el volumen en la pausa
+///   y mientras habla una voz (GameEvents.VoiceSpeakingChanged), para que se entienda lo que dicen.
 ///
 /// POR QUÉ EXISTE
 ///   Cada nivel tiene su ambiente (NARRATIVA_NIVELES.md, "Evolución sonora"). Un solo componente por escena, sin
@@ -27,6 +28,11 @@ public class MusicPlayer : MonoBehaviour
     private int activeSource;
     private float duck = 1f;
     private float[] fade = { 0f, 0f };
+
+    [Tooltip("Volumen relativo mientras habla una voz.")]
+    [Range(0f, 1f)] [SerializeField] private float voiceDuckFactor = 0.5f;
+    private float voiceDuck = 1f;
+    private bool voiceSpeaking;
 
     /// <summary>El reproductor de la escena actual (null si la escena no tiene música).</summary>
     public static MusicPlayer Current { get; private set; }
@@ -74,11 +80,27 @@ public class MusicPlayer : MonoBehaviour
         }
     }
 
+    private void OnEnable()
+    {
+        GameEvents.VoiceSpeakingChanged += OnVoiceSpeakingChanged;
+    }
+
+    private void OnDisable()
+    {
+        GameEvents.VoiceSpeakingChanged -= OnVoiceSpeakingChanged;
+    }
+
+    private void OnVoiceSpeakingChanged(bool speaking)
+    {
+        voiceSpeaking = speaking;
+    }
+
     private void Update()
     {
+        voiceDuck = Mathf.MoveTowards(voiceDuck, voiceSpeaking ? voiceDuckFactor : 1f, Time.unscaledDeltaTime * 2.5f);
         for (int i = 0; i < sources.Length; i++)
         {
-            sources[i].volume = volume * duck * fade[i];
+            sources[i].volume = volume * duck * voiceDuck * fade[i];
         }
     }
 
