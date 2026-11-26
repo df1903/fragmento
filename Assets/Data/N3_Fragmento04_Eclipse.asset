@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 4
   displayName: Fragmento del Eclipse
-  message: "Un campo astral se enciende: dentro de \xE9l, Kael casi flota."
+  message: "Un campo astral se enciende: dentro de \xE9l, casi flotas."
   eventId: ingravidez_4
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

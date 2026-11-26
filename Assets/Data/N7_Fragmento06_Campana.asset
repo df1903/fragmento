@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: N7_Fragmento06_Campana
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 6
-  displayName: Fragmento de la Campana
-  message: Escalones de madera suben por dentro de la torre.
+  displayName: Fragmento de la Despedida
+  message: Te despides de ella. Afuera, unos escalones suben hasta el tejado de la
+    iglesia.
   eventId: campanario_6
   color: {r: 1, g: 0.75, b: 0.25, a: 1}
