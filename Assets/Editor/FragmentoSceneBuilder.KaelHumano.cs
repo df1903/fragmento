@@ -221,8 +221,9 @@ public static partial class FragmentoSceneBuilder
         Light light = lightObject.AddComponent<Light>();
         light.type = LightType.Point;
         light.color = human ? new Color(0.75f, 0.95f, 1f) : new Color(0.45f, 0.95f, 1f);
-        light.range = human ? 6f : 8f;
-        light.intensity = (appearance == PlayerAppearance.Hogar || appearance == PlayerAppearance.Patio) ? 0.8f : human ? 1.8f : 3.2f;
+        // Con un alcance amplio: en los niveles de noche o en penumbra deja ver el suelo y lo que hay alrededor.
+        light.range = human ? 11f : 8f;
+        light.intensity = (appearance == PlayerAppearance.Hogar || appearance == PlayerAppearance.Patio) ? 1.6f : human ? 2.6f : 3.2f;
         light.shadows = LightShadows.None;
 
         GameObject cameraTarget = new GameObject("CameraTarget");

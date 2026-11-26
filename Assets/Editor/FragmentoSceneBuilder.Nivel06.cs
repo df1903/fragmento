@@ -85,7 +85,7 @@ public static partial class FragmentoSceneBuilder
             Zones = new ZoneInfo[0],
             RespawnAtCheckpoint = true,
             CreateKael = m => CreateHumanKaelPrefab(m, cityReal, "Kael_Nivel6", PlayerAppearance.Ciudad),
-            TuneVolume = profile => TuneRealVolume(profile, -18f, -12f, 0.15f, 65f),
+            TuneVolume = profile => TuneRealVolume(profile, -18f, -12f, 0.6f, 65f),
             BuildLayout = BuildCiudadLayout,
         };
     }

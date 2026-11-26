@@ -1135,6 +1135,59 @@ public static partial class FragmentoSceneBuilder
         Property(serialized, "cameraFocus").objectReferenceValue = cameraFocus;
         Property(serialized, "burst").objectReferenceValue = burst;
         serialized.ApplyModifiedPropertiesWithoutUndo();
+
+        // El Núcleo ya trae su propia luz; el resto de lo que cae o aparece se ilumina para poder reconocerlo.
+        if (!(worldEvent is CoreRestoration))
+        {
+            CreateEventHighlight(eventObject, worldEvent.EventId, focus, cameraFocus, color);
+        }
+    }
+
+    // Luz que acompaña al objeto del evento (hija suya: cae y crece con él). Se enciende con un destello al
+    // llegar el evento y se queda con un brillo suave (EventHighlight). Su alcance cubre todo lo que muestra el evento.
+    private static void CreateEventHighlight(GameObject eventObject, string eventId, Transform focus, Transform cameraFocus, Color tint)
+    {
+        Bounds own = new Bounds(focus.position, Vector3.zero);
+        bool found = false;
+        foreach (Renderer part in focus.GetComponentsInChildren<Renderer>(true))
+        {
+            if (part is ParticleSystemRenderer)
+            {
+                continue;
+            }
+
+            if (!found)
+            {
+                own = part.bounds;
+                found = true;
+            }
+            else
+            {
+                own.Encapsulate(part.bounds);
+            }
+        }
+
+        CameraFocusFrame frame = cameraFocus.GetComponent<CameraFocusFrame>();
+        Vector3 size = frame != null ? frame.Size : own.size;
+        float reach = Mathf.Max(size.x, size.y, size.z, own.size.x, own.size.y, own.size.z);
+
+        GameObject lightObject = new GameObject("Luz del evento");
+        lightObject.transform.SetParent(focus, false);
+        lightObject.transform.position = own.center + Vector3.up * 1.2f;
+        Light light = lightObject.AddComponent<Light>();
+        light.type = LightType.Point;
+        // Blanco cálido teñido con el color del evento: ilumina el objeto con su color real, no lo tapa.
+        float peak = Mathf.Max(tint.r, tint.g, tint.b, 0.01f);
+        Color normalized = new Color(tint.r / peak, tint.g / peak, tint.b / peak);
+        light.color = Color.Lerp(new Color(1f, 0.93f, 0.8f), normalized, 0.35f);
+        light.range = Mathf.Clamp(reach * 0.75f + 5f, 7f, 26f);
+        light.intensity = 0f;
+        light.shadows = LightShadows.None;
+        light.enabled = false;
+
+        EventHighlight highlight = eventObject.AddComponent<EventHighlight>();
+        highlight.Setup(eventId, light, 2.6f);
+        EditorUtility.SetDirty(highlight);
     }
 
     // Mide lo que muestra el evento en su estado final (los objetos que brotan se construyen ya terminados y se

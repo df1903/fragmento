@@ -90,7 +90,7 @@ Código en `Assets/Scripts/` con su propio ensamblado (`Fragmento.asmdef`): comp
 - **Cómo se usan:** los arma el builder. Toda subida entre plataformas ≤ 1.5 m y brecha ≤ 3 m (Kael salta 1.8 m): las pruebas lo comprueban.
 
 ## ExitPortal y EndScreen (`Core/`, `UI/`)
-- **Qué hacen:** `ExitPortal` está sellado (disco con collider, trigger apagado) hasta `CoreRestored`; entonces se enciende y, al cruzarlo, lanza `LevelCompleted`. `EndScreen` llena la pantalla de blanco (1.2 s) y carga el siguiente nivel, sin pulsar nada.
+- **Qué hacen:** `ExitPortal` está sellado (disco con collider, trigger apagado) hasta `CoreRestored`; entonces se enciende y, al cruzarlo, lanza `LevelCompleted`. El paso cuenta desde que empieza a abrirse (no al terminar la animación del disco) y también si Kael ya estaba dentro (`OnTriggerStay`): antes, quien corría justo tras la cinemática lo atravesaba mientras el disco crecía y tenía que volver. `EndScreen` llena la pantalla de blanco (1.2 s) y carga el siguiente nivel, sin pulsar nada.
 - **Tarjeta de inicio (`UI/LevelIntroCard.cs`):** cada nivel empieza saliendo de ese blanco con una tarjeta a pantalla completa ("Nivel N", nombre y lo que representa, con los colores y la animación de fondo del tema). El personaje no se mueve hasta pulsar Espacio; después empiezan los textos de inicio (`LevelHint`). Los textos están en la tabla `LevelPresentationFor` (`LevelNumber`, `LevelTitle`, `Represents`). Las pruebas la cierran con `LoadLevel(keepIntroCard: false)`.
 
 ## Trepar y escaleras visibles (`Mechanics/ClimbZone.cs`, `PlayerController.ClimbWall`)
@@ -101,6 +101,7 @@ Código en `Assets/Scripts/` con su propio ensamblado (`Fragmento.asmdef`): comp
 - **Qué hacen:** `CameraEventShot` sube una segunda cámara virtual (prioridad 20; la de Kael tiene 10) para enseñar el objeto del evento unos segundos y bloquea el control. `GroundMarker` dibuja un disco bajo Kael para juzgar dónde aterriza.
 - **Encuadre:** el constructor (`ConfigureEvent`) mide cada objeto del evento **en su estado final** y deja un hijo "Foco de camara" con su tamaño (`CameraFocusFrame`). La cámara se aleja lo necesario para que quepa entero y mira hacia su parte alta: una columna o una flor alta ya no se sale del cuadro. Si el estado final no es el construido (el árbol del nivel 5 está de pie y cae), se le pasa la caja a mano.
 - **Sin obstáculos:** antes de colocarse prueba 10 ángulos alrededor del objeto (y luego más alto) y elige el primero sin nada en medio: colliders (paredes, troncos) y también la caja de las mallas sin collider (árboles lejos del camino). Lo grande (suelo, hierba, agua, más de 30 m) no cuenta.
+- **Luz del evento (`WorldEvents/EventHighlight.cs`):** `ConfigureEvent` añade a cada evento (menos el Núcleo, que ya tiene su luz) una luz hija del objeto que cae o aparece (el árbol-puente, la regla, una escalera…). Al llegar el evento da un destello y se queda con un brillo suave: el objeto se reconoce aunque el nivel sea de noche. Como es hija del objeto, cae y crece con él.
 - **Por qué existen:** regla "cada evento tiene feedback visible" y legibilidad de Kael frente al entorno (cian/blanco = solo Kael; luz del mundo = violeta; fragmentos = ámbar).
 
 ## KillZone, CheckpointZone y RespawnManager (`Core/`)
@@ -123,7 +124,7 @@ Código en `Assets/Scripts/` con su propio ensamblado (`Fragmento.asmdef`): comp
 - **Música:** `MusicPlayer` (uno por escena) con fundido de entrada, fundido cruzado (`CrossfadeTo`, la caída final del Nivel 9 pasa a "Ending Scene") y volumen bajo en pausa. Pistas CC0 en `Assets/Audio/Musica/`, importadas en *Streaming* (ver `CREDITS.md`).
 - **Botones:** UGUI con `EventSystem` + `InputSystemUIInputModule` (ratón, flechas/Enter y mando). El Canvas del HUD necesita `GraphicRaycaster` para que el ratón pulse los botones de la pausa.
 - **Menú de inicio animado:** cámara que flota y sigue un poco al ratón (`MenuCameraDrift`), nebulosa de partículas, fragmento con anillos de cuentas y remolino, islas que flotan (`FloatBob`), entrada escalonada del título y los botones (`MenuIntro`), botones de cristal que reaccionan al elegirlos (`MenuButtonFx`) y degradados de interfaz (`UIGradient`).
-- **Visibilidad (sala iluminada):** cada nivel tiene en la tabla `AmbientFloor` (luz ambiente mínima) y `MoonIntensity` (una luz de luna suave, sin sombras). `ApplyVisibility` sube la luz sin oscurecer nada; los cortes de la cinemática (`CutAtmosphere`) atenúan también esa luna.
+- **Visibilidad (sala iluminada):** cada nivel tiene en la tabla `AmbientFloor` (luz ambiente mínima) y `MoonIntensity` (una luz de luna suave, sin sombras). `ApplyVisibility` sube la luz sin oscurecer nada (en la casa del nivel 8 la luna es cálida: `MoonColor`, relleno de interior). En los niveles 5 a 8 también se subió la exposición del post-proceso (`TuneRealVolume`) y la luz propia de Kael humano alcanza 11 m; los cortes de la cinemática (`CutAtmosphere`) atenúan también esa luna.
 
 ## LevelHint: la introducción de cada nivel (`UI/LevelHint.cs`)
 - **Qué hace:** al empezar el nivel muestra, uno tras otro, sus textos de inicio (la "pista inicial" de `NARRATIVA_NIVELES.md` y, en los niveles 5 a 9, los controles nuevos). Mientras dura, el personaje **no se puede mover** (`CinematicStarted` / `CinematicEnded`). Espacio, Enter o el botón sur pasan al siguiente texto.
@@ -181,7 +182,7 @@ La forma de cada nivel es una función: `ForestHeight(x, z)` y `VillageHeight(x,
 | Faro / farol | `Beacon` | Luz, zona segura y punto de reaparición | `safeRadius` |
 | Hierba alta | `TallGrass` + `PlayerStealth` | Esconde a Kael si no corre | tamaño de la zona |
 | Trepar | `ClimbZone` | Sube al caminar contra la pared | `climbSpeed` (4) |
-| Lobo de sombra | `ShadowWolf` | Ve a 14 m, oye correr a 22 m, teme la luz | `sightRange`, `chaseSpeed` (8.2), `stunSeconds` |
+| Lobo de sombra | `ShadowWolf` | Ve a 14 m, oye correr a 22 m, teme la luz. Animal de suelo: no sube más de `maxStepUp` (0.35 m) por paso, así que no trepa escaleras, escalones ni lianas, ni se apoya en Kael; si algo le corta el paso, lo rodea | `sightRange`, `chaseSpeed` (8.2), `stunSeconds` |
 | Eco | `Echo` | Solo avanza si no está en pantalla | `speed` (5), `wakeRange` |
 | Caja y placa | `CratePusher`, `PressurePlate` | La caja sobre la placa lanza un evento de mundo. Ya no se usa en ningún nivel (el puzle de la iglesia del nivel 7 se sustituyó por el velorio), pero sigue disponible | `pushSpeed` |
 | Revelar | `RevealOnEvent` | Deja un objeto invisible e intocable hasta su evento (el fragmento del tejado de la iglesia aparece al recoger el del ataúd) | `growSeconds` |

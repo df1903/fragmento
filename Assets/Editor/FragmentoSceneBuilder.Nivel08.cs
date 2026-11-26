@@ -135,7 +135,7 @@ public static partial class FragmentoSceneBuilder
             Zones = new ZoneInfo[0],
             RespawnAtCheckpoint = true,
             CreateKael = m => CreateHumanKaelPrefab(m, homeReal, "Kael_Nivel8", PlayerAppearance.Hogar),
-            TuneVolume = profile => TuneRealVolume(profile, 12f, 6f, 0.05f, 48f),
+            TuneVolume = profile => TuneRealVolume(profile, 12f, 6f, 0.35f, 48f),
             BuildLayout = BuildCasaYPatioLayout,
         };
     }
@@ -505,7 +505,7 @@ public static partial class FragmentoSceneBuilder
         CreateRealBlock("Cuadro", level, new Vector3(-31.9f, 15f, 12f), new Vector3(0.3f, 7f, 9f), home.DarkWood, false);
         NoShadow(CreateRealBlock("Lienzo", level, new Vector3(-31.7f, 15f, 12f), new Vector3(0.1f, 6f, 8f), GetOrCreateMaterial("CasaLienzo", new Color(0.45f, 0.6f, 0.75f), null, 0f, 0.2f), false));
         CreateVisualPart("Lampara del techo", level, PrimitiveType.Sphere, new Vector3(0f, 22.5f, 4f), new Vector3(4f, 2.4f, 4f), Vector3.zero, curtain);
-        CreateZoneLight(level, new Vector3(0f, 20f, 4f), new Color(1f, 0.85f, 0.65f), 40f, 2.5f);
+        CreateZoneLight(level, new Vector3(0f, 20f, 4f), new Color(1f, 0.85f, 0.65f), 55f, 5f); // la habitación se veía en penumbra
 
         // ================= EL PATIO SOLEADO (z >= 33) =================
         CreateRealBlock("Cesped", level, new Vector3(0f, -0.5f, 118f), new Vector3(180f, 1f, 170f), lawn);

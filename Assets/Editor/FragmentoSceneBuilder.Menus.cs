@@ -46,6 +46,7 @@ public static partial class FragmentoSceneBuilder
         // Visibilidad (el juego se presenta en una sala iluminada): luz ambiente mínima y luz de luna suave.
         public Color AmbientFloor = Color.black;
         public float MoonIntensity;
+        public Color MoonColor = new Color(0.72f, 0.8f, 1f); // fría por defecto; cálida en la casa (relleno de interior)
     }
 
     // La tabla: un tema por nivel, a partir de su atmósfera (NARRATIVA_NIVELES.md).
@@ -101,7 +102,7 @@ public static partial class FragmentoSceneBuilder
                     Accent = new Color(0.9f, 0.28f, 0.22f), Text = new Color(0.85f, 0.9f, 0.85f),
                     Ambience = AmbienceMode.Luciernagas, AmbienceTint = new Color(0.75f, 1f, 0.45f, 0.8f), AmbienceCount = 30,
                     Music = "Nivel05_DarkForestTheme.mp3", MusicVolume = 0.5f,
-                    AmbientFloor = new Color(0.44f, 0.47f, 0.56f), MoonIntensity = 1.1f,
+                    AmbientFloor = new Color(0.58f, 0.6f, 0.68f), MoonIntensity = 1.6f,
                 };
             case Nivel06ScenePath:
                 return new LevelPresentation
@@ -111,7 +112,7 @@ public static partial class FragmentoSceneBuilder
                     Accent = new Color(1f, 0.78f, 0.35f), Text = new Color(0.92f, 0.9f, 0.86f),
                     Ambience = AmbienceMode.Barrido, AmbienceTint = new Color(1f, 0.9f, 0.6f, 0.6f), AmbienceCount = 1,
                     Music = "Nivel06_Insistent.ogg", MusicVolume = 0.45f,
-                    AmbientFloor = new Color(0.44f, 0.45f, 0.58f), MoonIntensity = 1.1f,
+                    AmbientFloor = new Color(0.58f, 0.59f, 0.7f), MoonIntensity = 1.6f,
                 };
             case Nivel07ScenePath:
                 return new LevelPresentation
@@ -121,7 +122,7 @@ public static partial class FragmentoSceneBuilder
                     Accent = new Color(0.62f, 0.68f, 0.76f), Text = new Color(0.8f, 0.83f, 0.88f),
                     Ambience = AmbienceMode.Lluvia, AmbienceTint = new Color(0.7f, 0.78f, 0.9f, 0.45f), AmbienceCount = 90,
                     Music = "Nivel07_LonelyVillageLluvia.ogg", MusicVolume = 0.55f,
-                    AmbientFloor = new Color(0.44f, 0.46f, 0.56f), MoonIntensity = 1.1f,
+                    AmbientFloor = new Color(0.58f, 0.6f, 0.68f), MoonIntensity = 1.6f,
                 };
             case Nivel08ScenePath:
                 return new LevelPresentation
@@ -131,7 +132,7 @@ public static partial class FragmentoSceneBuilder
                     Accent = new Color(1f, 0.8f, 0.55f), Text = new Color(1f, 0.95f, 0.9f),
                     Ambience = AmbienceMode.Motas, AmbienceTint = new Color(1f, 0.9f, 0.7f, 0.8f), AmbienceCount = 40,
                     Music = "Nivel08_ForgetMeNotLoop.ogg", MusicVolume = 0.5f,
-                    AmbientFloor = new Color(0.2f, 0.18f, 0.16f), MoonIntensity = 0f,
+                    AmbientFloor = new Color(0.46f, 0.42f, 0.38f), MoonIntensity = 0.9f, MoonColor = new Color(1f, 0.9f, 0.76f),
                 };
             case Nivel09ScenePath:
                 return new LevelPresentation
@@ -185,7 +186,7 @@ public static partial class FragmentoSceneBuilder
             moonObject.transform.rotation = Quaternion.Euler(48f, -35f, 0f);
             Light moon = moonObject.AddComponent<Light>();
             moon.type = LightType.Directional;
-            moon.color = new Color(0.72f, 0.8f, 1f);
+            moon.color = presentation.MoonColor;
             moon.intensity = presentation.MoonIntensity;
             moon.shadows = LightShadows.None;
         }

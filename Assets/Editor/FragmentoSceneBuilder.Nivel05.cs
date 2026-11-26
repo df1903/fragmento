@@ -188,7 +188,7 @@ public static partial class FragmentoSceneBuilder
             Zones = new ZoneInfo[0],
             RespawnAtCheckpoint = true,
             CreateKael = m => CreateHumanKaelPrefab(m, forestReal, "Kael_Nivel5", PlayerAppearance.Bosque),
-            TuneVolume = profile => TuneRealVolume(profile, 16f, -4f, -0.1f, 55f),
+            TuneVolume = profile => TuneRealVolume(profile, 16f, -4f, 0.4f, 55f),
             BuildLayout = BuildBosqueLayout,
         };
     }
@@ -331,6 +331,21 @@ public static partial class FragmentoSceneBuilder
         }
         CreateMotes("Luciernagas del sendero", swarm.transform, new Vector3(0f, plateau - 2f, 155f), new Vector3(70f, 9f, 60f), materials.Star, new Color(2.2f, 2.4f, 0.8f, 1f), 400, 70f, 0.14f, 0.01f);
         CreateActivator("Enjambre de luciernagas", "zarzal_2", swarm);
+
+        // Antorchas que se encienden con el zarzal: al volver del fragmento 2 (a la izquierda) no se veía la
+        // entrada de la muralla y se seguía de largo. Marcan el sendero hacia el paso y lo flanquean a los dos lados.
+        Vector2[] torchSpots =
+        {
+            new Vector2(-13.5f, 106.5f), new Vector2(-6.5f, 115.5f), new Vector2(0.5f, 113.5f), // sendero hacia el paso
+            new Vector2(2.2f, 118.8f), new Vector2(7.8f, 118.8f),                                // a la entrada
+            new Vector2(1.6f, 121.9f), new Vector2(8.4f, 121.9f),                                // flanqueando el paso
+        };
+        GameObject[] torches = new GameObject[torchSpots.Length];
+        for (int i = 0; i < torchSpots.Length; i++)
+        {
+            torches[i] = CreateForestTorch(level, "Antorcha del paso " + (i + 1), ForestPoint(torchSpots[i].x, torchSpots[i].y), real);
+        }
+        CreateActivator("Antorchas del zarzal", "zarzal_2", torches);
 
         // 3. Lianas en el barranco (pared que mira al sur): suben de la hondonada (y 1) a la meseta (y 8).
         CreateRealBlock("Roca del barranco", level, new Vector3(28f, 3.4f, 149.3f), new Vector3(8f, 7f, 2.4f), real.Rock);
@@ -489,6 +504,30 @@ public static partial class FragmentoSceneBuilder
         // ================= AMBIENTE =================
         CreateMotes("Luciernagas", level, new Vector3(0f, 4f, 60f), new Vector3(120f, 7f, 180f), materials.Star, new Color(2f, 2.2f, 0.8f, 0.9f), 350, 40f, 0.11f, 0.01f);
         CreateMotes("Niebla baja", level, new Vector3(0f, 0f, 86f), new Vector3(140f, 2f, 30f), materials.Star, new Color(1.1f, 1f, 1.1f, 0.12f), 90, 8f, 6f, 0f);
+    }
+
+    // Antorcha de madera clavada en el suelo: palo, cuenco, llama que parpadea y luz anaranjada que se ve de lejos.
+    // Sin collider (solo marca el camino).
+    private static GameObject CreateForestTorch(Transform parent, string name, Vector3 ground, RealMaterials real)
+    {
+        GameObject root = new GameObject(name);
+        root.transform.SetParent(parent, false);
+        root.transform.position = ground;
+        CreateVisualPart("Palo", root.transform, PrimitiveType.Cylinder, new Vector3(0f, 1.1f, 0f), new Vector3(0.12f, 1.1f, 0.12f), Vector3.zero, real.Bark);
+        CreateVisualPart("Cuenco", root.transform, PrimitiveType.Cylinder, new Vector3(0f, 2.25f, 0f), new Vector3(0.36f, 0.1f, 0.36f), Vector3.zero, real.Rock);
+        NoShadow(CreateVisualPart("Llama", root.transform, PrimitiveType.Sphere, new Vector3(0f, 2.55f, 0f), new Vector3(0.34f, 0.55f, 0.34f), Vector3.zero, real.Flame));
+
+        GameObject lightObject = new GameObject("Luz de la antorcha");
+        lightObject.transform.SetParent(root.transform, false);
+        lightObject.transform.localPosition = new Vector3(0f, 2.8f, 0f);
+        Light light = lightObject.AddComponent<Light>();
+        light.type = LightType.Point;
+        light.color = new Color(1f, 0.62f, 0.28f);
+        light.range = 9f;
+        light.intensity = 4f;
+        light.shadows = LightShadows.None;
+        lightObject.AddComponent<CandleFlicker>();
+        return root;
     }
 
     // Pone el "Event Id" de un evento de mundo creado a mano.

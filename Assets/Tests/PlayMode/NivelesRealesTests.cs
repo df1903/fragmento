@@ -369,6 +369,29 @@ public class Nivel05Tests : NivelesRealesTestsBase
     }
 
     [UnityTest]
+    public IEnumerator El_lobo_no_trepa_escalones_ni_se_sube_encima_de_Kael()
+    {
+        yield return LoadLevel(true);
+        ShadowWolf wolf = OnlyHazard<ShadowWolf>("Lobo de sombra 2"); // guarida en (14, 42)
+
+        // Un bloque de 1.5 m en campo abierto (como un escalón de la escalera de raíces) y Kael encima, a la vista.
+        Assert.IsTrue(Physics.Raycast(new Vector3(1f, 60f, 42f), Vector3.down, out RaycastHit ground, 120f, ~0, QueryTriggerInteraction.Ignore));
+        GameObject block = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        block.transform.position = ground.point + Vector3.up * 0.75f;
+        block.transform.localScale = new Vector3(2.5f, 1.5f, 2.5f);
+        yield return new WaitForFixedUpdate();
+        yield return DropAt(1f, 42f);
+        float blockTop = ground.point.y + 1.5f;
+
+        int deaths = 0;
+        yield return CountDeaths(5f, d => deaths = d);
+        Assert.IsTrue(wolf.IsChasing, "El lobo debe ver a Kael encima del bloque.");
+        Assert.Less(wolf.transform.position.y, blockTop - 0.8f, "El lobo no debe subirse al bloque ni encima de Kael.");
+        Assert.AreEqual(0, deaths, "Desde el suelo el lobo no alcanza a Kael subido al bloque.");
+        Object.Destroy(block);
+    }
+
+    [UnityTest]
     public IEnumerator Las_lianas_suben_a_Kael_a_la_meseta()
     {
         yield return LoadLevel();

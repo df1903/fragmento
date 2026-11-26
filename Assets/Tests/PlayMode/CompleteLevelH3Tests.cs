@@ -189,6 +189,43 @@ public class CompleteLevelH3Tests : LevelTestBase
     }
 
     [UnityTest]
+    public IEnumerator Cruzar_el_portal_mientras_se_abre_tambien_termina_el_nivel()
+    {
+        yield return LoadLevel();
+        for (int id = 1; id <= 6; id++)
+        {
+            GameEvents.RaiseFragmentCollected(FindFragment(id).Data);
+        }
+        yield return WaitForControl(8f);
+
+        ExitPortal portal = Object.FindFirstObjectByType<ExitPortal>();
+        bool completed = false;
+        System.Action onCompleted = () => completed = true;
+        GameEvents.LevelCompleted += onCompleted;
+
+        CollectFragment(7);
+        float timeout = 10f;
+        while (!portal.IsOpen && timeout > 0f)
+        {
+            timeout -= Time.deltaTime;
+            yield return null;
+        }
+        Assert.IsTrue(portal.IsOpen, "El portal debe abrirse con el fragmento 7.");
+
+        // Kael lo atraviesa enseguida, con el disco aún creciendo (1.5 s), y sale por detrás.
+        Teleport(new Vector3(2f, 12.55f, 185.5f));
+        for (int i = 0; i < 4; i++)
+        {
+            yield return new WaitForFixedUpdate();
+        }
+        Teleport(new Vector3(2f, 12.55f, 181f));
+        yield return new WaitForSeconds(0.2f);
+        GameEvents.LevelCompleted -= onCompleted;
+
+        Assert.IsTrue(completed, "Cruzar el portal mientras se abre debe completar el nivel (antes había que volver a cruzarlo).");
+    }
+
+    [UnityTest]
     public IEnumerator Recoger_los_siete_fragmentos_restaura_el_Nucleo_abre_el_portal_y_termina_el_nivel()
     {
         yield return LoadLevel();

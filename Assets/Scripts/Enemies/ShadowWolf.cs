@@ -9,6 +9,8 @@ using UnityEngine;
 /// POR QUÉ EXISTE
 ///   Es un enemigo de sigilo, distinto a las sombras que embisten: se evita escondiéndose en la hierba alta,
 ///   se deja atrás corriendo y se frena con la luz. Sigue el terreno con un rayo hacia abajo (sin NavMesh).
+///   Es un animal de suelo: no sube escaleras, escalones ni lianas (no trepa más de un paso pequeño) y no
+///   se apoya sobre Kael; si algo le corta el paso, intenta rodearlo.
 ///
 /// CÓMO SE USA
 ///   Se coloca en su guarida (posición inicial). "Body" es el hijo visual que gira hacia donde va.
@@ -39,6 +41,12 @@ public class ShadowWolf : Hazard
     [Tooltip("Radio en el que ronda alrededor de su guarida.")]
     [SerializeField] private float prowlRadius = 7f;
 
+    [Tooltip("Lo máximo que sube de un paso (metros por frame). Más alto que esto (escalones, peldaños) no lo trepa.")]
+    [SerializeField] private float maxStepUp = 0.35f;
+
+    [Tooltip("Lo que queda más alto que esto sobre sus patas pasa por encima de él (no lo bloquea).")]
+    [SerializeField] private float overheadClearance = 1.6f;
+
     [Header("Ataque y luz")]
     [SerializeField] private float killRadius = 1.1f;
     [SerializeField] private float stunSeconds = 3.5f;
@@ -47,6 +55,12 @@ public class ShadowWolf : Hazard
     private Vector3 den;
     private Vector3 prowlTarget;
     private float timer;
+
+    // Giros que prueba si el camino directo está cortado: primero recto, luego rodeando.
+    private static readonly float[] DetourAngles = { 0f, 45f, -45f, 90f, -90f };
+    private static readonly System.Collections.Generic.IComparer<RaycastHit> HitDistanceComparer =
+        System.Collections.Generic.Comparer<RaycastHit>.Create((a, b) => a.distance.CompareTo(b.distance));
+    private readonly RaycastHit[] groundHits = new RaycastHit[8];
 
     public bool IsChasing => state == State.Chase;
     public bool IsStunned => state == State.Stunned;
@@ -155,6 +169,7 @@ public class ShadowWolf : Hazard
     }
 
     // Camina en horizontal hacia el destino, sin entrar en la luz de un faro, y se pega al suelo con un rayo.
+    // Si el paso directo está cortado (un escalón, una roca, la pared de una escalera), prueba a rodearlo.
     private void MoveTowards(Vector3 destination, float speed)
     {
         Vector3 direction = destination - transform.position;
@@ -165,23 +180,60 @@ public class ShadowWolf : Hazard
         }
 
         direction.Normalize();
-        Vector3 next = transform.position + direction * speed * Time.deltaTime;
+        foreach (float detour in DetourAngles)
+        {
+            Vector3 tryDirection = Quaternion.Euler(0f, detour, 0f) * direction;
+            if (TryStep(tryDirection, speed * Time.deltaTime))
+            {
+                if (body != null)
+                {
+                    Quaternion look = Quaternion.LookRotation(tryDirection, Vector3.up);
+                    body.rotation = Quaternion.RotateTowards(body.rotation, look, 540f * Time.deltaTime);
+                }
+                return;
+            }
+        }
+    }
+
+    // Da un paso si el suelo de destino es caminable: ni luz de faro, ni un salto hacia arriba mayor que
+    // maxStepUp (así no sube escalones de bloques, peldaños ni lianas), y nunca encima de Kael.
+    private bool TryStep(Vector3 direction, float step)
+    {
+        Vector3 current = transform.position;
+        Vector3 next = current + direction * step;
         if (Beacon.IsInSafeLight(next))
         {
-            return; // la luz lo frena en el borde
+            return false; // la luz lo frena en el borde
         }
 
-        if (Physics.Raycast(next + Vector3.up * 4f, Vector3.down, out RaycastHit hit, 12f, ~0, QueryTriggerInteraction.Ignore))
+        int count = Physics.RaycastNonAlloc(next + Vector3.up * 4f, Vector3.down, groundHits, 12f, ~0, QueryTriggerInteraction.Ignore);
+        System.Array.Sort(groundHits, 0, count, HitDistanceComparer);
+        for (int i = 0; i < count; i++)
         {
+            RaycastHit hit = groundHits[i];
+            if (Player != null && hit.collider.transform.IsChildOf(Player.transform))
+            {
+                continue; // Kael no es suelo: antes el lobo se le subía encima y trepaba con él
+            }
+
+            float rise = hit.point.y - current.y;
+            if (rise > overheadClearance)
+            {
+                continue; // queda por encima de la cabeza (un tronco-puente, una rama): pasa por debajo
+            }
+
+            if (rise > maxStepUp)
+            {
+                return false; // un escalón o un muro: no lo sube
+            }
+
             next.y = hit.point.y;
+            transform.position = next;
+            return true;
         }
 
-        transform.position = next;
-        if (body != null)
-        {
-            Quaternion look = Quaternion.LookRotation(direction, Vector3.up);
-            body.rotation = Quaternion.RotateTowards(body.rotation, look, 540f * Time.deltaTime);
-        }
+        transform.position = next; // sin suelo debajo: mantiene la altura (como antes)
+        return true;
     }
 
     private static float FlatDistance(Vector3 a, Vector3 b)

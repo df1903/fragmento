@@ -5,6 +5,9 @@ using UnityEngine;
 /// QUÉ HACE
 ///   El Portal de Salida: está sellado (disco apagado, sin trigger) hasta que el Núcleo se restaura.
 ///   Entonces el disco de luz crece y, si Kael lo cruza, avisa con GameEvents.LevelCompleted.
+///   El paso se acepta desde el instante en que el portal empieza a abrirse (no al terminar la animación) y
+///   también si Kael ya estaba dentro: antes, quien corría hacia él justo tras la cinemática lo atravesaba
+///   mientras el disco aún crecía y tenía que volver a cruzarlo.
 ///
 /// POR QUÉ EXISTE
 ///   Regla del juego: "el Portal está sellado hasta restaurar el Núcleo". Solo escucha CoreRestored; no conoce
@@ -72,6 +75,7 @@ public class ExitPortal : MonoBehaviour
         }
 
         isOpen = true;
+        trigger.enabled = true; // ya se puede cruzar mientras el disco crece
         StartCoroutine(OpenAnimation());
     }
 
@@ -103,10 +107,20 @@ public class ExitPortal : MonoBehaviour
         }
 
         GameEvents.RaiseMessageRequested("El portal está abierto.");
-        trigger.enabled = true;
     }
 
     private void OnTriggerEnter(Collider other)
+    {
+        TryComplete(other);
+    }
+
+    // Por si Kael ya estaba dentro del portal cuando se activó el trigger (no hay "Enter" en ese caso).
+    private void OnTriggerStay(Collider other)
+    {
+        TryComplete(other);
+    }
+
+    private void TryComplete(Collider other)
     {
         if (!isOpen || completed || other.GetComponentInParent<PlayerController>() == null)
         {
