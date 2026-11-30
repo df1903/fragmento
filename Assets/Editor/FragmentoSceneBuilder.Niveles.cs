@@ -56,6 +56,7 @@ public static partial class FragmentoSceneBuilder
         public string EndTitle = "";
         public string EndSubtitle = "";
         public string[] LevelHints = new string[0];
+        public DialogueSpeaker[] LevelHintSpeakers = new DialogueSpeaker[0];
 
         // Materiales propios (el resto se toma de Materials)
         public Material Growth;         // lo que brota con los fragmentos: columnas, troncos, piedras; puentes y plataforma activa
@@ -308,7 +309,12 @@ public static partial class FragmentoSceneBuilder
 
         if (theme.LevelHints != null && theme.LevelHints.Length > 0)
         {
-            new GameObject("Pistas del nivel").AddComponent<LevelHint>().Setup(theme.LevelHints);
+            LevelHint hint = new GameObject("Pistas del nivel").AddComponent<LevelHint>();
+            hint.Setup(theme.LevelHints);
+            if (theme.LevelHintSpeakers != null && theme.LevelHintSpeakers.Length > 0)
+            {
+                hint.SetupSpeakers(theme.LevelHintSpeakers);
+            }
         }
 
         CreateHud(theme.NextScenePath, 7, endTitle: theme.EndTitle, endSubtitle: theme.EndSubtitle);

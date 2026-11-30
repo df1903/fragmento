@@ -14,7 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 2
   displayName: Fragmento de la Merienda
-  message: 'La regla cae como un puente: incluso entre gritos lejanos, buscabas tu
-    propio camino.'
+  speaker: 1
+  message: Dibujabas mundos imposibles en tus cuadernos mientras afuera todo era
+    diferente.
+  sequenceLines: []
   eventId: regla_2
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

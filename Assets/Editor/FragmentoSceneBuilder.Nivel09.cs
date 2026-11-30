@@ -67,9 +67,13 @@ public static partial class FragmentoSceneBuilder
             Appearance = PlayerAppearance.Ciudad,
             LevelHints = new[]
             {
-                "Sube una última vez. Mira hacia abajo y elige volver a sentir.",
+                "Conozco esta calle... y conozco este edificio. No sé por qué volví aquí.",
                 "Camina contra las escaleras de mano para subir por la fachada.",
-                "Desde la azotea, salta hacia la luz que flota en el vacío.",
+            },
+            LevelHintSpeakers = new[]
+            {
+                DialogueSpeaker.Adan,
+                DialogueSpeaker.Default,
             },
             FragmentFiles = new[] { "Escalera", "Andamio", "Ala", "Terraza", "Balcon", "Azotea", "Nucleo" },
             FragmentTitles = new[]
@@ -79,13 +83,46 @@ public static partial class FragmentoSceneBuilder
             },
             FragmentMessages = new[]
             {
-                "Este es el edificio del que caíste. Una escalera aparece en la portería: aún puedes subir.",
-                "Cada tabla del andamio es un día en que seguiste adelante sin saber por qué.",
-                "Otra escalera se apoya en la torre. Las voces de tu pasado suben contigo.",
-                "La góndola de los limpiacristales despierta. El viento trae ecos de todos tus recuerdos.",
-                "Desde el balcón ves todo el camino recorrido. Una última escalera lleva a la azotea.",
-                "En el borde se ilumina una cornisa. Mira hacia abajo: la luz te espera en el vacío.",
-                "Atrapas la última luz en plena caída. Eliges volver a sentir.",
+                "Ahora lo recuerdo... Aquel día también subí por aquí. Tenía la cabeza hecha un caos, recordándolo todo al mismo tiempo.",
+                "Me sentía miserable. Cada golpe, cada noche solo en la ciudad y la muerte de mi mamá me habían dejado completamente vacío.",
+                "Sentía que la vida ya no valía nada. Las adversidades me consumían, me pasaban por encima... ya no podía con todo.",
+                "Solo subí porque pensé que arriba, por fin, todo iba a dejar de doler.",
+                "Llegué al borde y me lancé... sin pensar en cómo sería la vista a mitad de camino. Ojalá la hubiera visto antes de saltar.",
+                "Mira... ahí está toda mi vida. Incluso después de tanto dolor, todo esto es parte de mí... A pesar de todo, sigo siendo yo.",
+                "No quiero terminar así... quiero volver a intentarlo.",
+            },
+            FragmentSpeakers = new[]
+            {
+                DialogueSpeaker.Adan,
+                DialogueSpeaker.Adan,
+                DialogueSpeaker.Adan,
+                DialogueSpeaker.Adan,
+                DialogueSpeaker.Adan,
+                DialogueSpeaker.Adan,
+                DialogueSpeaker.Adan,
+            },
+            FragmentSequences = new[]
+            {
+                null,
+                null,
+                new[]
+                {
+                    new DialogueLine(DialogueSpeaker.Adan, "Sentía que la vida ya no valía nada. Las adversidades me consumían, me pasaban por encima... ya no podía con todo."),
+                    new DialogueLine(DialogueSpeaker.Conciencia, "Cuando pierdes el porqué, cualquier peso te termina venciendo."),
+                },
+                null,
+                null,
+                new[]
+                {
+                    new DialogueLine(DialogueSpeaker.Adan, "Mira... ahí está toda mi vida. Incluso después de tanto dolor, todo esto es parte de mí... A pesar de todo, sigo siendo yo."),
+                    new DialogueLine(DialogueSpeaker.Conciencia, "Te dije que iba a tardar... pero por fin te reconstruiste."),
+                    new DialogueLine(DialogueSpeaker.Conciencia, "Dejaste de preguntarle a la vida por qué te dolía tanto y empezaste a escuchar lo que todavía te pide. Salta, pero esta vez sin huir."),
+                },
+                new[]
+                {
+                    new DialogueLine(DialogueSpeaker.Adan, "No quiero terminar así... quiero volver a intentarlo."),
+                    new DialogueLine(DialogueSpeaker.Conciencia, "Te quitaron casi todo, Adán... menos lo único que nadie puede arrebatarte: elegir cómo enfrentas lo que te rompió."),
+                },
             },
             EventIds = new[] { "escalera_1", "andamio_2", "escalera_3", "gondola_4", "escalera_5", "salto_6", "nucleo_7" },
             Growth = saltoCity.Steel,
@@ -147,9 +184,9 @@ public static partial class FragmentoSceneBuilder
         credits.SetAppendAttemptsLine(true); // frase final: "Lo intentaste N veces. Y sigues aquí."
         credits.Setup(panelObject.GetComponent<CanvasGroup>(), line, hint, new[]
         {
-            "No importa lo alto que caigas...\nsiempre hay una voz que te pide intentar una vez más.",
-            "Adán volvió a abrir los ojos al significado de existir.",
-            "Cada fragmento fue un recuerdo aceptado.\nCada intento, el deseo de seguir aquí.",
+            "No importa lo que esperabas de la vida,\nsino lo que la vida todavía espera de ti.",
+            "Incluso cuando parece que te lo quitaron todo,\nsiempre queda una última libertad: elegir cómo responder.",
+            "¿Estás ahí...?\nEn el silencio después del salto, solo queda un latido y las ganas de quedarse.",
             "Gracias por acompañar a Adán.",
         });
 

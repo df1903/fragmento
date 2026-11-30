@@ -27,6 +27,7 @@ public class FragmentManager : MonoBehaviour
 
     public int CollectedCount => collectedIds.Count;
     public int TotalFragments => totalFragments;
+    public bool IsPlayingDialogueSequence => dialogueSequenceRoutine != null;
 
     private void OnEnable()
     {

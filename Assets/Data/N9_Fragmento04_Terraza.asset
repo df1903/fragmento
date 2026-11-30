@@ -14,7 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 4
   displayName: Fragmento de la Terraza
-  message: "La g\xF3ndola de los limpiacristales despierta. El viento trae ecos de
-    todos tus recuerdos."
+  speaker: 2
+  message: "Solo sub\xED porque pens\xE9 que arriba, por fin, todo iba a dejar de
+    doler."
+  sequenceLines: []
   eventId: gondola_4
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

@@ -14,6 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 3
   displayName: Fragmento del Ala Este
-  message: Otra escalera se apoya en la torre. Las voces de tu pasado suben contigo.
+  speaker: 2
+  message: "Sent\xEDa que la vida ya no val\xEDa nada. Las adversidades me consum\xEDan,
+    me pasaban por encima... ya no pod\xEDa con todo."
+  sequenceLines:
+  - speaker: 2
+    text: "Sent\xEDa que la vida ya no val\xEDa nada. Las adversidades me consum\xEDan,
+      me pasaban por encima... ya no pod\xEDa con todo."
+  - speaker: 1
+    text: "Cuando pierdes el porqu\xE9, cualquier peso te termina venciendo."
   eventId: escalera_3
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

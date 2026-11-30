@@ -14,6 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 1
   displayName: Fragmento del Camino
-  message: El puente levadizo de la aldea baja.
+  speaker: 2
+  message: Conozco cada pared, cada sombra de estas calles... pero camino por ellas
+    como si fuera un visitante.
+  sequenceLines: []
   eventId: puente_1
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

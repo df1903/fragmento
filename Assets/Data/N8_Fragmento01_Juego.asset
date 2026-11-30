@@ -14,7 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 1
   displayName: Fragmento del Juego
-  message: "De ni\xF1o imaginabas una casa de cuento donde el juego siempre ganaba
-    al miedo."
+  speaker: 2
+  message: "De ni\xF1o me inventaba una casa as\xED... gigante, llena de colores,
+    donde el ruido del televisor ocultaba todo."
+  sequenceLines: []
   eventId: bloques_1
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

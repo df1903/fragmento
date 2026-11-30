@@ -14,6 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 6
   displayName: Fragmento de las Abejas
-  message: "Entre las abejas y el sol, las flores crecen hacia la casita del \xE1rbol."
+  speaker: 1
+  message: "En el \xFAltimo segundo no buscaste el dolor... solo buscaste el \xFAnico
+    lugar donde fuiste feliz, aunque solo existiera en tu cabeza."
+  sequenceLines: []
   eventId: flores_6
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

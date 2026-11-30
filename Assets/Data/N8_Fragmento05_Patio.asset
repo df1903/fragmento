@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 5
   displayName: Fragmento del Patio
-  message: "En el c\xE9sped brota la cama el\xE1stica de tu infancia imaginada."
+  speaker: 2
+  message: Siento el viento en la cara...
+  sequenceLines: []
   eventId: cama_5
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

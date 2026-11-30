@@ -14,7 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 4
   displayName: Fragmento de la Puerta
-  message: La puerta del patio se abre hacia la luz de la tarde. Ya puedes salir
-    afuera.
+  speaker: 1
+  message: "Siempre pon\xEDas alguna melod\xEDa para tapar el ruido de fondo. Mira,
+    la puerta se abre... sal a tomar aire."
+  sequenceLines: []
   eventId: puerta_patio_4
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

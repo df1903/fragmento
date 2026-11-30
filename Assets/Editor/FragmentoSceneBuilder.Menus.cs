@@ -57,7 +57,7 @@ public static partial class FragmentoSceneBuilder
             case ScenePath:
                 return new LevelPresentation
                 {
-                    ThemeName = "Neón", LevelTitle = "El Despertar del Silencio", LevelNumber = 1, Mood = "Respira. El vacío también sabe esperar.",
+                    ThemeName = "Neón", LevelTitle = "La Puerta del Olvido", LevelNumber = 1, Mood = "Respira. El vacío también sabe esperar.",
                     Overlay = new Color(0.01f, 0.015f, 0.05f, 0.86f), Panel = new Color(0.02f, 0.04f, 0.09f, 0.92f),
                     Accent = new Color(0.35f, 0.95f, 1f), Text = new Color(0.85f, 0.97f, 1f),
                     Ambience = AmbienceMode.Neon, AmbienceTint = new Color(0.4f, 0.95f, 1f, 0.8f), AmbienceCount = 40, Neon = true,
@@ -117,7 +117,7 @@ public static partial class FragmentoSceneBuilder
             case Nivel07ScenePath:
                 return new LevelPresentation
                 {
-                    ThemeName = "Lluvia", LevelTitle = "Murmullos en el Pueblo", LevelNumber = 7, Mood = "Llueve. Puedes quedarte un poco más con ella.",
+                    ThemeName = "Lluvia", LevelTitle = "El Extranjero", LevelNumber = 7, Mood = "Llueve. Puedes quedarte un poco más con ella.",
                     Overlay = new Color(0.05f, 0.06f, 0.08f, 0.9f), Panel = new Color(0.08f, 0.09f, 0.11f, 0.95f),
                     Accent = new Color(0.62f, 0.68f, 0.76f), Text = new Color(0.8f, 0.83f, 0.88f),
                     Ambience = AmbienceMode.Lluvia, AmbienceTint = new Color(0.7f, 0.78f, 0.9f, 0.45f), AmbienceCount = 90,
@@ -127,7 +127,7 @@ public static partial class FragmentoSceneBuilder
             case Nivel08ScenePath:
                 return new LevelPresentation
                 {
-                    ThemeName = "Hogar", LevelTitle = "La Casa Anhelada y el Patio", LevelNumber = 8, Mood = "La casa te guarda el sitio.",
+                    ThemeName = "Hogar", LevelTitle = "Mi Hogar", LevelNumber = 8, Mood = "La casa te guarda el sitio.",
                     Overlay = new Color(0.18f, 0.1f, 0.12f, 0.8f), Panel = new Color(0.3f, 0.17f, 0.2f, 0.92f),
                     Accent = new Color(1f, 0.8f, 0.55f), Text = new Color(1f, 0.95f, 0.9f),
                     Ambience = AmbienceMode.Motas, AmbienceTint = new Color(1f, 0.9f, 0.7f, 0.8f), AmbienceCount = 40,

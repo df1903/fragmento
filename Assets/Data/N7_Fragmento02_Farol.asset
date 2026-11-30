@@ -14,6 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 2
   displayName: Fragmento del Farol
-  message: 'Los faroles de la calle se encienden: los Ecos no cruzan su luz.'
+  speaker: 1
+  message: "La gente murmura al verte pasar. Esperan que llores, que te derrumbes...
+    pero por dentro solo hay un vac\xEDo quieto."
+  sequenceLines: []
   eventId: faroles_2
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

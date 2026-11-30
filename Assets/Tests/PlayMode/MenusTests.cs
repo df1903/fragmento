@@ -168,7 +168,7 @@ public class MenuPausaTests : LevelTestBase
         LevelIntroCard card = Object.FindFirstObjectByType<LevelIntroCard>();
         Assert.IsNotNull(card, "El nivel empieza con su tarjeta de presentación.");
         Assert.IsTrue(LevelIntroCard.IsShowing);
-        Assert.AreEqual("El Despertar del Silencio", card.Title);
+        Assert.AreEqual("La Puerta del Olvido", card.Title);
         Assert.IsTrue(player.IsInputLocked, "Con la tarjeta en pantalla el personaje no se mueve.");
         LevelHint intro = Object.FindFirstObjectByType<LevelHint>();
         Assert.IsFalse(intro.IsPlaying, "Los textos de inicio esperan a que se cierre la tarjeta.");

@@ -14,7 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 1
   displayName: Fragmento de la Escalera
-  message: "Este es el edificio del que ca\xEDste. Una escalera aparece en la porter\xEDa:
-    a\xFAn puedes subir."
+  speaker: 2
+  message: "Ahora lo recuerdo... Aquel d\xEDa tambi\xE9n sub\xED por aqu\xED. Ten\xEDa
+    la cabeza hecha un caos, record\xE1ndolo todo al mismo tiempo."
+  sequenceLines: []
   eventId: escalera_1
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

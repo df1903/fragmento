@@ -14,7 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 6
   displayName: Fragmento de la Despedida
-  message: Te despides de ella. Afuera, unos escalones suben hasta el tejado de la
-    iglesia.
+  speaker: 2
+  message: Escucho que dicen mi nombre entre murmullos... pero suena lejano, como
+    si hablaran de otro.
+  sequenceLines: []
   eventId: campanario_6
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

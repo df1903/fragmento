@@ -79,6 +79,17 @@ public static partial class FragmentoSceneBuilder
         BuildThemedLevel(CreateNivel8Theme);
     }
 
+    public static void BuildNivel8FromCommandLine()
+    {
+        BuildNivel8();
+    }
+
+    public static void BuildNivel1And8FromCommandLine()
+    {
+        BuildScene();
+        BuildNivel8();
+    }
+
     private static LevelTheme CreateNivel8Theme(Materials materials)
     {
         homeReal = CreateRealMaterials(new Color(0.85f, 0.95f, 0.75f), new Color(0.8f, 1f, 0.75f));
@@ -96,9 +107,15 @@ public static partial class FragmentoSceneBuilder
             Appearance = PlayerAppearance.Hogar,
             LevelHints = new[]
             {
-                "Esta es la casa de cuento que soñabas... aunque de fondo aún resuenen los viejos gritos.",
+                "¿Recuerdas esos días sentado frente al televisor? Tenías diez años cuando llegó a casa...",
+                "Subía el volumen para no escuchar lo que pasaba al otro lado de la puerta. Y me imaginaba viviendo ahí dentro.",
                 "Cruza la vía cuando el tren haya pasado y sube por los muebles hasta abrir la puerta del patio.",
-                "En el patio te esperan el sol, las abejas y el refugio en lo alto del roble.",
+            },
+            LevelHintSpeakers = new[]
+            {
+                DialogueSpeaker.Conciencia,
+                DialogueSpeaker.Adan,
+                DialogueSpeaker.Default,
             },
             FragmentFiles = new[] { "Juego", "Merienda", "Cuento", "Umbral", "Patio", "Abejas", "Nucleo" },
             FragmentTitles = new[]
@@ -108,15 +125,41 @@ public static partial class FragmentoSceneBuilder
             },
             FragmentMessages = new[]
             {
-                "De niño imaginabas una casa de cuento donde el juego siempre ganaba al miedo.",
-                "La regla cae como un puente: incluso entre gritos lejanos, buscabas tu propio camino.",
-                "Los cajones de la cómoda se abren; guardabas en ellos las melodías que te daban calma.",
-                "La puerta del patio se abre hacia la luz de la tarde. Ya puedes salir afuera.",
-                "En el césped brota la cama elástica de tu infancia imaginada.",
-                "Entre las abejas y el sol, las flores crecen hacia la casita del árbol.",
-                "El Núcleo brilla en lo alto del roble: el cariño que anhelabas siempre estuvo dentro de ti.",
+                "De niño me inventaba una casa así... gigante, llena de colores, donde el ruido del televisor ocultaba todo.",
+                "Dibujabas mundos imposibles en tus cuadernos mientras afuera todo era diferente.",
+                "Qué extraño... ¿por qué pienso en todo esto justo ahora?",
+                "Siempre ponías alguna melodía para tapar el ruido de fondo. Mira, la puerta se abre... sal a tomar aire.",
+                "Siento el viento en la cara...",
+                "En el último segundo no buscaste el dolor... solo buscaste el único lugar donde fuiste feliz, aunque solo existiera en tu cabeza.",
+                "Hace tanto viento aquí arriba... ojalá esta tarde no se acabara nunca.",
+            },
+            FragmentSpeakers = new[]
+            {
+                DialogueSpeaker.Adan,
+                DialogueSpeaker.Conciencia,
+                DialogueSpeaker.Adan,
+                DialogueSpeaker.Conciencia,
+                DialogueSpeaker.Adan,
+                DialogueSpeaker.Conciencia,
+                DialogueSpeaker.Adan,
+            },
+            FragmentSequences = new[]
+            {
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                new[]
+                {
+                    new DialogueLine(DialogueSpeaker.Adan, "Hace tanto viento aquí arriba... ojalá esta tarde no se acabara nunca."),
+                    new DialogueLine(DialogueSpeaker.Conciencia, "¿Es lo último que recuerdas, verdad?"),
+                },
             },
             EventIds = new[] { "bloques_1", "regla_2", "cajones_3", "puerta_patio_4", "cama_5", "flores_6", "nucleo_7" },
+            EndTitle = "Mi Hogar",
+            EndSubtitle = "¿Aún sientes miedo?",
             Growth = homeReal.Planks,
             Accent = homeReal.Flame,
             Background = new Color(0.55f, 0.5f, 0.42f),
@@ -503,6 +546,8 @@ public static partial class FragmentoSceneBuilder
         GameObject ball = CreateVisualPart("Pelota", level, PrimitiveType.Sphere, new Vector3(-8f, 2.2f, -18f), Vector3.one * 4.4f, Vector3.zero, home.Toys[0]);
         ball.AddComponent<SphereCollider>();
         NoShadow(CreateVisualPart("Avion de papel", level, PrimitiveType.Cube, new Vector3(6f, 0.3f, 10f), new Vector3(4f, 0.05f, 6f), new Vector3(0f, 35f, 8f), home.Paper));
+        CreateRetroTv(level, new Vector3(-1f, 0f, 14f), home);
+        new GameObject("Ambiente del hogar").AddComponent<HomeAmbienceController>();
         CreateRealBlock("Cuadro", level, new Vector3(-31.9f, 15f, 12f), new Vector3(0.3f, 7f, 9f), home.DarkWood, false);
         NoShadow(CreateRealBlock("Lienzo", level, new Vector3(-31.7f, 15f, 12f), new Vector3(0.1f, 6f, 8f), GetOrCreateMaterial("CasaLienzo", new Color(0.45f, 0.6f, 0.75f), null, 0f, 0.2f), false));
         CreateVisualPart("Lampara del techo", level, PrimitiveType.Sphere, new Vector3(0f, 22.5f, 4f), new Vector3(4f, 2.4f, 4f), Vector3.zero, curtain);
@@ -765,5 +810,62 @@ public static partial class FragmentoSceneBuilder
             new[] { new Vector3(-20f, 6f, 66f), new Vector3(-18f, 6f, 74f) },
             new[] { new Vector3(-7f, 14f, 99f), new Vector3(-7f, 14f, 108f) },
         });
+    }
+
+    // Televisor retro de tubo a escala gigante (x8) mirando hacia la alfombra (-Z),
+    // con carcasa de madera oscura, pantalla emisiva parpadeante, diales de latón, antenas en V y audio 3D sutil.
+    private static void CreateRetroTv(Transform parent, Vector3 floorPosition, HomeMaterials home)
+    {
+        GameObject tv = new GameObject("Televisor retro");
+        tv.transform.SetParent(parent, false);
+        tv.transform.position = floorPosition;
+
+        // Patas cortas de madera oscura.
+        for (int i = 0; i < 4; i++)
+        {
+            float sx = i % 2 == 0 ? -2.2f : 2.2f;
+            float sz = i < 2 ? -1.4f : 1.4f;
+            CreateVisualPart("Pata " + (i + 1), tv.transform, PrimitiveType.Cylinder, new Vector3(sx, 0.45f, sz), new Vector3(0.45f, 0.45f, 0.45f), Vector3.zero, home.DarkWood);
+        }
+
+        // Cuerpo principal sólido (con collider) en madera oscura.
+        GameObject cabinet = CreateRealBlock("Carcasa", tv.transform, floorPosition + new Vector3(0f, 3.0f, 0f), new Vector3(5.6f, 4.4f, 3.8f), home.DarkWood);
+        cabinet.transform.localPosition = new Vector3(0f, 3.0f, 0f);
+
+        // Marco frontal negro alrededor de la pantalla (cara -Z).
+        CreateVisualPart("Marco pantalla", tv.transform, PrimitiveType.Cube, new Vector3(-0.55f, 3.05f, -1.86f), new Vector3(3.85f, 3.35f, 0.16f), Vector3.zero, home.Black);
+
+        // Pantalla CRT ligeramente hundida con emisión azulada-cálida suave.
+        Material screenMat = GetOrCreateMaterial("CasaPantallaTv", new Color(0.55f, 0.72f, 0.88f), new Color(0.58f, 0.78f, 0.96f), 1.45f, 0.65f);
+        NoShadow(CreateVisualPart("Pantalla", tv.transform, PrimitiveType.Cube, new Vector3(-0.55f, 3.05f, -1.91f), new Vector3(3.45f, 2.95f, 0.08f), Vector3.zero, screenMat));
+
+        // Panel lateral derecho con diales/perillas en latón y rejilla de altavoz.
+        CreateVisualPart("Panel diales", tv.transform, PrimitiveType.Cube, new Vector3(2.0f, 3.05f, -1.88f), new Vector3(1.05f, 3.35f, 0.12f), Vector3.zero, home.Wood);
+        CreateVisualPart("Dial superior", tv.transform, PrimitiveType.Cylinder, new Vector3(2.0f, 4.05f, -1.98f), new Vector3(0.48f, 0.14f, 0.48f), new Vector3(90f, 0f, 0f), home.Brass);
+        CreateVisualPart("Dial inferior", tv.transform, PrimitiveType.Cylinder, new Vector3(2.0f, 3.25f, -1.98f), new Vector3(0.48f, 0.14f, 0.48f), new Vector3(90f, 0f, 0f), home.Brass);
+        for (int s = 0; s < 4; s++)
+        {
+            CreateVisualPart("Rejilla " + (s + 1), tv.transform, PrimitiveType.Cube, new Vector3(2.0f, 1.75f + s * 0.25f, -1.95f), new Vector3(0.75f, 0.08f, 0.05f), Vector3.zero, home.Black);
+        }
+
+        // Antenas en "V" en la parte superior.
+        CreateVisualPart("Base antena", tv.transform, PrimitiveType.Cylinder, new Vector3(0f, 5.3f, 0.1f), new Vector3(0.75f, 0.15f, 0.75f), Vector3.zero, home.Black);
+        CreateVisualPart("Antena izquierda", tv.transform, PrimitiveType.Cylinder, new Vector3(-0.95f, 6.75f, 0.1f), new Vector3(0.08f, 1.85f, 0.08f), new Vector3(0f, 0f, 28f), home.Brass);
+        CreateVisualPart("Antena derecha", tv.transform, PrimitiveType.Cylinder, new Vector3(0.95f, 6.75f, 0.1f), new Vector3(0.08f, 1.85f, 0.08f), new Vector3(0f, 0f, -28f), home.Brass);
+        CreateVisualPart("Punta izquierda", tv.transform, PrimitiveType.Sphere, new Vector3(-1.82f, 8.38f, 0.1f), Vector3.one * 0.22f, Vector3.zero, home.Brass);
+        CreateVisualPart("Punta derecha", tv.transform, PrimitiveType.Sphere, new Vector3(1.82f, 8.38f, 0.1f), Vector3.one * 0.22f, Vector3.zero, home.Brass);
+
+        // Luz tenue proyectada sobre la alfombra (-Z) con parpadeo sutil + audio 3D de estática.
+        GameObject lightObject = new GameObject("Luz de la pantalla");
+        lightObject.transform.SetParent(tv.transform, false);
+        lightObject.transform.localPosition = new Vector3(-0.55f, 3.05f, -3.2f);
+        Light screenLight = lightObject.AddComponent<Light>();
+        screenLight.type = LightType.Point;
+        screenLight.color = new Color(0.68f, 0.84f, 1f);
+        screenLight.range = 16f;
+        screenLight.intensity = 3.2f;
+        screenLight.shadows = LightShadows.None;
+
+        tv.AddComponent<RetroTvEffect>().Setup(screenLight);
     }
 }

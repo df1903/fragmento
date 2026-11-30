@@ -286,17 +286,30 @@ public class FallMemoryCinematic : MonoBehaviour
             MusicPlayer.Current.CrossfadeTo(fallMusic, musicCrossfadeSeconds);
         }
 
+        if (fallCamera != null)
+        {
+            fallCamera.Priority = fallCameraPriority;
+        }
+
+        // En juego normal, deja que termine la secuencia de diálogo del Fragmento 7 antes de ocultar el HUD
+        // y arrancar el primer subtítulo de la caída ("El salto"), evitando que se pisen texto o voz.
+        if (timeScale <= 1.01f)
+        {
+            FragmentManager fragmentManager = FindFirstObjectByType<FragmentManager>();
+            float waitElapsed = 0f;
+            while (fragmentManager != null && fragmentManager.IsPlayingDialogueSequence && waitElapsed < 15f)
+            {
+                waitElapsed += Time.deltaTime;
+                yield return null;
+            }
+        }
+
         foreach (GameObject hudPart in hideDuringCinematic)
         {
             if (hudPart != null)
             {
                 hudPart.SetActive(false);
             }
-        }
-
-        if (fallCamera != null)
-        {
-            fallCamera.Priority = fallCameraPriority;
         }
 
         for (int i = 0; i < beats.Length; i++)

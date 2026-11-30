@@ -14,7 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 7
   displayName: "Fragmento del N\xFAcleo"
-  message: "El N\xFAcleo brilla en lo alto del roble: el cari\xF1o que anhelabas
-    siempre estuvo dentro de ti."
+  speaker: 2
+  message: "Hace tanto viento aqu\xED arriba... ojal\xE1 esta tarde no se acabara
+    nunca."
+  sequenceLines:
+  - speaker: 2
+    text: "Hace tanto viento aqu\xED arriba... ojal\xE1 esta tarde no se acabara
+      nunca."
+  - speaker: 1
+    text: "\xBFEs lo \xFAltimo que recuerdas, verdad?"
   eventId: nucleo_7
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

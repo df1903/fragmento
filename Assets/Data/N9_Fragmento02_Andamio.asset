@@ -14,7 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 2
   displayName: Fragmento del Andamio
-  message: "Cada tabla del andamio es un d\xEDa en que seguiste adelante sin saber
-    por qu\xE9."
+  speaker: 2
+  message: "Me sent\xEDa miserable. Cada golpe, cada noche solo en la ciudad y la
+    muerte de mi mam\xE1 me hab\xEDan dejado completamente vac\xEDo."
+  sequenceLines: []
   eventId: andamio_2
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

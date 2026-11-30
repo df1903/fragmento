@@ -14,6 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 5
   displayName: Fragmento del Umbral
-  message: La puerta de la iglesia se abre. Dentro, alguien te espera para despedirse.
+  speaker: 1
+  message: Aguantaste la ciudad, las luces y la soledad solo por ella. Y ahora vuelves
+    para encontrarla en silencio.
+  sequenceLines: []
   eventId: iglesia_5
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

@@ -777,6 +777,45 @@ public class Nivel07Tests : NivelesRealesTestsBase
         Assert.IsNotNull(endScreen);
         Assert.AreEqual("Nivel08_Hogar", endScreen.NextSceneName, "El portal de Nivel 7 debe enlazar a Nivel08_Hogar.");
     }
+
+    [UnityTest]
+    public IEnumerator La_narrativa_y_el_bloqueo_de_lluvia_en_la_iglesia_estan_configurados()
+    {
+        yield return LoadLevel();
+
+        LevelIntroCard card = Object.FindFirstObjectByType<LevelIntroCard>(FindObjectsInactive.Include);
+        Assert.IsNotNull(card, "Nivel 7 debe tener tarjeta de presentación.");
+        Assert.AreEqual("El Extranjero", card.Title);
+
+        EndScreen endScreen = Object.FindFirstObjectByType<EndScreen>(FindObjectsInactive.Include);
+        Assert.IsNotNull(endScreen, "Nivel 7 debe tener pantalla final.");
+        Assert.AreEqual("El Extranjero", endScreen.Title);
+        Assert.AreEqual("¿Qué haces cuando ya no queda nadie esperando por ti?", endScreen.Subtitle);
+
+        Fragment f7 = FindFragment(7);
+        Assert.IsTrue(f7.Data.HasSequence && f7.Data.SequenceLines.Length == 2, "F7 debe tener secuencia de 2 líneas.");
+        Assert.AreEqual(DialogueSpeaker.Adan, f7.Data.SequenceLines[0].speaker);
+        Assert.AreEqual("Hoy, mamá ha muerto. O tal vez ayer, no sé.", f7.Data.SequenceLines[0].text);
+        Assert.AreEqual(DialogueSpeaker.Adan, f7.Data.SequenceLines[1].speaker);
+        Assert.AreEqual("¿Qué hago entonces ahora...?", f7.Data.SequenceLines[1].text);
+
+        RainIndoorFilter rainFilter = Object.FindFirstObjectByType<RainIndoorFilter>();
+        Assert.IsNotNull(rainFilter, "La lluvia de Nivel 7 debe tener RainIndoorFilter para no llover dentro de la iglesia.");
+        Assert.IsTrue(rainFilter.IsBlocked(new Vector3(0f, 3f, 180f)), "El interior de la iglesia debe bloquear la lluvia.");
+        Assert.IsFalse(rainFilter.IsBlocked(new Vector3(0f, 3f, 150f)), "Fuera de la iglesia debe seguir lloviendo.");
+        Assert.IsFalse(rainFilter.IsBlocked(new Vector3(0f, 11f, 180f)), "Sobre la azotea de la iglesia debe seguir lloviendo.");
+
+        // Con Kael dentro de la iglesia, tras simular lluvia no debe quedar ninguna gota dentro de la nave.
+        Teleport(new Vector3(0f, 0.2f, 178f));
+        yield return new WaitForSeconds(0.5f);
+        ParticleSystem rain = rainFilter.GetComponent<ParticleSystem>();
+        var particles = new ParticleSystem.Particle[rain.main.maxParticles];
+        int count = rain.GetParticles(particles);
+        for (int i = 0; i < count; i++)
+        {
+            Assert.IsFalse(rainFilter.IsBlocked(particles[i].position), "No debe haber gotas de lluvia dentro de la iglesia.");
+        }
+    }
 }
 
 /// <summary>Nivel 8, La Casa Anhelada y el Patio: casa a escala, puerta al patio, cama elástica, flores, abejas y casita del árbol.</summary>
@@ -904,11 +943,32 @@ public class Nivel08Tests : NivelesRealesTestsBase
         EndScreen endScreen = Object.FindFirstObjectByType<EndScreen>();
         Assert.IsNotNull(endScreen, "Nivel 8 debe usar EndScreen estándar en lugar de FinalCredits.");
         Assert.AreEqual("Nivel09_SaltoDeFe", endScreen.NextSceneName, "El portal de Nivel 8 debe enlazar a Nivel09_SaltoDeFe.");
-        Assert.AreEqual("La Casa Anhelada y el Patio", Object.FindFirstObjectByType<LevelIntroCard>().Title, "El nombre del nivel sale al empezar, en la tarjeta.");
+        Assert.AreEqual("Mi Hogar", Object.FindFirstObjectByType<LevelIntroCard>().Title, "El nombre del nivel sale al empezar, en la tarjeta.");
+        Assert.AreEqual("Mi Hogar", endScreen.Title);
+        Assert.AreEqual("¿Aún sientes miedo?", endScreen.Subtitle);
         Assert.IsNull(Object.FindFirstObjectByType<FinalCredits>(), "Nivel 8 no debe tener FinalCredits.");
         Assert.IsNull(Object.FindFirstObjectByType<DawnFinale>(), "Nivel 8 no debe tener DawnFinale.");
         Assert.IsNull(Object.FindFirstObjectByType<RisingShadow>(), "Nivel 8 no debe tener RisingShadow.");
         Assert.IsNotNull(Object.FindFirstObjectByType<LevelHint>(), "Nivel 8 debe tener LevelHint.");
+
+        Fragment f7 = FindFragment(7);
+        Assert.IsTrue(f7.Data.HasSequence && f7.Data.SequenceLines.Length == 2, "F7 debe tener secuencia de 2 líneas.");
+        Assert.AreEqual(DialogueSpeaker.Adan, f7.Data.SequenceLines[0].speaker);
+        Assert.AreEqual(DialogueSpeaker.Conciencia, f7.Data.SequenceLines[1].speaker);
+
+        GameObject tv = GameObject.Find("Nivel/Televisor retro");
+        Assert.IsNotNull(tv, "Debe existir el televisor retro en la habitación.");
+        Assert.IsNotNull(tv.GetComponent<RetroTvEffect>(), "El televisor debe tener RetroTvEffect.");
+
+        HomeAmbienceController ambience = Object.FindFirstObjectByType<HomeAmbienceController>();
+        Assert.IsNotNull(ambience, "Nivel 8 debe tener HomeAmbienceController.");
+        Assert.IsTrue(ambience.IsIndoors, "Al empezar dentro de la habitación, el ambiente debe estar en modo interior.");
+
+        // Al salir al patio (z >= 33), cambia a exterior y entra el viento.
+        Teleport(new Vector3(10f, 0.2f, 50f));
+        yield return new WaitForSeconds(0.5f);
+        Assert.IsFalse(ambience.IsIndoors, "En el patio el ambiente debe pasar a exterior.");
+        Assert.Greater(ambience.WindVolume, 0.02f, "En el patio debe sonar el viento.");
     }
 }
 
@@ -1165,7 +1225,26 @@ public class Nivel09Tests : NivelesRealesTestsBase
         yield return LoadLevel();
         Assert.IsNull(Object.FindFirstObjectByType<EndScreen>(), "Nivel 9 usa FinalCredits en lugar de EndScreen.");
         Assert.IsNull(Object.FindFirstObjectByType<ExitPortal>(), "Nivel 9 no tiene portal físico debajo de la caída.");
+        Assert.AreEqual("El Salto de Fe", Object.FindFirstObjectByType<LevelIntroCard>().Title);
         Assert.IsNotNull(Object.FindFirstObjectByType<FinalCredits>());
-        Assert.IsNotNull(Object.FindFirstObjectByType<LevelHint>());
+        LevelHint hint = Object.FindFirstObjectByType<LevelHint>();
+        Assert.IsNotNull(hint);
+        Assert.AreEqual(2, hint.HintCount, "Nivel 9 debe tener exactamente 2 pistas iniciales.");
+
+        Fragment f3 = FindFragment(3);
+        Assert.IsTrue(f3.Data.HasSequence && f3.Data.SequenceLines.Length == 2, "F3 debe tener secuencia de 2 líneas.");
+        Assert.AreEqual(DialogueSpeaker.Adan, f3.Data.SequenceLines[0].speaker);
+        Assert.AreEqual(DialogueSpeaker.Conciencia, f3.Data.SequenceLines[1].speaker);
+
+        Fragment f6 = FindFragment(6);
+        Assert.IsTrue(f6.Data.HasSequence && f6.Data.SequenceLines.Length == 3, "F6 debe tener secuencia de 3 líneas.");
+        Assert.AreEqual(DialogueSpeaker.Adan, f6.Data.SequenceLines[0].speaker);
+        Assert.AreEqual(DialogueSpeaker.Conciencia, f6.Data.SequenceLines[1].speaker);
+        Assert.AreEqual(DialogueSpeaker.Conciencia, f6.Data.SequenceLines[2].speaker);
+
+        Fragment f7 = FindFragment(7);
+        Assert.IsTrue(f7.Data.HasSequence && f7.Data.SequenceLines.Length == 2, "F7 debe tener secuencia de 2 líneas.");
+        Assert.AreEqual(DialogueSpeaker.Adan, f7.Data.SequenceLines[0].speaker);
+        Assert.AreEqual(DialogueSpeaker.Conciencia, f7.Data.SequenceLines[1].speaker);
     }
 }

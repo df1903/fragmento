@@ -14,6 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 7
   displayName: "Fragmento del N\xFAcleo"
-  message: "Atrapas la \xFAltima luz en plena ca\xEDda. Eliges volver a sentir."
+  speaker: 2
+  message: "No quiero terminar as\xED... quiero volver a intentarlo."
+  sequenceLines:
+  - speaker: 2
+    text: "No quiero terminar as\xED... quiero volver a intentarlo."
+  - speaker: 1
+    text: "Te quitaron casi todo, Ad\xE1n... menos lo \xFAnico que nadie puede arrebatarte:
+      elegir c\xF3mo enfrentas lo que te rompi\xF3."
   eventId: nucleo_7
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

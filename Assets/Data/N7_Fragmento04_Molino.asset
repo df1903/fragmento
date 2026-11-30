@@ -14,6 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 4
   displayName: Fragmento del Molino
-  message: El montacargas del molino arranca.
+  speaker: 2
+  message: "El cielo est\xE1 igual de gris, el d\xEDa sigue su curso... como si al
+    mundo no le importara en lo m\xE1s m\xEDnimo."
+  sequenceLines: []
   eventId: montacargas_4
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

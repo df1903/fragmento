@@ -14,7 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 3
   displayName: Fragmento del Cuento
-  message: "Los cajones de la c\xF3moda se abren; guardabas en ellos las melod\xEDas
-    que te daban calma."
+  speaker: 2
+  message: "Qu\xE9 extra\xF1o... \xBFpor qu\xE9 pienso en todo esto justo ahora?"
+  sequenceLines: []
   eventId: cajones_3
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

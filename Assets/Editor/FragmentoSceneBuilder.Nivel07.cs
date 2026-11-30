@@ -57,10 +57,19 @@ public static partial class FragmentoSceneBuilder
         return new Vector3(x, VillageHeight(x, z) + lift, z);
     }
 
+    // Volúmenes interiores de la iglesia donde no debe llover (nave bajo la azotea en y = 9.1 y torre oeste).
+    private static readonly Bounds ChurchInteriorBounds = new Bounds(new Vector3(0f, 4.55f, 178f), new Vector3(13.8f, 9.1f, 25.8f));
+    private static readonly Bounds ChurchTowerBounds = new Bounds(new Vector3(-10.5f, 6.5f, 172f), new Vector3(6.8f, 13f, 6.6f));
+
     [MenuItem("Fragmento/Construir Nivel 7")]
     public static void BuildNivel7()
     {
         BuildThemedLevel(CreateNivel7Theme);
+    }
+
+    public static void BuildNivel7FromCommandLine()
+    {
+        BuildNivel7();
     }
 
     private static LevelTheme CreateNivel7Theme(Materials materials)
@@ -88,15 +97,41 @@ public static partial class FragmentoSceneBuilder
             },
             FragmentMessages = new[]
             {
-                "El puente levadizo de la aldea baja.",
-                "Los faroles de la calle se encienden: los Ecos no cruzan su luz.",
-                "Una escalera de mano aparece en la posada. Camina contra ella para subir.",
-                "El montacargas del molino arranca.",
-                "La puerta de la iglesia se abre. Dentro, alguien te espera para despedirse.",
-                "Te despides de ella. Afuera, unos escalones suben hasta el tejado de la iglesia.",
-                "El Núcleo de la Realidad vuelve a brillar y la campana suena.",
+                "Conozco cada pared, cada sombra de estas calles... pero camino por ellas como si fuera un visitante.",
+                "La gente murmura al verte pasar. Esperan que llores, que te derrumbes... pero por dentro solo hay un vacío quieto.",
+                "Me fui demasiado tiempo... o tal vez ya no queda nada mío aquí. Todo sigue en su sitio, menos yo.",
+                "El cielo está igual de gris, el día sigue su curso... como si al mundo no le importara en lo más mínimo.",
+                "Aguantaste la ciudad, las luces y la soledad solo por ella. Y ahora vuelves para encontrarla en silencio.",
+                "Escucho que dicen mi nombre entre murmullos... pero suena lejano, como si hablaran de otro.",
+                "Hoy, mamá ha muerto. O tal vez ayer, no sé.",
+            },
+            FragmentSpeakers = new[]
+            {
+                DialogueSpeaker.Adan,
+                DialogueSpeaker.Conciencia,
+                DialogueSpeaker.Adan,
+                DialogueSpeaker.Adan,
+                DialogueSpeaker.Conciencia,
+                DialogueSpeaker.Adan,
+                DialogueSpeaker.Adan,
+            },
+            FragmentSequences = new[]
+            {
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                new[]
+                {
+                    new DialogueLine(DialogueSpeaker.Adan, "Hoy, mamá ha muerto. O tal vez ayer, no sé."),
+                    new DialogueLine(DialogueSpeaker.Adan, "¿Qué hago entonces ahora...?"),
+                },
             },
             EventIds = new[] { "puente_1", "faroles_2", "escalera_3", "montacargas_4", "iglesia_5", "campanario_6", "nucleo_7" },
+            EndTitle = "El Extranjero",
+            EndSubtitle = "¿Qué haces cuando ya no queda nadie esperando por ti?",
             Growth = villageReal.Planks,
             Accent = villageReal.Flame,
             Background = new Color(0.3f, 0.33f, 0.36f),
@@ -116,7 +151,7 @@ public static partial class FragmentoSceneBuilder
             RespawnAtCheckpoint = true,
             CreateKael = m => CreateHumanKaelPrefab(m, villageReal, "Kael_Nivel7", PlayerAppearance.Pueblo),
             TuneVolume = profile => TuneRealVolume(profile, -14f, -20f, 0.4f, 45f),
-            OnKaelPlaced = (context, kael) => CreateRain(kael, context.Materials.Star),
+            OnKaelPlaced = (context, kael) => CreateRain(kael, context.Materials.Star, ChurchInteriorBounds, ChurchTowerBounds),
             BuildLayout = BuildAldeaLayout,
         };
     }
@@ -141,10 +176,13 @@ public static partial class FragmentoSceneBuilder
         // Su trueno suena para todo el nivel (2D), un poco después de cada relámpago.
         lightning.AddComponent<LightningFlash>().SetThunder(AddSfxSource(lightning, 0.9f, false, 100f), SfxSet("Trueno", 3));
 
-        new GameObject("Pistas del nivel").AddComponent<LevelHint>().Setup(
-            "Las voces del pueblo traen el eco de un dolor antiguo.",
+        LevelHint villageHints = new GameObject("Pistas del nivel").AddComponent<LevelHint>();
+        villageHints.Setup(
+            "Hace mucho que no volvía al pueblo... No ha cambiado nada. Sigue siendo el mismo de toda la vida, como si se hubiera detenido en el tiempo.",
+            "El mismo ambiente lúgubre de siempre. Todo es igual... y aun así, todo se siente extraño.",
             "Los Ecos solo se mueven cuando no los miras. Gira la cámara con Q y E.",
             "Pulsa F: el Pulso de luz los detiene y enciende los faroles. Shift para correr.");
+        villageHints.SetupSpeakers(DialogueSpeaker.Adan, DialogueSpeaker.Adan, DialogueSpeaker.Default, DialogueSpeaker.Default);
 
         // ================= TERRENO, CALLE Y AGUA =================
         Rect area = Rect.MinMaxRect(-68f, -36f, 68f, 216f);

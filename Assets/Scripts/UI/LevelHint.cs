@@ -21,6 +21,7 @@ using UnityEngine.InputSystem;
 public class LevelHint : MonoBehaviour
 {
     [SerializeField] private string[] hints = new string[0];
+    [SerializeField] private DialogueSpeaker[] speakers = new DialogueSpeaker[0];
 
     [Tooltip("Segundos de espera antes del primer texto (con el personaje ya quieto).")]
     [SerializeField] private float initialDelay = 1f;
@@ -52,6 +53,12 @@ public class LevelHint : MonoBehaviour
     {
         initialDelay = delaySeconds;
         hints = texts;
+    }
+
+    /// <summary>Configura hablantes opcionales por índice de pista (Default = sin etiqueta).</summary>
+    public void SetupSpeakers(params DialogueSpeaker[] hintSpeakers)
+    {
+        speakers = hintSpeakers ?? new DialogueSpeaker[0];
     }
 
     private void OnEnable()
@@ -120,6 +127,11 @@ public class LevelHint : MonoBehaviour
             if (string.IsNullOrEmpty(hints[i]))
             {
                 continue;
+            }
+
+            if (speakers != null && i < speakers.Length && speakers[i] != DialogueSpeaker.Default)
+            {
+                GameEvents.RaiseSpeakerChanged(speakers[i]);
             }
 
             GameEvents.RaiseMessageRequested(hints[i]);

@@ -327,7 +327,7 @@ public static partial class FragmentoSceneBuilder
 
     // Lluvia: un sistema de partículas que cuelga de Kael y cae a su alrededor. Fina y translúcida: con más gotas
     // o más opacas tapaba la vista y resultaba intrusiva.
-    private static void CreateRain(Transform kael, Material particleMaterial)
+    private static void CreateRain(Transform kael, Material particleMaterial, params Bounds[] indoorBlocks)
     {
         GameObject rainObject = new GameObject("Lluvia");
         rainObject.transform.SetParent(kael, false);
@@ -367,6 +367,11 @@ public static partial class FragmentoSceneBuilder
 
         // El sonido de la lluvia en bucle, suave (ambiente: baja más cuando habla una voz).
         AddSfxSource(rainObject, 0.55f, false, 100f, Sfx("Lluvia_Bucle"));
+
+        if (indoorBlocks != null && indoorBlocks.Length > 0)
+        {
+            rainObject.AddComponent<RainIndoorFilter>().Setup(indoorBlocks);
+        }
     }
 
     // ------------------------------------------------------------------ Eventos y puzles

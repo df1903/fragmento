@@ -14,7 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 5
   displayName: "Fragmento del Balc\xF3n"
-  message: "Desde el balc\xF3n ves todo el camino recorrido. Una \xFAltima escalera
-    lleva a la azotea."
+  speaker: 2
+  message: "Llegu\xE9 al borde y me lanc\xE9... sin pensar en c\xF3mo ser\xEDa la
+    vista a mitad de camino. Ojal\xE1 la hubiera visto antes de saltar."
+  sequenceLines: []
   eventId: escalera_5
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

@@ -14,7 +14,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 6
   displayName: Fragmento de la Azotea
-  message: "En el borde se ilumina una cornisa. Mira hacia abajo: la luz te espera
-    en el vac\xEDo."
+  speaker: 2
+  message: "Mira... ah\xED est\xE1 toda mi vida. Incluso despu\xE9s de tanto dolor,
+    todo esto es parte de m\xED... A pesar de todo, sigo siendo yo."
+  sequenceLines:
+  - speaker: 2
+    text: "Mira... ah\xED est\xE1 toda mi vida. Incluso despu\xE9s de tanto dolor,
+      todo esto es parte de m\xED... A pesar de todo, sigo siendo yo."
+  - speaker: 1
+    text: Te dije que iba a tardar... pero por fin te reconstruiste.
+  - speaker: 1
+    text: "Dejaste de preguntarle a la vida por qu\xE9 te dol\xEDa tanto y empezaste
+      a escuchar lo que todav\xEDa te pide. Salta, pero esta vez sin huir."
   eventId: salto_6
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

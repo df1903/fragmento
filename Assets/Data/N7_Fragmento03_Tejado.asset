@@ -14,6 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 3
   displayName: Fragmento del Tejado
-  message: Una escalera de mano aparece en la posada. Camina contra ella para subir.
+  speaker: 2
+  message: "Me fui demasiado tiempo... o tal vez ya no queda nada m\xEDo aqu\xED.
+    Todo sigue en su sitio, menos yo."
+  sequenceLines: []
   eventId: escalera_3
   color: {r: 1, g: 0.75, b: 0.25, a: 1}
