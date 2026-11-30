@@ -14,7 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 4
   displayName: Fragmento de la Sombra
-  message: "El bloqueo cede ante tu presencia. Todav\xEDa hay camino m\xE1s all\xE1
-    del miedo."
+  speaker: 0
+  message: Sigue avanzando...
+  sequenceLines: []
   eventId: puerta_4
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

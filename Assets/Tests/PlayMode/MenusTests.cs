@@ -34,7 +34,7 @@ public class MenuInicioTests : InputTestFixture
         yield return null;
         MainMenu menu = Object.FindFirstObjectByType<MainMenu>();
         Assert.IsNotNull(menu, "El menú de inicio tiene su MainMenu.");
-        Assert.AreEqual("Nivel01_Santuario", menu.FirstLevel);
+        Assert.AreEqual("Intro_Nivel01", menu.FirstLevel);
         Assert.IsNotNull(MusicPlayer.Current, "El menú tiene música.");
         Assert.IsNotNull(MusicPlayer.Current.CurrentClip, "La música del menú tiene su pista.");
         Assert.IsNotNull(Object.FindFirstObjectByType<MenuCameraDrift>(), "El fondo del menú se mueve (cámara que flota).");
@@ -49,8 +49,12 @@ public class MenuInicioTests : InputTestFixture
         menu.Play();
         yield return null;
         yield return null;
-        Assert.AreEqual("Nivel01_Santuario", SceneManager.GetActiveScene().name, "Jugar empieza en el primer nivel.");
+        Assert.AreEqual("Intro_Nivel01", SceneManager.GetActiveScene().name, "Jugar pasa primero por la secuencia introductoria.");
         Assert.AreEqual(0, PlayerProgress.Attempts, "Jugar empieza una partida nueva.");
+        IntroNivel01Sequence introSeq = Object.FindFirstObjectByType<IntroNivel01Sequence>();
+        Assert.IsNotNull(introSeq, "Intro_Nivel01 debe tener su controlador de secuencia.");
+        Assert.AreEqual(5, introSeq.Lines.Length, "La intro debe tener los cinco diálogos iniciales.");
+        Assert.AreEqual("Nivel01_Santuario", introSeq.NextSceneName, "Al terminar la intro debe cargar Nivel01_Santuario.");
     }
 
     [UnityTest]

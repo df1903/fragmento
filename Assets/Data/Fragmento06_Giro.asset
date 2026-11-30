@@ -14,7 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 6
   displayName: Fragmento del Giro
-  message: Los pensamientos fragmentados se alinean; ya puedes ascender hacia la
-    claridad.
+  speaker: 0
+  message: "Ya todo est\xE1 m\xE1s claro... Ese fue otro."
+  sequenceLines: []
   eventId: plataformas_6
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

@@ -40,6 +40,9 @@ public static class GameEvents
     /// <summary>Hay un texto corto para mostrar al jugador en el HUD.</summary>
     public static event Action<string> MessageRequested;
 
+    /// <summary>Indica qué hablante dice el siguiente mensaje del HUD (Default = sin etiqueta).</summary>
+    public static event Action<DialogueSpeaker> SpeakerChanged;
+
     /// <summary>Un personaje dice esta frase como subtítulo de cinemática (lo lanza <see cref="FallMemoryCinematic"/>).
     /// <see cref="VoicePlayer"/> la escucha, igual que MessageRequested, para ponerle voz.</summary>
     public static event Action<string> SubtitleShown;
@@ -91,6 +94,7 @@ public static class GameEvents
     public static void RaiseCinematicStarted() => CinematicStarted?.Invoke();
     public static void RaiseCinematicEnded() => CinematicEnded?.Invoke();
     public static void RaiseMessageRequested(string message) => MessageRequested?.Invoke(message);
+    public static void RaiseSpeakerChanged(DialogueSpeaker speaker) => SpeakerChanged?.Invoke(speaker);
     public static void RaiseSubtitleShown(string text) => SubtitleShown?.Invoke(text);
     public static void RaiseVoiceSpeakingChanged(bool speaking) => VoiceSpeakingChanged?.Invoke(speaking);
     public static void RaisePlayerDied() => PlayerDied?.Invoke();
@@ -121,6 +125,7 @@ public static class GameEvents
         CinematicStarted = null;
         CinematicEnded = null;
         MessageRequested = null;
+        SpeakerChanged = null;
         SubtitleShown = null;
         VoiceSpeakingChanged = null;
         PlayerFell = null;

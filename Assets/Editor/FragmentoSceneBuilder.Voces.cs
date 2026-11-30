@@ -106,9 +106,21 @@ public static partial class FragmentoSceneBuilder
             fragments.Sort((a, b) => (a.Data != null ? a.Data.Id : 0).CompareTo(b.Data != null ? b.Data.Id : 0));
             foreach (Fragment fragment in fragments)
             {
-                if (fragment.Data != null)
+                if (fragment.Data == null)
                 {
-                    AddVoiceLine(script, seen, fragment.Data.Message, SpeakerNarrador, level + " / fragmento " + fragment.Data.Id);
+                    continue;
+                }
+
+                if (fragment.Data.HasSequence)
+                {
+                    foreach (DialogueLine line in fragment.Data.SequenceLines)
+                    {
+                        AddVoiceLine(script, seen, line.text, SpeakerIdFor(line.speaker), level + " / fragmento " + fragment.Data.Id);
+                    }
+                }
+                else
+                {
+                    AddVoiceLine(script, seen, fragment.Data.Message, SpeakerIdFor(fragment.Data.Speaker), level + " / fragmento " + fragment.Data.Id);
                 }
             }
 
@@ -144,6 +156,20 @@ public static partial class FragmentoSceneBuilder
                     AddVoiceLine(script, seen, messages.GetArrayElementAtIndex(i).stringValue, SpeakerAdan, level + " / caída");
                 }
             }
+
+            foreach (IntroNivel01Sequence intro in Object.FindObjectsByType<IntroNivel01Sequence>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (!intro.UseVoiceInsteadOfBlip || intro.Lines == null)
+                {
+                    continue;
+                }
+
+                string speaker = SpeakerIdFor(intro.Speaker);
+                foreach (string line in intro.Lines)
+                {
+                    AddVoiceLine(script, seen, line, speaker, level + " / interludio");
+                }
+            }
         }
 
         for (int i = 0; i < FixedVoiceLines.GetLength(0); i++)
@@ -154,6 +180,17 @@ public static partial class FragmentoSceneBuilder
         Directory.CreateDirectory(Path.GetDirectoryName(VoiceScriptPath));
         File.WriteAllText(VoiceScriptPath, JsonUtility.ToJson(script, true), new UTF8Encoding(false));
         Debug.Log("Fragmento: guion de voces exportado en " + VoiceScriptPath + " (" + script.lines.Count + " frases).");
+    }
+
+    private static string SpeakerIdFor(DialogueSpeaker speaker)
+    {
+        switch (speaker)
+        {
+            case DialogueSpeaker.Adan: return SpeakerAdan;
+            case DialogueSpeaker.Mama: return SpeakerMadre;
+            case DialogueSpeaker.Padre: return SpeakerPadre;
+            default: return SpeakerNarrador;
+        }
     }
 
     private static void AddVoiceLine(VoiceScript script, Dictionary<string, VoiceScriptLine> seen, string text, string speaker, string source)

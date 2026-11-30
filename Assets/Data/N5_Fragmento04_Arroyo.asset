@@ -14,6 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 4
   displayName: Fragmento del Arroyo
-  message: 'El arroyo de la meseta se seca: se puede cruzar por el cauce.'
+  speaker: 4
+  message: "\xA1C\xE1llate de una vez! \xA1En esta casa se hace lo que yo diga!"
+  sequenceLines:
+  - speaker: 4
+    text: "\xA1C\xE1llate de una vez! \xA1En esta casa se hace lo que yo diga!"
+  - speaker: 2
+    text: "Todav\xEDa lo siento en el pecho cada vez que alguien levanta la voz."
   eventId: arroyo_4
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

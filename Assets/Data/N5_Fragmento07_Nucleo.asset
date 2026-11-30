@@ -14,6 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 7
   displayName: "Fragmento del N\xFAcleo"
-  message: "El N\xFAcleo de la Realidad vuelve a brillar."
+  speaker: 3
+  message: "Se fue... finalmente se fue, Ad\xE1n."
+  sequenceLines:
+  - speaker: 3
+    text: "Se fue... finalmente se fue, Ad\xE1n."
+  - speaker: 3
+    text: "\xBFQu\xE9 vamos a hacer ahora?"
+  - speaker: 2
+    text: "Tranquila, mam\xE1... yo voy a cuidar de todos."
   eventId: nucleo_7
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

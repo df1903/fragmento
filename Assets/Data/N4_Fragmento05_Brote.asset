@@ -14,7 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 5
   displayName: Fragmento del Brote
-  message: "El r\xEDo y la cascada eran tu \xFAnico escape; una plataforma cruza
-    sobre el agua."
+  speaker: 1
+  message: "S\xED. Este era tu hogar."
+  sequenceLines: []
   eventId: plataforma_5
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

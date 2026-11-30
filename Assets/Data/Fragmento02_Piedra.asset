@@ -14,7 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 2
   displayName: Fragmento de la Piedra
-  message: "El eco del impacto a\xFAn tiembla; la piedra dispersa se ordena para
-    dejarte subir."
+  speaker: 0
+  message: "Esa piedra se est\xE1 ordenando para que subas. Sigue."
+  sequenceLines: []
   eventId: escalera_2
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

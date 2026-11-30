@@ -14,6 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 1
   displayName: Fragmento del Claro
-  message: "Un \xE1rbol muerto cruje y cae sobre el r\xEDo: ya hay puente."
+  speaker: 2
+  message: "En casa aprend\xED a caminar sin hacer ruido... cualquier paso en falso
+    lo hac\xEDa estallar."
+  sequenceLines: []
   eventId: arbol_1
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

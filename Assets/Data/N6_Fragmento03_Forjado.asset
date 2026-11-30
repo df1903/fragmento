@@ -14,6 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 3
   displayName: Fragmento del Forjado
-  message: El montacargas de la obra se pone en marcha.
+  speaker: 2
+  message: "Todo lo que ganaba se lo mandaba a mi mam\xE1. A veces sent\xEDa que
+    todo se me ven\xEDa abajo... pero no pod\xEDa parar."
+  sequenceLines: []
   eventId: montacargas_3
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

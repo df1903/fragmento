@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 3
   displayName: Fragmento del Pulso
-  message: 'Tu pulso vuelve despacio: algo dormido en la penumbra empieza a moverse.'
+  speaker: 0
+  message: Algo empieza a moverse... Ve, no tengas miedo.
+  sequenceLines: []
   eventId: plataforma_3
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

@@ -423,6 +423,44 @@ public class Nivel05Tests : NivelesRealesTestsBase
         yield return CountDeaths(2f, value => deaths = value);
         Assert.AreEqual(0, deaths, "Con el arroyo seco se puede bajar al cauce.");
     }
+
+    [UnityTest]
+    public IEnumerator La_narrativa_y_la_escultura_de_la_madre_llorando_estan_configuradas()
+    {
+        yield return LoadLevel();
+
+        LevelIntroCard card = Object.FindFirstObjectByType<LevelIntroCard>(FindObjectsInactive.Include);
+        Assert.IsNotNull(card, "Nivel 5 debe tener tarjeta de presentación.");
+        Assert.AreEqual("La Sombra", card.Title);
+
+        EndScreen endScreen = Object.FindFirstObjectByType<EndScreen>(FindObjectsInactive.Include);
+        Assert.IsNotNull(endScreen, "Nivel 5 debe tener pantalla final.");
+        Assert.AreEqual("La Sombra", endScreen.Title);
+        Assert.AreEqual("La sombra se quedó viviendo contigo.", endScreen.Subtitle);
+
+        GameObject statue = GameObject.Find("Nivel/Escultura de la madre llorando");
+        Assert.IsNotNull(statue, "Debe existir la escultura de la madre llorando en el claro alto.");
+        Assert.AreEqual(0, statue.GetComponentsInChildren<Collider>(true).Length, "La escultura debe ser solo visual (sin colliders).");
+
+        Fragment f2 = FindFragment(2);
+        Assert.IsNotNull(f2.Data);
+        Assert.IsTrue(f2.Data.HasSequence && f2.Data.SequenceLines.Length == 2, "F2 debe tener secuencia de 2 líneas.");
+        Assert.AreEqual(DialogueSpeaker.Padre, f2.Data.SequenceLines[0].speaker);
+        Assert.AreEqual(DialogueSpeaker.Conciencia, f2.Data.SequenceLines[1].speaker);
+
+        Fragment f4 = FindFragment(4);
+        Assert.IsNotNull(f4.Data);
+        Assert.IsTrue(f4.Data.HasSequence && f4.Data.SequenceLines.Length == 2, "F4 debe tener secuencia de 2 líneas.");
+        Assert.AreEqual(DialogueSpeaker.Padre, f4.Data.SequenceLines[0].speaker);
+        Assert.AreEqual(DialogueSpeaker.Adan, f4.Data.SequenceLines[1].speaker);
+
+        Fragment f7 = FindFragment(7);
+        Assert.IsNotNull(f7.Data);
+        Assert.IsTrue(f7.Data.HasSequence && f7.Data.SequenceLines.Length == 3, "F7 debe tener secuencia de 3 líneas.");
+        Assert.AreEqual(DialogueSpeaker.Mama, f7.Data.SequenceLines[0].speaker);
+        Assert.AreEqual(DialogueSpeaker.Mama, f7.Data.SequenceLines[1].speaker);
+        Assert.AreEqual(DialogueSpeaker.Adan, f7.Data.SequenceLines[2].speaker);
+    }
 }
 
 /// <summary>Nivel 6 (antes 8), Ciudad Dormida: tirolinas, reflectores, montacargas y grúa.</summary>
@@ -530,6 +568,33 @@ public class Nivel06Tests : NivelesRealesTestsBase
         yield return CollectAndWait(5, 5f);
         Assert.IsTrue(Physics.Raycast(overGap, Vector3.down, out RaycastHit after, 30f, ~0, QueryTriggerInteraction.Ignore));
         Assert.AreEqual(14.3f, after.point.y, 0.4f, "El brazo de la grúa debe quedar de puente.");
+    }
+
+    [UnityTest]
+    public IEnumerator La_narrativa_y_secuencia_final_estan_configuradas()
+    {
+        yield return LoadLevel();
+
+        LevelIntroCard card = Object.FindFirstObjectByType<LevelIntroCard>(FindObjectsInactive.Include);
+        Assert.IsNotNull(card, "Nivel 6 debe tener tarjeta de presentación.");
+        Assert.AreEqual("Bajo las Luces", card.Title);
+
+        EndScreen endScreen = Object.FindFirstObjectByType<EndScreen>(FindObjectsInactive.Include);
+        Assert.IsNotNull(endScreen, "Nivel 6 debe tener pantalla final.");
+        Assert.AreEqual("Bajo las Luces", endScreen.Title);
+        Assert.AreEqual("Te quedaste por ellos. Hasta que...", endScreen.Subtitle);
+
+        Fragment f1 = FindFragment(1);
+        Assert.AreEqual(DialogueSpeaker.Adan, f1.Data.Speaker);
+
+        Fragment f2 = FindFragment(2);
+        Assert.AreEqual(DialogueSpeaker.Conciencia, f2.Data.Speaker);
+
+        Fragment f7 = FindFragment(7);
+        Assert.IsTrue(f7.Data.HasSequence && f7.Data.SequenceLines.Length == 2, "F7 debe tener secuencia de 2 líneas.");
+        Assert.AreEqual(DialogueSpeaker.Conciencia, f7.Data.SequenceLines[0].speaker);
+        Assert.AreEqual(DialogueSpeaker.Adan, f7.Data.SequenceLines[1].speaker);
+        Assert.AreEqual("Solo quería volver a un lugar donde pudiera respirar.", f7.Data.SequenceLines[1].text);
     }
 }
 

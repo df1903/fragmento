@@ -113,6 +113,7 @@ public class LevelHint : MonoBehaviour
             GameEvents.RaiseCinematicStarted();
         }
 
+        VoicePlayer voices = FindFirstObjectByType<VoicePlayer>();
         yield return new WaitForSeconds(initialDelay);
         for (int i = 0; i < hints.Length; i++)
         {
@@ -122,15 +123,33 @@ public class LevelHint : MonoBehaviour
             }
 
             GameEvents.RaiseMessageRequested(hints[i]);
-            float seconds = secondsPerHint;
+            float minSeconds = Mathf.Clamp(1.6f + hints[i].Length * 0.055f, 2.2f, secondsPerHint);
+            float voiceGrace = 0.45f;
 
             // Un fotograma de margen para que la pulsación que mostró el texto no lo salte también.
             yield return null;
-            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            float elapsed = 0f;
+            float silenceAfterVoice = 0f;
+            while (true)
             {
                 if (skipAction != null && !PauseMenu.IsPaused && skipAction.WasPressedThisFrame())
                 {
                     break;
+                }
+
+                elapsed += Time.deltaTime;
+                bool speaking = voices != null && voices.isActiveAndEnabled && voices.IsSpeaking;
+                if (speaking)
+                {
+                    silenceAfterVoice = 0f;
+                }
+                else if (elapsed >= minSeconds)
+                {
+                    silenceAfterVoice += Time.deltaTime;
+                    if (silenceAfterVoice >= voiceGrace || elapsed >= secondsPerHint)
+                    {
+                        break;
+                    }
                 }
 
                 yield return null;

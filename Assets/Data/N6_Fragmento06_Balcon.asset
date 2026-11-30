@@ -14,6 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 6
   displayName: "Fragmento del Balc\xF3n"
-  message: Una escalera aparece en la fachada de la torre.
+  speaker: 2
+  message: "Nunca me sent\xED bien aqu\xED... pero ten\xEDa que quedarme. Ellos me
+    necesitaban."
+  sequenceLines: []
   eventId: escalera_6
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

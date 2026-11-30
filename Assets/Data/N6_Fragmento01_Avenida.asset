@@ -14,7 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 1
   displayName: Fragmento de la Avenida
-  message: Una escalera de incendios baja por la fachada. Camina contra ella para
-    subir.
+  speaker: 2
+  message: "Llegu\xE9 aqu\xED sin nada... solo buscando una forma de salir adelante,
+    aunque me tocara empezar desde cero."
+  sequenceLines: []
   eventId: escalera_1
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

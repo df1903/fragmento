@@ -297,8 +297,22 @@ public class Nivel04Tests : NivelesTematicosTestsBase
 
         EndScreen endScreen = Object.FindFirstObjectByType<EndScreen>();
         Assert.IsNotNull(endScreen);
-        Assert.AreEqual("Las Raíces de la Granja", Object.FindFirstObjectByType<LevelIntroCard>().Title, "El nombre del nivel sale al empezar, en la tarjeta.");
-        Assert.AreEqual("Nivel05_Bosque", endScreen.NextSceneName);
+        Assert.AreEqual("Las Raíces", Object.FindFirstObjectByType<LevelIntroCard>().Title, "El nombre del nivel sale al empezar, en la tarjeta.");
+        Assert.AreEqual("Las Raíces", endScreen.Title);
+        Assert.AreEqual("Ya sabes quién eres, Adán. Pero...", endScreen.Subtitle);
+        Assert.AreEqual("Intro_Nivel05", endScreen.NextSceneName);
+
+        Assert.IsNotNull(GameObject.Find("Nivel/Estatua de la plaza A"), "La escultura del padre al inicio debe conservarse.");
+        GameObject family = GameObject.Find("Nivel/Esculturas de la familia");
+        Assert.IsNotNull(family, "Deben existir las esculturas verdes de la madre y los 4 hermanos.");
+        Assert.AreEqual(5, family.transform.childCount, "La madre y los 4 hermanos suman 5 esculturas.");
+        Assert.AreEqual(0, family.GetComponentsInChildren<Collider>(true).Length, "Las esculturas familiares son solo visuales (sin colliders).");
+
+        FragmentData f7 = FindFragment(7).Data;
+        Assert.IsTrue(f7.HasSequence, "El fragmento 7 de Nivel 4 debe tener secuencia de diálogos.");
+        Assert.AreEqual(3, f7.SequenceLines.Length, "El fragmento 7 debe tener 3 líneas (Adán, Mamá, Adán).");
+        Assert.AreEqual(DialogueSpeaker.Mama, f7.SequenceLines[1].speaker);
+        StringAssert.Contains("Adán", f7.SequenceLines[1].text);
     }
 
     [UnityTest]
@@ -360,5 +374,31 @@ public class Nivel04Tests : NivelesTematicosTestsBase
         Teleport(patch.transform.position + Vector3.up * 0.05f);
         yield return CountDeaths(6f, true, value => deaths = value);
         Assert.GreaterOrEqual(deaths, 1, "Encima del parche las zarzas deben matar al brotar.");
+    }
+
+    [UnityTest]
+    public IEnumerator El_interludio_Intro_Nivel05_usa_voz_de_Conciencia_y_enlaza_a_Nivel05()
+    {
+        UnityEngine.SceneManagement.SceneManager.LoadScene("Intro_Nivel05");
+        yield return null;
+        yield return null;
+
+        Camera cam = Camera.main;
+        Assert.IsNotNull(cam, "Intro_Nivel05 debe tener Main Camera.");
+        Assert.AreEqual(CameraClearFlags.SolidColor, cam.clearFlags);
+        Assert.AreEqual(Color.black, cam.backgroundColor);
+
+        VoicePlayer voicePlayer = Object.FindFirstObjectByType<VoicePlayer>();
+        Assert.IsNotNull(voicePlayer, "Intro_Nivel05 debe usar VoicePlayer (voz de la Conciencia).");
+
+        IntroNivel01Sequence sequence = Object.FindFirstObjectByType<IntroNivel01Sequence>();
+        Assert.IsNotNull(sequence, "Intro_Nivel05 debe tener IntroNivel01Sequence.");
+        Assert.IsTrue(sequence.UseVoiceInsteadOfBlip, "Intro_Nivel05 debe usar voz y no blips.");
+        Assert.AreEqual(DialogueSpeaker.Conciencia, sequence.Speaker);
+        Assert.AreEqual("Nivel05_Bosque", sequence.NextSceneName);
+        Assert.AreEqual(3, sequence.Lines.Length);
+        Assert.AreEqual("Ya sabes quién eras...", sequence.Lines[0]);
+        Assert.AreEqual("Pero... ¿ya sabes quién eres realmente?", sequence.Lines[1]);
+        Assert.AreEqual("Lo siento, Adán. De verdad lo siento... pero tienes que recordarlo.", sequence.Lines[2]);
     }
 }

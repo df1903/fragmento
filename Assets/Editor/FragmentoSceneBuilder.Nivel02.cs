@@ -88,19 +88,19 @@ public static partial class FragmentoSceneBuilder
         FragmentData[] fragments =
         {
             CreateFragmentData(1, "N2_Fragmento01_Raiz", "Fragmento de la Raíz",
-                "Del lago brotan cristales: un camino de pilares cruza las aguas.", "cristal_1", new Color(1f, 0.75f, 0.25f)),
+                "Mira cómo se alzan esos cristales.", "cristal_1", new Color(1f, 0.75f, 0.25f)),
             CreateFragmentData(2, "N2_Fragmento02_Cauce", "Fragmento del Cauce",
-                "Un puente de cristal sube hacia la galería.", "puente_2", new Color(1f, 0.75f, 0.25f)),
+                "Mira, un puente. Te aseguro que no quieres caerte al agua... y cuidado con esos cristales rojos, disparan. Cúbrete y avanza cuando paren.", "puente_2", new Color(1f, 0.75f, 0.25f)),
             CreateFragmentData(3, "N2_Fragmento03_Eco", "Fragmento del Eco",
-                "Una plataforma dormida despierta y cruza el vacío.", "plataforma_3", new Color(1f, 0.75f, 0.25f)),
+                "Una plataforma se alza sobre el vacío... qué curioso, vamos.", "plataforma_3", new Color(1f, 0.75f, 0.25f)),
             CreateFragmentData(4, "N2_Fragmento04_Grieta", "Fragmento de la Grieta",
-                "La compuerta de sombras se hunde: el pasillo está libre.", "puerta_4", new Color(1f, 0.75f, 0.25f)),
+                "Sigues armando el camino...", "puerta_4", new Color(1f, 0.75f, 0.25f)),
             CreateFragmentData(5, "N2_Fragmento05_Veta", "Fragmento de la Veta",
-                "Una escalera de cristal crece hacia la cámara del eco.", "cristal_5", new Color(1f, 0.75f, 0.25f)),
+                "Y ahora una escalera, sube por ella.", "cristal_5", new Color(1f, 0.75f, 0.25f)),
             CreateFragmentData(6, "N2_Fragmento06_Cima", "Fragmento de la Cima",
-                "Columnas de cristal ascienden hacia la cima.", "cristal_6", new Color(1f, 0.75f, 0.25f)),
+                "Ya casi llegas.", "cristal_6", new Color(1f, 0.75f, 0.25f)),
             CreateFragmentData(7, "N2_Fragmento07_Nucleo", "Fragmento del Núcleo",
-                "El Núcleo de la Realidad vuelve a brillar.", "nucleo_7", new Color(1f, 0.75f, 0.25f)),
+                "¿Ya empiezas a recordar? Aunque creo que todavía es muy pronto para eso.", "nucleo_7", new Color(1f, 0.75f, 0.25f)),
         };
 
         GameObject kaelPrefab = CreateKaelPrefab(materials, "Kael_Nivel2", true, PlayerAppearance.EsferaAnillos);
@@ -235,9 +235,12 @@ public static partial class FragmentoSceneBuilder
         managers.AddComponent<LivesManager>();
 
         new GameObject("Pistas del nivel").AddComponent<LevelHint>().Setup(
-            "La melodía del pensamiento vuelve a fluir pacientemente.");
+            "Hola...",
+            "¿Me escuchas?",
+            "Genial, ¿ves que poco a poco vas recordando?",
+            "Es como un rompecabezas... cada vez que recoges un fragmento, vas armando una parte de ti.");
 
-        CreateHud(Nivel03ScenePath, 7);
+        CreateHud(Nivel03ScenePath, 7, useTypewriterBlip: false, endTitle: "El Primer Eco", endSubtitle: "Tal vez esto te sirva...");
         AddLevelPresentation(Nivel02ScenePath);
 
         EditorSceneManager.SaveScene(scene, Nivel02ScenePath);

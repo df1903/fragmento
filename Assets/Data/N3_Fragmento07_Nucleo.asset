@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 7
   displayName: "Fragmento del N\xFAcleo"
-  message: "El N\xFAcleo de la Realidad vuelve a brillar."
+  message: No te preocupes. Vas a volver a sentirte como realmente eres. Solo, cuando
+    te sientas preparado, mira hacia arriba...
   eventId: nucleo_7
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

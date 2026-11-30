@@ -46,12 +46,14 @@ public static partial class FragmentoSceneBuilder
         {
             ScenePath = Nivel04ScenePath,
             VolumePath = SettingsFolder + "/Nivel04_PerfilVolumen.asset",
-            NextScenePath = Nivel05ScenePath,
+            NextScenePath = IntroNivel05ScenePath,
             FilePrefix = "N4_",
             KaelPrefabName = "Kael_Nivel4",
             Appearance = PlayerAppearance.HumanoideJardin,
             KaelRings = false,
-            LevelHints = new[] { "Adán... El agua recuerda el río donde solías mirar las estrellas." },
+            EndTitle = "Las Raíces",
+            EndSubtitle = "Ya sabes quién eres, Adán. Pero...",
+            LevelHints = new[] { "Creo que este lugar ya te es más familiar..." },
             FragmentFiles = new[] { "Semilla", "Raiz", "Polen", "Espina", "Brote", "Copa", "Nucleo" },
             FragmentTitles = new[]
             {
@@ -60,13 +62,38 @@ public static partial class FragmentoSceneBuilder
             },
             FragmentMessages = new[]
             {
-                "Adán... ese es tu nombre. El campo donde creciste brota entre la bruma.",
-                "Tu madre sostenía el hogar con cansancio y ternura; los hongos despiertan para elevarte.",
-                "Cuatro hermanos y tareas de adulto en manos pequeñas: un puente de raíces une el recuerdo.",
-                "Las espinas del miedo ya acechaban bajo el mismo techo; la compuerta del invernadero cede.",
-                "El río y la cascada eran tu único escape; una plataforma cruza sobre el agua.",
-                "Crecer antes de tiempo dejó marcas, pero aún queda altura hacia la colina.",
-                "Ya sabes quién eres, Adán. El agua calma el eco mientras el portal se abre.",
+                "Recuerdo estos campos... recuerdo el olor de la hierba.",
+                "Tu madre sostenía el hogar con cansancio y ternura. Mira, los hongos te ayudan a elevarte.",
+                "Sí... tenía que cuidarlos. A los cinco: mis cuatro hermanos y a ella.",
+                "Aún recuerdo estas cascadas, este río... aquí fue donde crecí.",
+                "Sí. Este era tu hogar.",
+                "Creciste antes de tiempo y eso te dejó marcas... pero aún queda camino hacia la colina.",
+                "Creo que sí... aún puedo escucharla. Espera...",
+            },
+            FragmentSpeakers = new[]
+            {
+                DialogueSpeaker.Adan,
+                DialogueSpeaker.Conciencia,
+                DialogueSpeaker.Adan,
+                DialogueSpeaker.Adan,
+                DialogueSpeaker.Conciencia,
+                DialogueSpeaker.Conciencia,
+                DialogueSpeaker.Adan,
+            },
+            FragmentSequences = new DialogueLine[][]
+            {
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                new[]
+                {
+                    new DialogueLine(DialogueSpeaker.Adan, "Creo que sí... aún puedo escucharla. Espera..."),
+                    new DialogueLine(DialogueSpeaker.Mama, "Adán, querido, ¿me puedes ayudar trayendo un poco de leña?"),
+                    new DialogueLine(DialogueSpeaker.Adan, "Sí, mamá... voy enseguida."),
+                },
             },
             EventIds = new[] { "cristal_1", "hongos_2", "puente_3", "puerta_4", "plataforma_5", "cristal_6", "nucleo_7" },
             Growth = growth,
@@ -276,10 +303,11 @@ public static partial class FragmentoSceneBuilder
             }
         }
 
-        // Estatuas de jardineros en la Plaza: las primeras figuras humanas del juego.
+        // Estatuas de jardineros en la Plaza: se conserva intacta la silueta del padre y se añade la familia (madre + 4 hermanos).
         CreateStatue(level, "Estatua de la plaza A", new Vector3(-13f, 0f, -3f), 20f, materials.Ruin);
         CreateStatue(level, "Estatua de la plaza B", new Vector3(13f, 0f, 23f), -35f, materials.Ruin);
         CreateStatue(level, "Estatua del mirador", new Vector3(-7f, 6.5f, 32f), 160f, materials.Ruin);
+        CreateFamilyStatues(level, new Vector3(-10.5f, 0f, 15.5f), 140f, materials.Ruin);
 
         // Glorieta sobre la salida norte de la Plaza (los troncos del invernadero pasan por debajo).
         CreateArch(level, "Glorieta norte", new Vector3(6f, 0f, 25f), 8f, 6f, materials.StoneTop);
@@ -468,5 +496,51 @@ public static partial class FragmentoSceneBuilder
         CreateVisualPart("Brazo izquierdo", statue.transform, PrimitiveType.Capsule, new Vector3(-0.45f, 1.7f, 0.15f), new Vector3(0.16f, 0.45f, 0.16f), new Vector3(35f, 0f, 10f), stone);
         CreateVisualPart("Brazo derecho", statue.transform, PrimitiveType.Capsule, new Vector3(0.45f, 1.7f, 0.15f), new Vector3(0.16f, 0.45f, 0.16f), new Vector3(60f, 0f, -10f), stone);
         CreateVisualPart("Herramienta", statue.transform, PrimitiveType.Cube, new Vector3(0.5f, 1.9f, 0.55f), new Vector3(0.06f, 0.06f, 1.1f), Vector3.zero, stone);
+    }
+
+    // Esculturas verdes de la madre junto a los 4 hermanos (mismo estilo de piedra musgosa, solo visual sin colliders).
+    private static void CreateFamilyStatues(Transform parent, Vector3 center, float yaw, Material stone)
+    {
+        GameObject group = new GameObject("Esculturas de la familia");
+        group.transform.SetParent(parent, false);
+        group.transform.position = center;
+        group.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+
+        // Madre en el centro, postura cálida y protectora.
+        GameObject mother = new GameObject("Escultura de la madre");
+        mother.transform.SetParent(group.transform, false);
+        mother.transform.localPosition = Vector3.zero;
+        CreateVisualPart("Pedestal", mother.transform, PrimitiveType.Cylinder, new Vector3(0f, 0.25f, 0f), new Vector3(1.5f, 0.25f, 1.5f), Vector3.zero, stone);
+        CreateVisualPart("Falda", mother.transform, PrimitiveType.Cylinder, new Vector3(0f, 0.95f, 0f), new Vector3(0.75f, 0.55f, 0.65f), Vector3.zero, stone);
+        CreateVisualPart("Torso", mother.transform, PrimitiveType.Capsule, new Vector3(0f, 1.72f, 0f), new Vector3(0.48f, 0.45f, 0.36f), Vector3.zero, stone);
+        CreateVisualPart("Cabeza", mother.transform, PrimitiveType.Sphere, new Vector3(0f, 2.42f, 0.04f), Vector3.one * 0.42f, new Vector3(12f, 0f, 0f), stone);
+        CreateVisualPart("Brazo izquierdo", mother.transform, PrimitiveType.Capsule, new Vector3(-0.42f, 1.65f, 0.18f), new Vector3(0.14f, 0.38f, 0.14f), new Vector3(32f, 0f, 20f), stone);
+        CreateVisualPart("Brazo derecho", mother.transform, PrimitiveType.Capsule, new Vector3(0.42f, 1.65f, 0.18f), new Vector3(0.14f, 0.38f, 0.14f), new Vector3(32f, 0f, -20f), stone);
+
+        // Cuatro hermanos alrededor de la madre, con alturas distintas.
+        Vector3[] childOffsets =
+        {
+            new Vector3(-1.55f, 0f, 0.45f),
+            new Vector3(-0.78f, 0f, 1.05f),
+            new Vector3(0.82f, 0f, 1.02f),
+            new Vector3(1.58f, 0f, 0.42f),
+        };
+        float[] childScales = { 0.78f, 0.62f, 0.54f, 0.70f };
+        float[] childYaws = { 22f, 10f, -12f, -24f };
+
+        for (int i = 0; i < childOffsets.Length; i++)
+        {
+            float s = childScales[i];
+            GameObject sibling = new GameObject("Escultura hermano " + (i + 1));
+            sibling.transform.SetParent(group.transform, false);
+            sibling.transform.localPosition = childOffsets[i];
+            sibling.transform.localRotation = Quaternion.Euler(0f, childYaws[i], 0f);
+
+            CreateVisualPart("Pedestal", sibling.transform, PrimitiveType.Cylinder, new Vector3(0f, 0.18f, 0f), new Vector3(0.95f * s, 0.18f, 0.95f * s), Vector3.zero, stone);
+            CreateVisualPart("Cuerpo", sibling.transform, PrimitiveType.Capsule, new Vector3(0f, 0.36f + 0.85f * s, 0f), new Vector3(0.48f * s, 0.62f * s, 0.36f * s), Vector3.zero, stone);
+            CreateVisualPart("Cabeza", sibling.transform, PrimitiveType.Sphere, new Vector3(0f, 0.36f + 1.68f * s, 0f), Vector3.one * (0.42f * s), Vector3.zero, stone);
+            CreateVisualPart("Brazo izquierdo", sibling.transform, PrimitiveType.Capsule, new Vector3(-0.34f * s, 0.36f + 0.96f * s, 0.08f * s), new Vector3(0.13f * s, 0.34f * s, 0.13f * s), new Vector3(18f, 0f, 14f), stone);
+            CreateVisualPart("Brazo derecho", sibling.transform, PrimitiveType.Capsule, new Vector3(0.34f * s, 0.36f + 0.96f * s, 0.08f * s), new Vector3(0.13f * s, 0.34f * s, 0.13f * s), new Vector3(18f, 0f, -14f), stone);
+        }
     }
 }

@@ -137,6 +137,11 @@ public static partial class FragmentoSceneBuilder
         BuildThemedLevel(CreateNivel5Theme);
     }
 
+    public static void BuildNivel5FromCommandLine()
+    {
+        BuildNivel5();
+    }
+
     private static LevelTheme CreateNivel5Theme(Materials materials)
     {
         forestReal = CreateRealMaterials(new Color(0.85f, 0.95f, 0.75f), new Color(0.8f, 1f, 0.75f));
@@ -161,15 +166,50 @@ public static partial class FragmentoSceneBuilder
             },
             FragmentMessages = new[]
             {
-                "Un árbol muerto cruje y cae sobre el río: ya hay puente.",
-                "El zarzal de la muralla se hunde y las luciérnagas marcan el sendero.",
-                "Lianas trepan por el barranco. Camina contra ellas para subir.",
-                "El arroyo de la meseta se seca: se puede cruzar por el cauce.",
-                "El gran árbol hueco se abre.",
-                "Las raíces del gran árbol forman una escalera hacia el claro alto.",
-                "El Núcleo de la Realidad vuelve a brillar.",
+                "En casa aprendí a caminar sin hacer ruido... cualquier paso en falso lo hacía estallar.",
+                "¡No sirves para nada! ¡Ni siquiera puedes hacer esto bien!",
+                "Cuando levantaba la mano, yo solo cerraba los ojos... o me metía en medio para que no la tocara a ella.",
+                "¡Cállate de una vez! ¡En esta casa se hace lo que yo diga!",
+                "A veces solo querías esconderte en un rincón donde no te alcanzara.",
+                "Hasta que una noche los gritos pararon... y el silencio se sintió igual de frío.",
+                "Se fue... finalmente se fue, Adán.",
+            },
+            FragmentSpeakers = new[]
+            {
+                DialogueSpeaker.Adan,
+                DialogueSpeaker.Padre,
+                DialogueSpeaker.Adan,
+                DialogueSpeaker.Padre,
+                DialogueSpeaker.Conciencia,
+                DialogueSpeaker.Adan,
+                DialogueSpeaker.Mama,
+            },
+            FragmentSequences = new[]
+            {
+                null,
+                new[]
+                {
+                    new DialogueLine(DialogueSpeaker.Padre, "¡No sirves para nada! ¡Ni siquiera puedes hacer esto bien!"),
+                    new DialogueLine(DialogueSpeaker.Conciencia, "Sus gritos todavía duelen, pero el camino se abre. Sigue."),
+                },
+                null,
+                new[]
+                {
+                    new DialogueLine(DialogueSpeaker.Padre, "¡Cállate de una vez! ¡En esta casa se hace lo que yo diga!"),
+                    new DialogueLine(DialogueSpeaker.Adan, "Todavía lo siento en el pecho cada vez que alguien levanta la voz."),
+                },
+                null,
+                null,
+                new[]
+                {
+                    new DialogueLine(DialogueSpeaker.Mama, "Se fue... finalmente se fue, Adán."),
+                    new DialogueLine(DialogueSpeaker.Mama, "¿Qué vamos a hacer ahora?"),
+                    new DialogueLine(DialogueSpeaker.Adan, "Tranquila, mamá... yo voy a cuidar de todos."),
+                },
             },
             EventIds = new[] { "arbol_1", "zarzal_2", "lianas_3", "arroyo_4", "tronco_5", "raices_6", "nucleo_7" },
+            EndTitle = "La Sombra",
+            EndSubtitle = "La sombra se quedó viviendo contigo.",
             Growth = forestReal.Bark,
             Accent = forestReal.Flame,
             Background = new Color(0.42f, 0.32f, 0.34f),
@@ -403,8 +443,9 @@ public static partial class FragmentoSceneBuilder
         }
         GameObject stairs = CreateStepChain("Escalera de raices", "raices_6", real.Bark, new Vector3(3.2f, 0.5f, 2.2f), steps);
 
-        // 7. Núcleo y portal en el claro alto.
+        // 7. Núcleo y portal en el claro alto + escultura de la madre llorando a un costado.
         GameObject core = CreateCoreAndPortal(materials, CoreOffset(new Vector3(ForestMesa.x, mesaTop, ForestMesa.y)));
+        CreateCryingMotherStatue(level, new Vector3(ForestMesa.x - 6.5f, mesaTop, ForestMesa.y - 3.5f), real);
 
         // El árbol se construye de pie y cae hacia el norte: la cámara encuadra dónde queda tumbado.
         ConfigureEvent(deadTree, trunk.transform, real.Flame, new Bounds(treeBase + new Vector3(0f, 2f, 8.25f), new Vector3(3f, 5f, 17f)));
@@ -505,6 +546,53 @@ public static partial class FragmentoSceneBuilder
         // ================= AMBIENTE =================
         CreateMotes("Luciernagas", level, new Vector3(0f, 4f, 60f), new Vector3(120f, 7f, 180f), materials.Star, new Color(2f, 2.2f, 0.8f, 0.9f), 350, 40f, 0.11f, 0.01f);
         CreateMotes("Niebla baja", level, new Vector3(0f, 0f, 86f), new Vector3(140f, 2f, 30f), materials.Star, new Color(1.1f, 1f, 1.1f, 0.12f), 90, 8f, 6f, 0f);
+    }
+
+    // Escultura de piedra de la madre arrodillada y llorando (manos cubriendo el rostro) en el claro alto.
+    // Solo visual (cero colliders) para acompañar el recuerdo final sin bloquear el paso al núcleo ni al portal.
+    private static void CreateCryingMotherStatue(Transform parent, Vector3 ground, RealMaterials real)
+    {
+        GameObject root = new GameObject("Escultura de la madre llorando");
+        root.transform.SetParent(parent, false);
+        root.transform.position = ground;
+        root.transform.rotation = Quaternion.Euler(0f, 55f, 0f);
+
+        Material stone = real.StoneWall;
+        Material rock = real.Rock;
+
+        // Pedestal bajo y manto arrodillado.
+        CreateVisualPart("Base", root.transform, PrimitiveType.Cylinder, new Vector3(0f, 0.12f, 0f), new Vector3(1.55f, 0.12f, 1.55f), Vector3.zero, rock);
+        CreateVisualPart("Falda arrodillada", root.transform, PrimitiveType.Cylinder, new Vector3(0f, 0.48f, -0.05f), new Vector3(0.95f, 0.36f, 0.88f), new Vector3(12f, 0f, 0f), stone);
+        CreateVisualPart("Rodilla izquierda", root.transform, PrimitiveType.Sphere, new Vector3(-0.24f, 0.36f, 0.34f), new Vector3(0.32f, 0.28f, 0.42f), Vector3.zero, stone);
+        CreateVisualPart("Rodilla derecha", root.transform, PrimitiveType.Sphere, new Vector3(0.24f, 0.36f, 0.34f), new Vector3(0.32f, 0.28f, 0.42f), Vector3.zero, stone);
+
+        // Torso inclinado hacia adelante en gesto de llanto y manto sobre los hombros.
+        CreateVisualPart("Torso", root.transform, PrimitiveType.Capsule, new Vector3(0f, 1.05f, 0.08f), new Vector3(0.54f, 0.46f, 0.44f), new Vector3(32f, 0f, 0f), stone);
+        CreateVisualPart("Hombros", root.transform, PrimitiveType.Sphere, new Vector3(0f, 1.36f, 0.26f), new Vector3(0.62f, 0.28f, 0.38f), new Vector3(20f, 0f, 0f), stone);
+        CreateVisualPart("Manto trasero", root.transform, PrimitiveType.Capsule, new Vector3(0f, 0.92f, -0.18f), new Vector3(0.68f, 0.56f, 0.34f), new Vector3(26f, 0f, 0f), rock);
+
+        // Cabeza agachada y cabello cayendo hacia adelante.
+        CreateVisualPart("Cabeza", root.transform, PrimitiveType.Sphere, new Vector3(0f, 1.48f, 0.42f), new Vector3(0.34f, 0.36f, 0.34f), new Vector3(28f, 0f, 0f), stone);
+        CreateVisualPart("Cabello", root.transform, PrimitiveType.Sphere, new Vector3(0f, 1.54f, 0.34f), new Vector3(0.38f, 0.34f, 0.38f), new Vector3(22f, 0f, 0f), rock);
+
+        // Brazos flexionados y manos cubriendo el rostro.
+        CreateVisualPart("Brazo izquierdo", root.transform, PrimitiveType.Capsule, new Vector3(-0.28f, 1.18f, 0.36f), new Vector3(0.14f, 0.26f, 0.14f), new Vector3(42f, 0f, -18f), stone);
+        CreateVisualPart("Brazo derecho", root.transform, PrimitiveType.Capsule, new Vector3(0.28f, 1.18f, 0.36f), new Vector3(0.14f, 0.26f, 0.14f), new Vector3(42f, 0f, 18f), stone);
+        CreateVisualPart("Antebrazo izquierdo", root.transform, PrimitiveType.Capsule, new Vector3(-0.16f, 1.35f, 0.52f), new Vector3(0.12f, 0.22f, 0.12f), new Vector3(-28f, 0f, 24f), stone);
+        CreateVisualPart("Antebrazo derecho", root.transform, PrimitiveType.Capsule, new Vector3(0.16f, 1.35f, 0.52f), new Vector3(0.12f, 0.22f, 0.12f), new Vector3(-28f, 0f, -24f), stone);
+        CreateVisualPart("Mano izquierda", root.transform, PrimitiveType.Sphere, new Vector3(-0.08f, 1.44f, 0.56f), new Vector3(0.13f, 0.15f, 0.11f), Vector3.zero, stone);
+        CreateVisualPart("Mano derecha", root.transform, PrimitiveType.Sphere, new Vector3(0.08f, 1.44f, 0.56f), new Vector3(0.13f, 0.15f, 0.11f), Vector3.zero, stone);
+
+        // Luz tenue y fría para que la silueta se distinga en el claro alto al atardecer.
+        GameObject lightObject = new GameObject("Luz de la escultura");
+        lightObject.transform.SetParent(root.transform, false);
+        lightObject.transform.localPosition = new Vector3(0f, 2.2f, 0.7f);
+        Light glow = lightObject.AddComponent<Light>();
+        glow.type = LightType.Point;
+        glow.color = new Color(0.85f, 0.88f, 1f);
+        glow.range = 6.5f;
+        glow.intensity = 2.2f;
+        glow.shadows = LightShadows.None;
     }
 
     // Antorcha de madera clavada en el suelo: palo, cuenco, llama que parpadea y luz anaranjada que se ve de lejos.

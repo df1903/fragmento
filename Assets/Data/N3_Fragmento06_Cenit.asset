@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 6
   displayName: "Fragmento del C\xE9nit"
-  message: "Columnas de m\xE1rmol ascienden hacia la c\xFApula."
+  message: "So\xF1ar con alcanzar las estrellas siempre te dio esa fortaleza. Sigue
+    subiendo."
   eventId: cristal_6
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

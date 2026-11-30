@@ -14,6 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 3
   displayName: Fragmento de la Liana
-  message: Lianas trepan por el barranco. Camina contra ellas para subir.
+  speaker: 2
+  message: "Cuando levantaba la mano, yo solo cerraba los ojos... o me met\xEDa en
+    medio para que no la tocara a ella."
+  sequenceLines: []
   eventId: lianas_3
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

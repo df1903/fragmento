@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 5
   displayName: Fragmento del Cauce
-  message: 'Otro puente se enciende entre la bruma: tus sentidos buscan reconectarse.'
+  speaker: 0
+  message: "Otro puente. Imagino que ya lo est\xE1s recordando."
+  sequenceLines: []
   eventId: puente_5
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

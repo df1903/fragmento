@@ -14,6 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 4
   displayName: Fragmento de la Antena
-  message: Otro cable cruza la avenida hacia la azotea del este.
+  speaker: 2
+  message: "Odiaba esas miradas. Sent\xEDa que todos me juzgaban, como si tuviera
+    una luz encima se\xF1alando cada error."
+  sequenceLines: []
   eventId: tirolina_4
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

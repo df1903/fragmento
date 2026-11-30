@@ -1,8 +1,32 @@
 using UnityEngine;
 
+/// <summary>Hablante de una línea de diálogo en fragmentos (permite diferenciar voz y etiqueta visual).</summary>
+public enum DialogueSpeaker
+{
+    Default,
+    Conciencia,
+    Adan,
+    Mama,
+    Padre,
+}
+
+/// <summary>Línea individual dentro de un diálogo secuencial de fragmento.</summary>
+[System.Serializable]
+public struct DialogueLine
+{
+    public DialogueSpeaker speaker;
+    [TextArea] public string text;
+
+    public DialogueLine(DialogueSpeaker speaker, string text)
+    {
+        this.speaker = speaker;
+        this.text = text;
+    }
+}
+
 /// <summary>
 /// QUÉ HACE
-///   Guarda los datos de un fragmento (número, nombre, mensaje, evento que dispara, color)
+///   Guarda los datos de un fragmento (número, nombre, mensaje, hablante, secuencia opcional, evento que dispara, color)
 ///   en un archivo del proyecto (ScriptableObject), no dentro del código.
 ///
 /// POR QUÉ EXISTE
@@ -23,8 +47,14 @@ public class FragmentData : ScriptableObject
     [Tooltip("Nombre que se muestra al jugador.")]
     [SerializeField] private string displayName = "Fragmento";
 
+    [Tooltip("Hablante principal del mensaje (Default = sin etiqueta).")]
+    [SerializeField] private DialogueSpeaker speaker = DialogueSpeaker.Default;
+
     [Tooltip("Texto corto que aparece en pantalla al absorberlo.")]
     [SerializeField, TextArea] private string message = "";
+
+    [Tooltip("Opcional: si tiene líneas, se reproducen en secuencia con pausa natural en lugar de un único mensaje.")]
+    [SerializeField] private DialogueLine[] sequenceLines = new DialogueLine[0];
 
     [Tooltip("Id del evento de mundo que se dispara. Debe coincidir con el Event Id de un WorldEventBase de la escena.")]
     [SerializeField] private string eventId = "";
@@ -34,7 +64,10 @@ public class FragmentData : ScriptableObject
 
     public int Id => id;
     public string DisplayName => displayName;
+    public DialogueSpeaker Speaker => speaker;
     public string Message => message;
+    public DialogueLine[] SequenceLines => sequenceLines;
+    public bool HasSequence => sequenceLines != null && sequenceLines.Length > 0;
     public string EventId => eventId;
     public Color Color => color;
 }

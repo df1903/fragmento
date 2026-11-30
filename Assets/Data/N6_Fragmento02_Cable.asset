@@ -14,6 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 2
   displayName: Fragmento del Cable
-  message: "Se tensa un cable entre las azoteas. Ac\xE9rcate al poste para colgarte."
+  speaker: 1
+  message: "La ciudad siempre segu\xEDa un ritmo inalcanzable. Siempre sentiste que
+    ibas colgado de un hilo tratando de seguirle el ritmo."
+  sequenceLines: []
   eventId: tirolina_2
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

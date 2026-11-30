@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 1
   displayName: Fragmento de la Semilla
-  message: "Ad\xE1n... ese es tu nombre. El campo donde creciste brota entre la bruma."
+  speaker: 2
+  message: Recuerdo estos campos... recuerdo el olor de la hierba.
+  sequenceLines: []
   eventId: cristal_1
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

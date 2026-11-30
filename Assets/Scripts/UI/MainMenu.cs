@@ -21,7 +21,7 @@ public class MainMenu : MonoBehaviour
 {
     [SerializeField] private Button playButton;
     [SerializeField] private Button quitButton;
-    [SerializeField] private string firstLevel = "Nivel01_Santuario";
+    [SerializeField] private string firstLevel = "Intro_Nivel01";
 
     public string FirstLevel => firstLevel;
 

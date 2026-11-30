@@ -14,6 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 7
   displayName: "Fragmento del N\xFAcleo"
-  message: "El N\xFAcleo de la Realidad vuelve a brillar sobre la ciudad."
+  speaker: 1
+  message: Subiste tan alto cargando con todo... que casi te olvidas de ti mismo.
+  sequenceLines:
+  - speaker: 1
+    text: Subiste tan alto cargando con todo... que casi te olvidas de ti mismo.
+  - speaker: 2
+    text: "Solo quer\xEDa volver a un lugar donde pudiera respirar."
   eventId: nucleo_7
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

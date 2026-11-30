@@ -14,6 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 2
   displayName: Fragmento del Zarzal
-  message: "El zarzal de la muralla se hunde y las luci\xE9rnagas marcan el sendero."
+  speaker: 4
+  message: "\xA1No sirves para nada! \xA1Ni siquiera puedes hacer esto bien!"
+  sequenceLines:
+  - speaker: 4
+    text: "\xA1No sirves para nada! \xA1Ni siquiera puedes hacer esto bien!"
+  - speaker: 1
+    text: "Sus gritos todav\xEDa duelen, pero el camino se abre. Sigue."
   eventId: zarzal_2
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

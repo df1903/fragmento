@@ -14,6 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 5
   displayName: "Fragmento de la Gr\xFAa"
-  message: "La gr\xFAa gira su brazo hacia la torre."
+  speaker: 1
+  message: "Viv\xEDas rodeado de gente, pero nunca estuviste tan solo. Sab\xEDas
+    que no pertenec\xEDas a este lugar."
+  sequenceLines: []
   eventId: grua_5
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

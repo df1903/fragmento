@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 5
   displayName: "Fragmento de la \xD3rbita"
-  message: "La compuerta de sombras se hunde: el fondo de la terraza est\xE1 libre."
+  message: Como esas noches en las que mirabas al horizonte buscando la fuerza que
+    te faltaba.
   eventId: puerta_5
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

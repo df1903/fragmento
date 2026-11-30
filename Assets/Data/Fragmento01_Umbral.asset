@@ -14,7 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 1
   displayName: Fragmento del Umbral
-  message: "Un primer latido rompe el silencio y tiende un puente de luz sobre el
-    vac\xEDo."
+  speaker: 0
+  message: "Muy bien. \xBFVes ese puente? Sube hacia \xE9l. Cada vez que tomes un
+    fragmento, podr\xE1s pasar a la siguiente isla."
+  sequenceLines: []
   eventId: puente_1
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

@@ -57,7 +57,7 @@ public static partial class FragmentoSceneBuilder
             case ScenePath:
                 return new LevelPresentation
                 {
-                    ThemeName = "Neón", LevelTitle = "El Despertar del Silencio", LevelNumber = 1, Represents = "Un primer destello de conciencia tras el impacto. Todavía no recuerdas nada.", Mood = "Respira. El vacío también sabe esperar.",
+                    ThemeName = "Neón", LevelTitle = "El Despertar del Silencio", LevelNumber = 1, Mood = "Respira. El vacío también sabe esperar.",
                     Overlay = new Color(0.01f, 0.015f, 0.05f, 0.86f), Panel = new Color(0.02f, 0.04f, 0.09f, 0.92f),
                     Accent = new Color(0.35f, 0.95f, 1f), Text = new Color(0.85f, 0.97f, 1f),
                     Ambience = AmbienceMode.Neon, AmbienceTint = new Color(0.4f, 0.95f, 1f, 0.8f), AmbienceCount = 40, Neon = true,
@@ -67,7 +67,7 @@ public static partial class FragmentoSceneBuilder
             case Nivel02ScenePath:
                 return new LevelPresentation
                 {
-                    ThemeName = "Cristal", LevelTitle = "El Primer Eco", LevelNumber = 2, Represents = "Atrapado en la penumbra, empiezas a entender dónde estás.", Mood = "La melodía sigue sonando en la penumbra.",
+                    ThemeName = "Cristal", LevelTitle = "El Primer Eco", LevelNumber = 2, Mood = "La melodía sigue sonando en la penumbra.",
                     Overlay = new Color(0.01f, 0.04f, 0.05f, 0.86f), Panel = new Color(0.02f, 0.07f, 0.08f, 0.92f),
                     Accent = new Color(0.3f, 0.85f, 0.85f), Text = new Color(0.82f, 0.96f, 0.95f),
                     Ambience = AmbienceMode.Motas, AmbienceTint = new Color(0.5f, 1f, 0.95f, 0.7f), AmbienceCount = 45,
@@ -77,7 +77,7 @@ public static partial class FragmentoSceneBuilder
             case Nivel03ScenePath:
                 return new LevelPresentation
                 {
-                    ThemeName = "Estrellas", LevelTitle = "Susurros en el Aire", LevelNumber = 3, Represents = "El anhelo de las estrellas, el único refugio de un niño que no tuvo infancia.", Mood = "Las estrellas pueden esperarte un momento.",
+                    ThemeName = "Estrellas", LevelTitle = "La Noche Serena", LevelNumber = 3, Mood = "Las estrellas pueden esperarte un momento.",
                     Overlay = new Color(0.01f, 0.01f, 0.04f, 0.88f), Panel = new Color(0.03f, 0.03f, 0.09f, 0.92f),
                     Accent = new Color(0.75f, 0.8f, 1f), Text = new Color(0.9f, 0.92f, 1f),
                     Ambience = AmbienceMode.Estrellas, AmbienceTint = new Color(0.9f, 0.92f, 1f, 0.9f), AmbienceCount = 90,
@@ -87,7 +87,7 @@ public static partial class FragmentoSceneBuilder
             case Nivel04ScenePath:
                 return new LevelPresentation
                 {
-                    ThemeName = "Granja", LevelTitle = "Las Raíces de la Granja", LevelNumber = 4, Represents = "El campo, el río, la madre y los cuatro hermanos: el origen de Adán.", Mood = "El río sigue corriendo mientras descansas.",
+                    ThemeName = "Granja", LevelTitle = "Las Raíces", LevelNumber = 4, Mood = "El río sigue corriendo mientras descansas.",
                     Overlay = new Color(0.04f, 0.05f, 0.02f, 0.82f), Panel = new Color(0.09f, 0.1f, 0.05f, 0.92f),
                     Accent = new Color(0.95f, 0.82f, 0.45f), Text = new Color(0.98f, 0.95f, 0.85f),
                     Ambience = AmbienceMode.Luciernagas, AmbienceTint = new Color(1f, 0.9f, 0.5f, 0.9f), AmbienceCount = 35,
@@ -97,7 +97,7 @@ public static partial class FragmentoSceneBuilder
             case Nivel05ScenePath:
                 return new LevelPresentation
                 {
-                    ThemeName = "Bosque", LevelTitle = "La Sombra del Padre", LevelNumber = 5, Represents = "El miedo que lo perseguía en casa, y el día en que su padre se fue.", Mood = "Aquí las sombras no te alcanzan.",
+                    ThemeName = "Bosque", LevelTitle = "La Sombra", LevelNumber = 5, Mood = "Aquí las sombras no te alcanzan.",
                     Overlay = new Color(0.01f, 0.03f, 0.015f, 0.88f), Panel = new Color(0.03f, 0.05f, 0.035f, 0.94f),
                     Accent = new Color(0.9f, 0.28f, 0.22f), Text = new Color(0.85f, 0.9f, 0.85f),
                     Ambience = AmbienceMode.Luciernagas, AmbienceTint = new Color(0.75f, 1f, 0.45f, 0.8f), AmbienceCount = 30,
@@ -107,7 +107,7 @@ public static partial class FragmentoSceneBuilder
             case Nivel06ScenePath:
                 return new LevelPresentation
                 {
-                    ThemeName = "Asfalto", LevelTitle = "La Mirada del Asfalto", LevelNumber = 6, Represents = "La ciudad a la que llegó buscando un futuro, y que solo supo juzgarlo.", Mood = "Por un momento, nadie te mira.",
+                    ThemeName = "Asfalto", LevelTitle = "Bajo las Luces", LevelNumber = 6, Mood = "Por un momento, nadie te mira.",
                     Overlay = new Color(0.03f, 0.03f, 0.035f, 0.9f), Panel = new Color(0.07f, 0.07f, 0.08f, 0.95f),
                     Accent = new Color(1f, 0.78f, 0.35f), Text = new Color(0.92f, 0.9f, 0.86f),
                     Ambience = AmbienceMode.Barrido, AmbienceTint = new Color(1f, 0.9f, 0.6f, 0.6f), AmbienceCount = 1,
@@ -117,7 +117,7 @@ public static partial class FragmentoSceneBuilder
             case Nivel07ScenePath:
                 return new LevelPresentation
                 {
-                    ThemeName = "Lluvia", LevelTitle = "Murmullos en el Pueblo", LevelNumber = 7, Represents = "La muerte de su madre y la despedida que nunca pudo darle.", Mood = "Llueve. Puedes quedarte un poco más con ella.",
+                    ThemeName = "Lluvia", LevelTitle = "Murmullos en el Pueblo", LevelNumber = 7, Mood = "Llueve. Puedes quedarte un poco más con ella.",
                     Overlay = new Color(0.05f, 0.06f, 0.08f, 0.9f), Panel = new Color(0.08f, 0.09f, 0.11f, 0.95f),
                     Accent = new Color(0.62f, 0.68f, 0.76f), Text = new Color(0.8f, 0.83f, 0.88f),
                     Ambience = AmbienceMode.Lluvia, AmbienceTint = new Color(0.7f, 0.78f, 0.9f, 0.45f), AmbienceCount = 90,
@@ -127,7 +127,7 @@ public static partial class FragmentoSceneBuilder
             case Nivel08ScenePath:
                 return new LevelPresentation
                 {
-                    ThemeName = "Hogar", LevelTitle = "La Casa Anhelada y el Patio", LevelNumber = 8, Represents = "El hogar cálido y la infancia que siempre soñó.", Mood = "La casa te guarda el sitio.",
+                    ThemeName = "Hogar", LevelTitle = "La Casa Anhelada y el Patio", LevelNumber = 8, Mood = "La casa te guarda el sitio.",
                     Overlay = new Color(0.18f, 0.1f, 0.12f, 0.8f), Panel = new Color(0.3f, 0.17f, 0.2f, 0.92f),
                     Accent = new Color(1f, 0.8f, 0.55f), Text = new Color(1f, 0.95f, 0.9f),
                     Ambience = AmbienceMode.Motas, AmbienceTint = new Color(1f, 0.9f, 0.7f, 0.8f), AmbienceCount = 40,
@@ -137,7 +137,7 @@ public static partial class FragmentoSceneBuilder
             case Nivel09ScenePath:
                 return new LevelPresentation
                 {
-                    ThemeName = "Salto", LevelTitle = "El Salto de Fe", LevelNumber = 9, Represents = "El edificio del que cayó. Sube una última vez.", Mood = "Todavía estás aquí.",
+                    ThemeName = "Salto", LevelTitle = "El Salto de Fe", LevelNumber = 9, Mood = "Todavía estás aquí.",
                     Overlay = new Color(0.1f, 0.07f, 0.13f, 0.85f), Panel = new Color(0.16f, 0.11f, 0.2f, 0.92f),
                     Accent = new Color(1f, 0.93f, 0.8f), Text = new Color(1f, 0.97f, 0.94f),
                     Ambience = AmbienceMode.Motas, AmbienceTint = new Color(1f, 0.97f, 0.9f, 0.85f), AmbienceCount = 50,
@@ -219,13 +219,13 @@ public static partial class FragmentoSceneBuilder
         ambienceObject.AddComponent<PauseAmbience>().Setup(theme.Ambience, theme.AmbienceTint, theme.AmbienceCount, null);
 
         TextMeshProUGUI number = CreateText("Numero", cardObject.transform, font, 34f, TextAlignmentOptions.Center);
-        SetRect(number.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 150f), new Vector2(1600f, 60f));
+        SetRect(number.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 110f), new Vector2(1600f, 60f));
         number.text = "NIVEL " + theme.LevelNumber;
         number.characterSpacing = 20f;
         number.color = theme.Accent;
 
         TextMeshProUGUI title = CreateText("Titulo", cardObject.transform, font, 96f, TextAlignmentOptions.Center);
-        SetRect(title.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 60f), new Vector2(1700f, 130f));
+        SetRect(title.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 20f), new Vector2(1700f, 130f));
         title.text = theme.LevelTitle;
         title.fontStyle = FontStyles.Bold;
         title.color = theme.Text;
@@ -236,18 +236,10 @@ public static partial class FragmentoSceneBuilder
 
         GameObject line = new GameObject("Linea", typeof(RectTransform), typeof(Image));
         line.transform.SetParent(cardObject.transform, false);
-        SetRect(line.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -10f), new Vector2(420f, 3f));
+        SetRect(line.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -50f), new Vector2(420f, 3f));
         Image lineImage = line.GetComponent<Image>();
         lineImage.color = theme.Accent;
         lineImage.raycastTarget = false;
-
-        TextMeshProUGUI represents = CreateText("Representa", cardObject.transform, font, 38f, TextAlignmentOptions.Center);
-        SetRect(represents.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -85f), new Vector2(1400f, 120f));
-        represents.text = theme.Represents;
-        represents.fontStyle = FontStyles.Italic;
-        Color soft = theme.Text;
-        soft.a = 0.85f;
-        represents.color = soft;
 
         GameObject hintObject = new GameObject("Continuar", typeof(RectTransform), typeof(CanvasGroup));
         hintObject.transform.SetParent(cardObject.transform, false);
@@ -707,7 +699,7 @@ public static partial class FragmentoSceneBuilder
         hint.text = "Ratón, flechas o mando  ·  Enter para elegir";
         hint.color = new Color(MenuText.r, MenuText.g, MenuText.b, 0.5f);
 
-        canvasObject.AddComponent<MainMenu>().Setup(play, quit, System.IO.Path.GetFileNameWithoutExtension(ScenePath));
+        canvasObject.AddComponent<MainMenu>().Setup(play, quit, System.IO.Path.GetFileNameWithoutExtension(IntroNivel01ScenePath));
         canvasObject.AddComponent<MenuIntro>().Setup(
             new[] { titleGroup, lineGroup, subtitleGroup, buttonsGroup, hintGroup },
             new[] { 0.4f, 1.1f, 1.4f, 1.9f, 2.6f },

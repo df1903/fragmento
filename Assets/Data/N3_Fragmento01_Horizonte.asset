@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 1
   displayName: Fragmento del Horizonte
-  message: "Del abismo se alzan columnas: un camino de m\xE1rmol sube a la terraza."
+  message: "Sube... vuelve a esos inicios, cuando la vida todav\xEDa era tranquila."
   eventId: cristal_1
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

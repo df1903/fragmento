@@ -83,19 +83,19 @@ public static partial class FragmentoSceneBuilder
         FragmentData[] fragments =
         {
             CreateFragmentData(1, "Fragmento01_Umbral", "Fragmento del Umbral",
-                "Un primer latido rompe el silencio y tiende un puente de luz sobre el vacío.", "puente_1", new Color(1f, 0.75f, 0.25f)),
+                "Muy bien. ¿Ves ese puente? Sube hacia él. Cada vez que tomes un fragmento, podrás pasar a la siguiente isla.", "puente_1", new Color(1f, 0.75f, 0.25f)),
             CreateFragmentData(2, "Fragmento02_Piedra", "Fragmento de la Piedra",
-                "El eco del impacto aún tiembla; la piedra dispersa se ordena para dejarte subir.", "escalera_2", new Color(1f, 0.75f, 0.25f)),
+                "Esa piedra se está ordenando para que subas. Sigue.", "escalera_2", new Color(1f, 0.75f, 0.25f)),
             CreateFragmentData(3, "Fragmento03_Pulso", "Fragmento del Pulso",
-                "Tu pulso vuelve despacio: algo dormido en la penumbra empieza a moverse.", "plataforma_3", new Color(1f, 0.75f, 0.25f)),
+                "Algo empieza a moverse... Ve, no tengas miedo.", "plataforma_3", new Color(1f, 0.75f, 0.25f)),
             CreateFragmentData(4, "Fragmento04_Sombra", "Fragmento de la Sombra",
-                "El bloqueo cede ante tu presencia. Todavía hay camino más allá del miedo.", "puerta_4", new Color(1f, 0.75f, 0.25f)),
+                "Sigue avanzando...", "puerta_4", new Color(1f, 0.75f, 0.25f)),
             CreateFragmentData(5, "Fragmento05_Cauce", "Fragmento del Cauce",
-                "Otro puente se enciende entre la bruma: tus sentidos buscan reconectarse.", "puente_5", new Color(1f, 0.75f, 0.25f)),
+                "Otro puente. Imagino que ya lo estás recordando.", "puente_5", new Color(1f, 0.75f, 0.25f)),
             CreateFragmentData(6, "Fragmento06_Giro", "Fragmento del Giro",
-                "Los pensamientos fragmentados se alinean; ya puedes ascender hacia la claridad.", "plataformas_6", new Color(1f, 0.75f, 0.25f)),
+                "Ya todo está más claro... Ese fue otro.", "plataformas_6", new Color(1f, 0.75f, 0.25f)),
             CreateFragmentData(7, "Fragmento07_Nucleo", "Fragmento del Núcleo",
-                "El primer destello de conciencia despierta en medio del silencio.", "nucleo_7", new Color(1f, 0.75f, 0.25f)),
+                "Muy bien, estás mejor. Creo que esto va a tardar, pero lo hiciste muy bien. Solo sigue avanzando, pronto sabrás qué está pasando.", "nucleo_7", new Color(1f, 0.75f, 0.25f)),
         };
         GameObject kaelPrefab = CreateKaelPrefab(materials);
         GameObject fragmentPrefab = CreateFragmentPrefab(materials.Fragment);
@@ -159,6 +159,13 @@ public static partial class FragmentoSceneBuilder
     {
         BuildNivel8();
         BuildNivel9();
+    }
+
+    /// <summary>Punto de entrada para regenerar por consola los niveles 2 y 3 (Fase 4A).</summary>
+    public static void BuildLevels2And3FromCommandLine()
+    {
+        BuildNivel2();
+        BuildNivel3();
     }
 
     // ------------------------------------------------------------------ Materiales
@@ -313,7 +320,8 @@ public static partial class FragmentoSceneBuilder
 
     // ------------------------------------------------------------------ Datos
 
-    private static FragmentData CreateFragmentData(int id, string fileName, string displayName, string message, string eventId, Color color)
+    private static FragmentData CreateFragmentData(int id, string fileName, string displayName, string message, string eventId, Color color,
+        DialogueSpeaker speaker = DialogueSpeaker.Default, DialogueLine[] sequenceLines = null)
     {
         string path = DataFolder + "/" + fileName + ".asset";
         FragmentData data = AssetDatabase.LoadAssetAtPath<FragmentData>(path);
@@ -326,7 +334,21 @@ public static partial class FragmentoSceneBuilder
         SerializedObject serialized = new SerializedObject(data);
         Property(serialized, "id").intValue = id;
         Property(serialized, "displayName").stringValue = displayName;
+        Property(serialized, "speaker").enumValueIndex = (int)speaker;
         Property(serialized, "message").stringValue = message;
+
+        SerializedProperty seqProp = Property(serialized, "sequenceLines");
+        seqProp.arraySize = sequenceLines != null ? sequenceLines.Length : 0;
+        if (sequenceLines != null)
+        {
+            for (int i = 0; i < sequenceLines.Length; i++)
+            {
+                SerializedProperty element = seqProp.GetArrayElementAtIndex(i);
+                element.FindPropertyRelative("speaker").enumValueIndex = (int)sequenceLines[i].speaker;
+                element.FindPropertyRelative("text").stringValue = sequenceLines[i].text;
+            }
+        }
+
         Property(serialized, "eventId").stringValue = eventId;
         Property(serialized, "color").colorValue = color;
         serialized.ApplyModifiedPropertiesWithoutUndo();
@@ -671,10 +693,18 @@ public static partial class FragmentoSceneBuilder
         managers.AddComponent<LivesManager>();
 
         new GameObject("Pistas del nivel").AddComponent<LevelHint>().Setup(
-            "Respira... Escucha el vacío. El viaje para recordar comienza aquí.");
+            "Tienes que recolectar los fragmentos. Sí, eso brillante que ves ahí.",
+            "Otra cosa... ten cuidado con ellos. Te atacan. No dejes que te atrapen.");
 
-        CreateHud(Nivel02ScenePath, 7);
+        CreateHud(Nivel02ScenePath, 7, useTypewriterBlip: true);
         AddLevelPresentation(ScenePath); // pausa con su tema y música (FragmentoSceneBuilder.Menus.cs)
+
+        // En el Nivel 1 los diálogos usan únicamente el blip estilo Undertale, sin voz grabada.
+        GameObject level1Voices = GameObject.Find("Voces");
+        if (level1Voices != null)
+        {
+            Object.DestroyImmediate(level1Voices);
+        }
 
         EditorSceneManager.SaveScene(scene, ScenePath);
         RegisterScenesInBuildSettings();
@@ -1405,10 +1435,12 @@ public static partial class FragmentoSceneBuilder
         string[] paths =
         {
             MenuScenePath, // lo primero que se ve al abrir el juego
+            IntroNivel01ScenePath,
             ScenePath,
             Nivel02ScenePath,
             Nivel03ScenePath,
             Nivel04ScenePath,
+            IntroNivel05ScenePath,
             Nivel05ScenePath,
             Nivel06ScenePath,
             Nivel07ScenePath,
@@ -1427,7 +1459,7 @@ public static partial class FragmentoSceneBuilder
     }
 
     // nextScene: ruta de la escena a la que lleva el portal (vacío = ninguna). totalFragments: solo para el texto inicial.
-    private static void CreateHud(string nextScene, int totalFragments)
+    private static void CreateHud(string nextScene, int totalFragments, bool useTypewriterBlip = false, string endTitle = "", string endSubtitle = "")
     {
         TMP_FontAsset font = TMP_Settings.defaultFontAsset;
         if (font == null)
@@ -1478,6 +1510,7 @@ public static partial class FragmentoSceneBuilder
         Property(serialized, "attemptsText").objectReferenceValue = attempts;
         Property(serialized, "messageText").objectReferenceValue = message;
         Property(serialized, "messageGroup").objectReferenceValue = messageGroup;
+        Property(serialized, "useTypewriterBlip").boolValue = useTypewriterBlip;
         serialized.ApplyModifiedPropertiesWithoutUndo();
 
         // Destello final: blanco a pantalla completa al cruzar el portal; al quedar todo blanco carga el siguiente
@@ -1490,8 +1523,25 @@ public static partial class FragmentoSceneBuilder
         whiteImage.raycastTarget = false;
         CanvasGroup panelGroup = panelObject.GetComponent<CanvasGroup>();
 
+        TextMeshProUGUI endTitleText = null;
+        TextMeshProUGUI endSubtitleText = null;
+        if (!string.IsNullOrEmpty(endTitle) || !string.IsNullOrEmpty(endSubtitle))
+        {
+            endTitleText = CreateText("Titulo cierre", panelObject.transform, font, 72f, TextAlignmentOptions.Center);
+            SetRect(endTitleText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 45f), new Vector2(1500f, 110f));
+            endTitleText.color = new Color(0.16f, 0.18f, 0.24f, 1f);
+            endTitleText.fontStyle = FontStyles.Bold;
+            endTitleText.text = endTitle;
+
+            endSubtitleText = CreateText("Subtitulo cierre", panelObject.transform, font, 38f, TextAlignmentOptions.Center);
+            SetRect(endSubtitleText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -45f), new Vector2(1400f, 120f));
+            endSubtitleText.color = new Color(0.28f, 0.30f, 0.36f, 0.95f);
+            endSubtitleText.fontStyle = FontStyles.Italic;
+            endSubtitleText.text = endSubtitle;
+        }
+
         EndScreen endScreen = canvasObject.AddComponent<EndScreen>();
-        endScreen.Setup(panelGroup, string.IsNullOrEmpty(nextScene) ? "" : Path.GetFileNameWithoutExtension(nextScene));
+        endScreen.Setup(panelGroup, string.IsNullOrEmpty(nextScene) ? "" : Path.GetFileNameWithoutExtension(nextScene), endTitleText, endSubtitleText);
 
         CreateLivesDisplay(canvasObject.transform);
 

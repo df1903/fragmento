@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 3
   displayName: Fragmento del Eco
-  message: "Una plataforma dormida despierta y cruza el vac\xEDo."
+  message: "Una plataforma se alza sobre el vac\xEDo... qu\xE9 curioso, vamos."
   eventId: plataforma_3
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

@@ -1,4 +1,5 @@
 using System.Collections;
+using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -27,16 +28,33 @@ public class EndScreen : MonoBehaviour
     [Tooltip("Escena que se carga al quedar todo blanco (vacío = ninguna).")]
     [SerializeField] private string nextSceneName = "";
 
+    [Tooltip("Título opcional sobre el destello blanco (si está vacío, transiciona de inmediato).")]
+    [SerializeField] private TMP_Text titleText;
+
+    [Tooltip("Subtítulo o frase de cierre opcional sobre el destello blanco.")]
+    [SerializeField] private TMP_Text subtitleText;
+
+    [Tooltip("Segundos que se muestra la frase de cierre antes de cargar el siguiente nivel.")]
+    [SerializeField] private float holdSeconds = 2.4f;
+
     /// <summary>True cuando empezó el destello final (para pruebas).</summary>
     public bool IsShown { get; private set; }
 
     /// <summary>Nombre de la escena siguiente (para pruebas).</summary>
     public string NextSceneName => nextSceneName;
 
-    public void Setup(CanvasGroup whitePanel, string nextScene)
+    /// <summary>Título de cierre configurado (para pruebas).</summary>
+    public string Title => titleText != null ? titleText.text : "";
+
+    /// <summary>Subtítulo de cierre configurado (para pruebas).</summary>
+    public string Subtitle => subtitleText != null ? subtitleText.text : "";
+
+    public void Setup(CanvasGroup whitePanel, string nextScene, TMP_Text title = null, TMP_Text subtitle = null)
     {
         panel = whitePanel;
         nextSceneName = nextScene;
+        titleText = title;
+        subtitleText = subtitle;
     }
 
     private void Awake()
@@ -82,6 +100,13 @@ public class EndScreen : MonoBehaviour
         }
 
         panel.alpha = 1f;
+        bool hasClosingText = (titleText != null && !string.IsNullOrEmpty(titleText.text)) ||
+                              (subtitleText != null && !string.IsNullOrEmpty(subtitleText.text));
+        if (hasClosingText && holdSeconds > 0f)
+        {
+            yield return new WaitForSecondsRealtime(holdSeconds);
+        }
+
         if (!string.IsNullOrEmpty(nextSceneName))
         {
             SceneManager.LoadScene(nextSceneName);

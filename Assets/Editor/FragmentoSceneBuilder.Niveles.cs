@@ -50,7 +50,11 @@ public static partial class FragmentoSceneBuilder
         public string[] FragmentFiles;
         public string[] FragmentTitles;
         public string[] FragmentMessages;
+        public DialogueSpeaker[] FragmentSpeakers;
+        public DialogueLine[][] FragmentSequences;
         public string[] EventIds;       // evento de mundo que dispara cada fragmento (7)
+        public string EndTitle = "";
+        public string EndSubtitle = "";
         public string[] LevelHints = new string[0];
 
         // Materiales propios (el resto se toma de Materials)
@@ -192,8 +196,14 @@ public static partial class FragmentoSceneBuilder
         FragmentData[] fragments = new FragmentData[7];
         for (int i = 0; i < fragments.Length; i++)
         {
+            DialogueSpeaker speaker = theme.FragmentSpeakers != null && i < theme.FragmentSpeakers.Length
+                ? theme.FragmentSpeakers[i]
+                : DialogueSpeaker.Default;
+            DialogueLine[] sequence = theme.FragmentSequences != null && i < theme.FragmentSequences.Length
+                ? theme.FragmentSequences[i]
+                : null;
             fragments[i] = CreateFragmentData(i + 1, theme.FilePrefix + "Fragmento0" + (i + 1) + "_" + theme.FragmentFiles[i],
-                theme.FragmentTitles[i], theme.FragmentMessages[i], theme.EventIds[i], new Color(1f, 0.75f, 0.25f));
+                theme.FragmentTitles[i], theme.FragmentMessages[i], theme.EventIds[i], new Color(1f, 0.75f, 0.25f), speaker, sequence);
         }
 
         // Peligros: mismos enemigos oscuros con ojos rojos en todos los niveles (rojo = peligro).
@@ -301,7 +311,7 @@ public static partial class FragmentoSceneBuilder
             new GameObject("Pistas del nivel").AddComponent<LevelHint>().Setup(theme.LevelHints);
         }
 
-        CreateHud(theme.NextScenePath, 7);
+        CreateHud(theme.NextScenePath, 7, endTitle: theme.EndTitle, endSubtitle: theme.EndSubtitle);
         if (theme.AfterHud != null)
         {
             theme.AfterHud(GameObject.Find("HUD"));
@@ -424,9 +434,12 @@ public static partial class FragmentoSceneBuilder
 
         if (appearance == PlayerAppearance.Torso)
         {
-            CreateVisualPart("Cola", visual, PrimitiveType.Sphere, new Vector3(0f, 0.28f, 0f), new Vector3(0.32f, 0.5f, 0.32f), Vector3.zero, light);
-            CreateVisualPart("Torso", visual, PrimitiveType.Capsule, new Vector3(0f, 0.72f, 0f), new Vector3(0.5f, 0.3f, 0.34f), Vector3.zero, light);
-            CreateVisualPart("Cabeza", visual, PrimitiveType.Sphere, new Vector3(0f, 1.1f, 0f), Vector3.one * 0.3f, Vector3.zero, light);
+            // Nivel 3 ("La Noche Serena"): silueta acurrucada flotando suavemente (torso flexionado y cabeza inclinada).
+            CreateVisualPart("Cola", visual, PrimitiveType.Sphere, new Vector3(0f, 0.34f, -0.10f), new Vector3(0.34f, 0.38f, 0.42f), new Vector3(28f, 0f, 0f), light);
+            CreateVisualPart("Torso", visual, PrimitiveType.Capsule, new Vector3(0f, 0.62f, 0.02f), new Vector3(0.44f, 0.27f, 0.36f), new Vector3(34f, 0f, 0f), light);
+            CreateVisualPart("Brazo izquierdo acurrucado", visual, PrimitiveType.Capsule, new Vector3(-0.20f, 0.54f, 0.16f), new Vector3(0.11f, 0.22f, 0.11f), new Vector3(55f, 22f, -18f), light);
+            CreateVisualPart("Brazo derecho acurrucado", visual, PrimitiveType.Capsule, new Vector3(0.20f, 0.54f, 0.16f), new Vector3(0.11f, 0.22f, 0.11f), new Vector3(55f, -22f, 18f), light);
+            CreateVisualPart("Cabeza", visual, PrimitiveType.Sphere, new Vector3(0f, 0.88f, 0.16f), Vector3.one * 0.31f, new Vector3(28f, 0f, 0f), light);
             return;
         }
 

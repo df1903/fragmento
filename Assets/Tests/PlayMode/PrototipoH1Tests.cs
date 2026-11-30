@@ -35,12 +35,15 @@ public class PrototipoH1Tests : LevelTestBase
         Release(keyboard.wKey);
         Assert.Less(Vector3.Distance(Flat(start), Flat(player.transform.position)), 0.1f, "Pulsando W durante la intro no camina.");
 
-        // Espacio pasa al siguiente texto: con un solo texto, termina la intro.
-        Press(keyboard.spaceKey);
-        yield return null;
-        yield return null;
-        Release(keyboard.spaceKey);
-        yield return new WaitForSeconds(0.3f);
+        // Espacio pasa al siguiente texto hasta terminar la introducción (el nivel 1 tiene dos pistas).
+        for (int press = 0; press < 4 && intro.IsPlaying; press++)
+        {
+            Press(keyboard.spaceKey);
+            yield return null;
+            yield return null;
+            Release(keyboard.spaceKey);
+            yield return new WaitForSeconds(0.3f);
+        }
         Assert.IsFalse(intro.IsPlaying, "Espacio adelanta los textos de la introducción.");
         Assert.IsFalse(player.IsInputLocked, "Al terminar la introducción el personaje recupera el control.");
     }

@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -22,6 +23,7 @@ public class FragmentManager : MonoBehaviour
 
     // Un HashSet no admite repetidos: Add() devuelve false si el id ya estaba.
     private readonly HashSet<int> collectedIds = new HashSet<int>();
+    private Coroutine dialogueSequenceRoutine;
 
     public int CollectedCount => collectedIds.Count;
     public int TotalFragments => totalFragments;
@@ -57,7 +59,63 @@ public class FragmentManager : MonoBehaviour
         }
 
         GameEvents.RaiseFragmentCountChanged(collectedIds.Count, totalFragments);
-        GameEvents.RaiseMessageRequested(data.Message);
+
+        if (dialogueSequenceRoutine != null)
+        {
+            StopCoroutine(dialogueSequenceRoutine);
+            dialogueSequenceRoutine = null;
+        }
+
+        if (data.HasSequence)
+        {
+            dialogueSequenceRoutine = StartCoroutine(PlayDialogueSequence(data.SequenceLines));
+        }
+        else
+        {
+            GameEvents.RaiseSpeakerChanged(data.Speaker);
+            GameEvents.RaiseMessageRequested(data.Message);
+        }
+
         GameEvents.RaiseWorldEventRequested(data.EventId);
+    }
+
+    private IEnumerator PlayDialogueSequence(DialogueLine[] lines)
+    {
+        VoicePlayer voices = FindFirstObjectByType<VoicePlayer>();
+        for (int i = 0; i < lines.Length; i++)
+        {
+            if (string.IsNullOrEmpty(lines[i].text))
+            {
+                continue;
+            }
+
+            GameEvents.RaiseSpeakerChanged(lines[i].speaker);
+            GameEvents.RaiseMessageRequested(lines[i].text);
+
+            float minSeconds = Mathf.Clamp(1.8f + lines[i].text.Length * 0.055f, 2.5f, 4.8f);
+            float elapsed = 0f;
+            float silenceAfterVoice = 0f;
+            yield return null;
+
+            while (elapsed < minSeconds || (voices != null && voices.isActiveAndEnabled && voices.IsSpeaking) || silenceAfterVoice < 0.5f)
+            {
+                float dt = Time.deltaTime;
+                elapsed += dt;
+                bool speaking = voices != null && voices.isActiveAndEnabled && voices.IsSpeaking;
+                if (speaking)
+                {
+                    silenceAfterVoice = 0f;
+                }
+                else if (elapsed >= minSeconds)
+                {
+                    silenceAfterVoice += dt;
+                }
+
+                yield return null;
+            }
+        }
+
+        GameEvents.RaiseSpeakerChanged(DialogueSpeaker.Default);
+        dialogueSequenceRoutine = null;
     }
 }

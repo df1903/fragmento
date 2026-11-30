@@ -14,7 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 7
   displayName: "Fragmento del N\xFAcleo"
-  message: "Ya sabes qui\xE9n eres, Ad\xE1n. El agua calma el eco mientras el portal
-    se abre."
+  speaker: 2
+  message: "Creo que s\xED... a\xFAn puedo escucharla. Espera..."
+  sequenceLines:
+  - speaker: 2
+    text: "Creo que s\xED... a\xFAn puedo escucharla. Espera..."
+  - speaker: 3
+    text: "Ad\xE1n, querido, \xBFme puedes ayudar trayendo un poco de le\xF1a?"
+  - speaker: 2
+    text: "S\xED, mam\xE1... voy enseguida."
   eventId: nucleo_7
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

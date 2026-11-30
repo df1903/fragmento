@@ -14,7 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 4
   displayName: Fragmento de la Espina
-  message: Las espinas del miedo ya acechaban bajo el mismo techo; la compuerta del
-    invernadero cede.
+  speaker: 2
+  message: "A\xFAn recuerdo estas cascadas, este r\xEDo... aqu\xED fue donde crec\xED."
+  sequenceLines: []
   eventId: puerta_4
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

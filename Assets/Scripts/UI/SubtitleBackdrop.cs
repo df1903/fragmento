@@ -61,8 +61,18 @@ public class SubtitleBackdrop : MonoBehaviour
             return;
         }
 
+        int savedVisible = text.maxVisibleCharacters;
+        if (savedVisible != int.MaxValue)
+        {
+            text.maxVisibleCharacters = int.MaxValue;
+        }
         text.ForceMeshUpdate();
         Bounds bounds = text.textBounds; // lo que ocupan las letras, en coordenadas locales del texto
+        if (savedVisible != int.MaxValue)
+        {
+            text.maxVisibleCharacters = savedVisible;
+            text.ForceMeshUpdate();
+        }
         if (bounds.size.x <= 0.01f)
         {
             image.enabled = false;

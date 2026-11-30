@@ -31,6 +31,11 @@ public static partial class FragmentoSceneBuilder
         BuildThemedLevel(CreateNivel6Theme);
     }
 
+    public static void BuildNivel6FromCommandLine()
+    {
+        BuildNivel6();
+    }
+
     private static LevelTheme CreateNivel6Theme(Materials materials)
     {
         cityReal = CreateRealMaterials(new Color(0.6f, 0.7f, 0.55f), new Color(0.6f, 0.75f, 0.55f));
@@ -57,15 +62,41 @@ public static partial class FragmentoSceneBuilder
             },
             FragmentMessages = new[]
             {
-                "Una escalera de incendios baja por la fachada. Camina contra ella para subir.",
-                "Se tensa un cable entre las azoteas. Acércate al poste para colgarte.",
-                "El montacargas de la obra se pone en marcha.",
-                "Otro cable cruza la avenida hacia la azotea del este.",
-                "La grúa gira su brazo hacia la torre.",
-                "Una escalera aparece en la fachada de la torre.",
-                "El Núcleo de la Realidad vuelve a brillar sobre la ciudad.",
+                "Llegué aquí sin nada... solo buscando una forma de salir adelante, aunque me tocara empezar desde cero.",
+                "La ciudad siempre seguía un ritmo inalcanzable. Siempre sentiste que ibas colgado de un hilo tratando de seguirle el ritmo.",
+                "Todo lo que ganaba se lo mandaba a mi mamá. A veces sentía que todo se me venía abajo... pero no podía parar.",
+                "Odiaba esas miradas. Sentía que todos me juzgaban, como si tuviera una luz encima señalando cada error.",
+                "Vivías rodeado de gente, pero nunca estuviste tan solo. Sabías que no pertenecías a este lugar.",
+                "Nunca me sentí bien aquí... pero tenía que quedarme. Ellos me necesitaban.",
+                "Subiste tan alto cargando con todo... que casi te olvidas de ti mismo.",
+            },
+            FragmentSpeakers = new[]
+            {
+                DialogueSpeaker.Adan,
+                DialogueSpeaker.Conciencia,
+                DialogueSpeaker.Adan,
+                DialogueSpeaker.Adan,
+                DialogueSpeaker.Conciencia,
+                DialogueSpeaker.Adan,
+                DialogueSpeaker.Conciencia,
+            },
+            FragmentSequences = new[]
+            {
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                new[]
+                {
+                    new DialogueLine(DialogueSpeaker.Conciencia, "Subiste tan alto cargando con todo... que casi te olvidas de ti mismo."),
+                    new DialogueLine(DialogueSpeaker.Adan, "Solo quería volver a un lugar donde pudiera respirar."),
+                },
             },
             EventIds = new[] { "escalera_1", "tirolina_2", "montacargas_3", "tirolina_4", "grua_5", "escalera_6", "nucleo_7" },
+            EndTitle = "Bajo las Luces",
+            EndSubtitle = "Te quedaste por ellos. Hasta que...",
             Growth = cityMaterials.Steel,
             Accent = cityMaterials.Neon,
             Background = new Color(0.05f, 0.07f, 0.12f),
@@ -100,7 +131,7 @@ public static partial class FragmentoSceneBuilder
 
         ConfigureRealSky("CieloNoche", new Color(0.18f, 0.22f, 0.38f), new Color(0.04f, 0.04f, 0.05f), 0.35f, 0.16f, 0.025f);
         new GameObject("Pistas del nivel").AddComponent<LevelHint>().Setup(
-            "Buscabas un futuro, pero la ciudad solo aprendió a juzgarte. Evita las luces.",
+            "Después de lo de tu padre, te tocó mudarte a la ciudad. Lo hacías por ellos... Evita las luces.",
             "Los reflectores te matan si te ven un segundo: escóndete tras coches y muros.",
             "Pulsa F cerca de un reflector o un dron para cegarlo. Enciende farolas para reaparecer en ellas.",
             "Para tomar una tirolina, acércate a su poste.");
