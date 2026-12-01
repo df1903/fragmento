@@ -13,711 +13,845 @@ MonoBehaviour:
   m_Name: LibreriaVoces
   m_EditorClassIdentifier: Fragmento::VoiceLibrary
   entries:
-  - text: "Respira... Escucha el vac\xEDo. El viaje para recordar comienza aqu\xED."
+  - text: Hola...
+    speaker: narrador
+    layers:
+    - clip: {fileID: 8300000, guid: 50f73ceead747ac488da6501c726e752, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: "\xBFMe escuchas?"
+    speaker: narrador
+    layers:
+    - clip: {fileID: 8300000, guid: f911c99cb44396c498906878270ef250, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: "Genial, \xBFves que poco a poco vas recordando?"
+    speaker: narrador
+    layers:
+    - clip: {fileID: 8300000, guid: f863cc1456f0e4a4e9fb8b458a03696f, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: Es como un rompecabezas... cada vez que recoges un fragmento, vas armando
+      una parte de ti.
+    speaker: narrador
+    layers:
+    - clip: {fileID: 8300000, guid: 2251701a29bbb7a40b8a4e91307d45b6, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: "Mira c\xF3mo se alzan esos cristales."
+    speaker: narrador
+    layers:
+    - clip: {fileID: 8300000, guid: 7a113d9ba791a4e418c392cfa694efc0, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: "Mira, un puente. Te aseguro que no quieres caerte al agua... y cuidado
+      con esos cristales rojos, disparan. C\xFAbrete y avanza cuando paren."
+    speaker: narrador
+    layers:
+    - clip: {fileID: 8300000, guid: aeb0dc0e61d952d4a9c70a210d911b3c, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: "Una plataforma se alza sobre el vac\xEDo... qu\xE9 curioso, vamos."
+    speaker: narrador
+    layers:
+    - clip: {fileID: 8300000, guid: 779897b4c6da24f428a1a7eae0dde57a, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: Sigues armando el camino...
+    speaker: narrador
+    layers:
+    - clip: {fileID: 8300000, guid: d6143ff3a8d3fb142b8224432d1527d5, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: Y ahora una escalera, sube por ella.
+    speaker: narrador
+    layers:
+    - clip: {fileID: 8300000, guid: 7ff5eea3942659d449341ca9cd849113, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: Ya casi llegas.
+    speaker: narrador
+    layers:
+    - clip: {fileID: 8300000, guid: 2e9cea941b4423e4583a1e0cb5100c0b, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: "\xBFYa empiezas a recordar? Aunque creo que todav\xEDa es muy pronto para
+      eso."
+    speaker: narrador
+    layers:
+    - clip: {fileID: 8300000, guid: 1f5d98fda1e8b2341982cba16d4de3f4, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: "Descansa un poco... \xBFSabes d\xF3nde est\xE1s? Lo sientes, \xBFverdad?"
+    speaker: narrador
+    layers:
+    - clip: {fileID: 8300000, guid: 1bbf76da44462f440b0a19432b618670, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: "En cualquier momento, cuando est\xE9s listo, solo mira hacia arriba."
+    speaker: narrador
+    layers:
+    - clip: {fileID: 8300000, guid: b94ccca551ba37d4bbcc11ea81e9bc83, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: "Sube... vuelve a esos inicios, cuando la vida todav\xEDa era tranquila."
+    speaker: narrador
+    layers:
+    - clip: {fileID: 8300000, guid: 5ba99e4c8f803024ab290900d2a99911, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: "Aqu\xED el tiempo se deten\xEDa. Tal vez la relatividad de Einstein no
+      eran solo matem\xE1ticas, sino estos instantes donde todo se vuelve m\xE1s
+      lento."
+    speaker: narrador
+    layers:
+    - clip: {fileID: 8300000, guid: 758257d2e92e0bb4bac018ee363c983c, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: "Giran como dos planetas, \xBFno lo crees?"
+    speaker: narrador
+    layers:
+    - clip: {fileID: 8300000, guid: 967c8d408e1464c4bb62d722daf994ce, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: Salta. Te vas a sentir suspendido en el aire, como en la luna... como siempre
+      quisiste.
+    speaker: narrador
+    layers:
+    - clip: {fileID: 8300000, guid: ed8eac03b97b8f944b62f9ed1f961f95, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: Como esas noches en las que mirabas al horizonte buscando la fuerza que
+      te faltaba.
+    speaker: narrador
+    layers:
+    - clip: {fileID: 8300000, guid: 845d5fcbbad30d243b8206e94b263c74, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: "So\xF1ar con alcanzar las estrellas siempre te dio esa fortaleza. Sigue
+      subiendo."
+    speaker: narrador
+    layers:
+    - clip: {fileID: 8300000, guid: c3155d94e5768e44fa73623800e124e0, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: No te preocupes. Vas a volver a sentirte como realmente eres. Solo, cuando
+      te sientas preparado, mira hacia arriba...
+    speaker: narrador
+    layers:
+    - clip: {fileID: 8300000, guid: f5db6543be06f2b4fae784ea69e4e71c, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: "Creo que este lugar ya te es m\xE1s familiar..."
+    speaker: narrador
+    layers:
+    - clip: {fileID: 8300000, guid: 50fbe839c837b7d4aa4e439333da7b02, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: Recuerdo estos campos... recuerdo el olor de la hierba.
     speaker: adan
     layers:
-    - clip: {fileID: 8300000, guid: 266f38088ec3a7a4db72ff7e7580e6e4, type: 3}
+    - clip: {fileID: 8300000, guid: b6743a6ef1fdbd349b97c0a19dd85c90, type: 3}
       pitch: 1
       delay: 0
       volume: 1
       pan: 0
-  - text: "Un primer latido rompe el silencio y tiende un puente de luz sobre el
-      vac\xEDo."
+  - text: "Tu madre sosten\xEDa el hogar con cansancio y ternura. Mira, los hongos
+      te ayudan a elevarte."
     speaker: narrador
     layers:
-    - clip: {fileID: 8300000, guid: 64d1e1081b01fca4c88aecadea035604, type: 3}
+    - clip: {fileID: 8300000, guid: 89d4582da5ed64c4598f39a167d98f8e, type: 3}
       pitch: 1
       delay: 0
       volume: 1
       pan: 0
-  - text: "El eco del impacto a\xFAn tiembla; la piedra dispersa se ordena para dejarte
-      subir."
-    speaker: narrador
-    layers:
-    - clip: {fileID: 8300000, guid: b2f71f59a90b16d468de5d6a3873f78e, type: 3}
-      pitch: 1
-      delay: 0
-      volume: 1
-      pan: 0
-  - text: 'Tu pulso vuelve despacio: algo dormido en la penumbra empieza a moverse.'
-    speaker: narrador
-    layers:
-    - clip: {fileID: 8300000, guid: a34f6b847fb0255488477964534c0861, type: 3}
-      pitch: 1
-      delay: 0
-      volume: 1
-      pan: 0
-  - text: "El bloqueo cede ante tu presencia. Todav\xEDa hay camino m\xE1s all\xE1
-      del miedo."
-    speaker: narrador
-    layers:
-    - clip: {fileID: 8300000, guid: 7948572212e1e5547b04fce35c0f6b3b, type: 3}
-      pitch: 1
-      delay: 0
-      volume: 1
-      pan: 0
-  - text: 'Otro puente se enciende entre la bruma: tus sentidos buscan reconectarse.'
-    speaker: narrador
-    layers:
-    - clip: {fileID: 8300000, guid: b8b728c91a5acf845a3c6d1ac74ac75d, type: 3}
-      pitch: 1
-      delay: 0
-      volume: 1
-      pan: 0
-  - text: Los pensamientos fragmentados se alinean; ya puedes ascender hacia la claridad.
-    speaker: narrador
-    layers:
-    - clip: {fileID: 8300000, guid: b477007779377484789b80a37cf49cce, type: 3}
-      pitch: 1
-      delay: 0
-      volume: 1
-      pan: 0
-  - text: El primer destello de conciencia despierta en medio del silencio.
-    speaker: narrador
-    layers:
-    - clip: {fileID: 8300000, guid: 6dbe14499ec1ca74591022b8b4ecfd6c, type: 3}
-      pitch: 1
-      delay: 0
-      volume: 1
-      pan: 0
-  - text: "La melod\xEDa del pensamiento vuelve a fluir pacientemente."
+  - text: "S\xED... ten\xEDa que cuidarlos. A los cinco: mis cuatro hermanos y a
+      ella."
     speaker: adan
     layers:
-    - clip: {fileID: 8300000, guid: 3e82aaf6c3454fd4a9bc37179c1d2906, type: 3}
+    - clip: {fileID: 8300000, guid: bdd551780c1e04d4f9de58f49013e5a8, type: 3}
       pitch: 1
       delay: 0
       volume: 1
       pan: 0
-  - text: 'Del lago brotan cristales: un camino de pilares cruza las aguas.'
-    speaker: narrador
-    layers:
-    - clip: {fileID: 8300000, guid: d5459611df707e54f8322ca748a35794, type: 3}
-      pitch: 1
-      delay: 0
-      volume: 1
-      pan: 0
-  - text: "Un puente de cristal sube hacia la galer\xEDa."
-    speaker: narrador
-    layers:
-    - clip: {fileID: 8300000, guid: 7414735a15aca434a8972e66cf78cfa1, type: 3}
-      pitch: 1
-      delay: 0
-      volume: 1
-      pan: 0
-  - text: "Una plataforma dormida despierta y cruza el vac\xEDo."
-    speaker: narrador
-    layers:
-    - clip: {fileID: 8300000, guid: 70749b526a9b3cb4585bd5d600f34aca, type: 3}
-      pitch: 1
-      delay: 0
-      volume: 1
-      pan: 0
-  - text: "La compuerta de sombras se hunde: el pasillo est\xE1 libre."
-    speaker: narrador
-    layers:
-    - clip: {fileID: 8300000, guid: ecba2ea6105286948bcd94894f711045, type: 3}
-      pitch: 1
-      delay: 0
-      volume: 1
-      pan: 0
-  - text: "Una escalera de cristal crece hacia la c\xE1mara del eco."
-    speaker: narrador
-    layers:
-    - clip: {fileID: 8300000, guid: 36d8be8b8ed40a241ad5d6038d4d42ce, type: 3}
-      pitch: 1
-      delay: 0
-      volume: 1
-      pan: 0
-  - text: Columnas de cristal ascienden hacia la cima.
-    speaker: narrador
-    layers:
-    - clip: {fileID: 8300000, guid: 5e030ca2179b2014f9c34529d3071ccd, type: 3}
-      pitch: 1
-      delay: 0
-      volume: 1
-      pan: 0
-  - text: "El N\xFAcleo de la Realidad vuelve a brillar."
-    speaker: narrador
-    layers:
-    - clip: {fileID: 8300000, guid: de03b1357818eef4a845fbd5631a61f2, type: 3}
-      pitch: 1
-      delay: 0
-      volume: 1
-      pan: 0
-  - text: "Sientes el aire de las estrellas... aunque a\xFAn no puedas ver la luna,
-      sus voces ya se escuchan."
+  - text: "A\xFAn recuerdo estas cascadas, este r\xEDo... aqu\xED fue donde crec\xED."
     speaker: adan
     layers:
-    - clip: {fileID: 8300000, guid: 4e4c93c7428cef345bf2cbab11a594e8, type: 3}
+    - clip: {fileID: 8300000, guid: 9a32a2c7fb3889f4c9791d2e65be57d5, type: 3}
       pitch: 1
       delay: 0
       volume: 1
       pan: 0
-  - text: "Del abismo se alzan columnas: un camino de m\xE1rmol sube a la terraza."
+  - text: "S\xED. Este era tu hogar."
     speaker: narrador
     layers:
-    - clip: {fileID: 8300000, guid: 1950bfe650a2cea48a8c204d7ce5a6e1, type: 3}
+    - clip: {fileID: 8300000, guid: 3fd0bd971044c114e9ef27466f9883b0, type: 3}
       pitch: 1
       delay: 0
       volume: 1
       pan: 0
-  - text: Un puente astral sube hacia la terraza del este.
+  - text: "Creciste antes de tiempo y eso te dej\xF3 marcas... pero a\xFAn queda
+      camino hacia la colina."
     speaker: narrador
     layers:
-    - clip: {fileID: 8300000, guid: 07337614a0e3d1743a3b218f6aa235b8, type: 3}
+    - clip: {fileID: 8300000, guid: dc8616393812b91428dfd01f9c185ccc, type: 3}
       pitch: 1
       delay: 0
       volume: 1
       pan: 0
-  - text: "Dos plataformas de lat\xF3n despiertan y giran en \xF3rbita."
-    speaker: narrador
-    layers:
-    - clip: {fileID: 8300000, guid: 51797393bc0a55c45a6c0c73e43ba209, type: 3}
-      pitch: 1
-      delay: 0
-      volume: 1
-      pan: 0
-  - text: "Un campo astral se enciende: dentro de \xE9l, casi flotas."
-    speaker: narrador
-    layers:
-    - clip: {fileID: 8300000, guid: bbc9be8aa2e0d3d4c8cf1234a68c6fac, type: 3}
-      pitch: 1
-      delay: 0
-      volume: 1
-      pan: 0
-  - text: "La compuerta de sombras se hunde: el fondo de la terraza est\xE1 libre."
-    speaker: narrador
-    layers:
-    - clip: {fileID: 8300000, guid: b2bff9feafe030b4d85b4c2ffbe68625, type: 3}
-      pitch: 1
-      delay: 0
-      volume: 1
-      pan: 0
-  - text: "Columnas de m\xE1rmol ascienden hacia la c\xFApula."
-    speaker: narrador
-    layers:
-    - clip: {fileID: 8300000, guid: fe0a878424ded83489cebd2bb74e9c15, type: 3}
-      pitch: 1
-      delay: 0
-      volume: 1
-      pan: 0
-  - text: "Ad\xE1n... El agua recuerda el r\xEDo donde sol\xEDas mirar las estrellas."
+  - text: "Creo que s\xED... a\xFAn puedo escucharla. Espera..."
     speaker: adan
     layers:
-    - clip: {fileID: 8300000, guid: ba88d31915ebb1a41afe2d63d82103d6, type: 3}
+    - clip: {fileID: 8300000, guid: a209be3f4e4247d45a13170454213ae5, type: 3}
       pitch: 1
       delay: 0
       volume: 1
       pan: 0
-  - text: "Ad\xE1n... ese es tu nombre. El campo donde creciste brota entre la bruma."
-    speaker: narrador
+  - text: "Ad\xE1n, querido, \xBFme puedes ayudar trayendo un poco de le\xF1a?"
+    speaker: madre
     layers:
-    - clip: {fileID: 8300000, guid: 672297683cbee6c478b6f296682396c1, type: 3}
+    - clip: {fileID: 8300000, guid: b008cfe56fbe4f54dbf12d3386007fc3, type: 3}
       pitch: 1
       delay: 0
       volume: 1
       pan: 0
-  - text: "Tu madre sosten\xEDa el hogar con cansancio y ternura; los hongos despiertan
-      para elevarte."
-    speaker: narrador
+  - text: "S\xED, mam\xE1... voy enseguida."
+    speaker: adan
     layers:
-    - clip: {fileID: 8300000, guid: cb0540df0b975214380fbc02187aba62, type: 3}
+    - clip: {fileID: 8300000, guid: 48051117bec573a41bcdfaf3589865b9, type: 3}
       pitch: 1
       delay: 0
       volume: 1
       pan: 0
-  - text: "Cuatro hermanos y tareas de adulto en manos peque\xF1as: un puente de
-      ra\xEDces une el recuerdo."
+  - text: "Ya sabes qui\xE9n eras..."
     speaker: narrador
     layers:
-    - clip: {fileID: 8300000, guid: 1730429ceee48ce408e6e1d33c29c85b, type: 3}
+    - clip: {fileID: 8300000, guid: 999c652a1b1bc23409e42862f24e4dc9, type: 3}
       pitch: 1
       delay: 0
       volume: 1
       pan: 0
-  - text: Las espinas del miedo ya acechaban bajo el mismo techo; la compuerta del
-      invernadero cede.
+  - text: "Pero... \xBFya sabes qui\xE9n eres realmente?"
     speaker: narrador
     layers:
-    - clip: {fileID: 8300000, guid: c9349826e1b781f459c6696f50ab2e8b, type: 3}
+    - clip: {fileID: 8300000, guid: 5f6fb7a8e81d2c742994f8b6fa3a57f6, type: 3}
       pitch: 1
       delay: 0
       volume: 1
       pan: 0
-  - text: "El r\xEDo y la cascada eran tu \xFAnico escape; una plataforma cruza sobre
-      el agua."
+  - text: "Lo siento, Ad\xE1n. De verdad lo siento... pero tienes que recordarlo."
     speaker: narrador
     layers:
-    - clip: {fileID: 8300000, guid: 949c680ab19875545a5e89e9ecf3b1bb, type: 3}
-      pitch: 1
-      delay: 0
-      volume: 1
-      pan: 0
-  - text: "Crecer antes de tiempo dej\xF3 marcas, pero a\xFAn queda altura hacia
-      la colina."
-    speaker: narrador
-    layers:
-    - clip: {fileID: 8300000, guid: 8dfaa38c2fe414a4b8a0b6fb9bbbeda9, type: 3}
-      pitch: 1
-      delay: 0
-      volume: 1
-      pan: 0
-  - text: "Ya sabes qui\xE9n eres, Ad\xE1n. El agua calma el eco mientras el portal
-      se abre."
-    speaker: narrador
-    layers:
-    - clip: {fileID: 8300000, guid: d8bb39fcb29941e49b366e14ab8b2db7, type: 3}
+    - clip: {fileID: 8300000, guid: c0b068772f2a5184b9f372bf0b9b0bbf, type: 3}
       pitch: 1
       delay: 0
       volume: 1
       pan: 0
   - text: Hay sombras que persiguen porque nunca aprendimos a encararlas.
-    speaker: adan
+    speaker: narrador
     layers:
-    - clip: {fileID: 8300000, guid: 8d047395aecde224cb4bcb78fb0374bb, type: 3}
+    - clip: {fileID: 8300000, guid: 6672808d6a4afbc4cb1c502e789cf7da, type: 3}
       pitch: 1
       delay: 0
       volume: 1
       pan: 0
   - text: "Mant\xE9n Shift para correr. Los lobos te oyen si corres."
-    speaker: adan
+    speaker: narrador
     layers:
-    - clip: {fileID: 8300000, guid: 8dfe2854db703a74ba70e5c814a418f4, type: 3}
+    - clip: {fileID: 8300000, guid: 9d6c1074e09e5764e96980368b874231, type: 3}
       pitch: 1
       delay: 0
       volume: 1
       pan: 0
   - text: 'Pulsa F para lanzar un Pulso de luz: enciende faros y aturde a los lobos.'
-    speaker: adan
+    speaker: narrador
     layers:
-    - clip: {fileID: 8300000, guid: 48bf93f18380d664383451d311e3af14, type: 3}
+    - clip: {fileID: 8300000, guid: e967cf8b94c6d504ca4e44673dda0250, type: 3}
       pitch: 1
       delay: 0
       volume: 1
       pan: 0
   - text: La hierba alta te esconde si caminas. Un faro encendido es refugio y punto
       de regreso.
+    speaker: narrador
+    layers:
+    - clip: {fileID: 8300000, guid: 2c8497cba94a6c444a0ced4f17774979, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: "En casa aprend\xED a caminar sin hacer ruido... cualquier paso en falso
+      lo hac\xEDa estallar."
     speaker: adan
     layers:
-    - clip: {fileID: 8300000, guid: c34e07a7827645f42b68cca7c95f8b33, type: 3}
+    - clip: {fileID: 8300000, guid: 3bd69e28edd9d5448b032ebe7608f93a, type: 3}
       pitch: 1
       delay: 0
       volume: 1
       pan: 0
-  - text: "Un \xE1rbol muerto cruje y cae sobre el r\xEDo: ya hay puente."
+  - text: "\xA1No sirves para nada! \xA1Ni siquiera puedes hacer esto bien!"
+    speaker: padre
+    layers:
+    - clip: {fileID: 8300000, guid: 36e456b94302b3f4a96b9fea25441dbc, type: 3}
+      pitch: 0.92
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: "Sus gritos todav\xEDa duelen, pero el camino se abre. Sigue."
     speaker: narrador
     layers:
-    - clip: {fileID: 8300000, guid: 4e034329a55e4dc4697536a15cd8922a, type: 3}
+    - clip: {fileID: 8300000, guid: 5855a3f2666bc1e47a9e5cc5fbadb037, type: 3}
       pitch: 1
       delay: 0
       volume: 1
       pan: 0
-  - text: "El zarzal de la muralla se hunde y las luci\xE9rnagas marcan el sendero."
-    speaker: narrador
-    layers:
-    - clip: {fileID: 8300000, guid: b15894fd8baa44b49a855ff75d8ae605, type: 3}
-      pitch: 1
-      delay: 0
-      volume: 1
-      pan: 0
-  - text: Lianas trepan por el barranco. Camina contra ellas para subir.
-    speaker: narrador
-    layers:
-    - clip: {fileID: 8300000, guid: da80eb0ba6155374b98ebd3c3d15e976, type: 3}
-      pitch: 1
-      delay: 0
-      volume: 1
-      pan: 0
-  - text: 'El arroyo de la meseta se seca: se puede cruzar por el cauce.'
-    speaker: narrador
-    layers:
-    - clip: {fileID: 8300000, guid: 141e4e2e63cf30743bdd006e0f83455c, type: 3}
-      pitch: 1
-      delay: 0
-      volume: 1
-      pan: 0
-  - text: "El gran \xE1rbol hueco se abre."
-    speaker: narrador
-    layers:
-    - clip: {fileID: 8300000, guid: 33729461e41fe3749977645808bae3d1, type: 3}
-      pitch: 1
-      delay: 0
-      volume: 1
-      pan: 0
-  - text: "Las ra\xEDces del gran \xE1rbol forman una escalera hacia el claro alto."
-    speaker: narrador
-    layers:
-    - clip: {fileID: 8300000, guid: 0d7757b413517174ab3572cad920e349, type: 3}
-      pitch: 1
-      delay: 0
-      volume: 1
-      pan: 0
-  - text: "Buscabas un futuro, pero la ciudad solo aprendi\xF3 a juzgarte. Evita
-      las luces."
+  - text: "Cuando levantaba la mano, yo solo cerraba los ojos... o me met\xEDa en
+      medio para que no la tocara a ella."
     speaker: adan
     layers:
-    - clip: {fileID: 8300000, guid: 414393a3f9a44d346b2c54000cdfab37, type: 3}
+    - clip: {fileID: 8300000, guid: 10767c20639832545a7a695076484def, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: "\xA1C\xE1llate de una vez! \xA1En esta casa se hace lo que yo diga!"
+    speaker: padre
+    layers:
+    - clip: {fileID: 8300000, guid: b978a617bd893e243b3dffee146ac148, type: 3}
+      pitch: 0.92
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: "Todav\xEDa lo siento en el pecho cada vez que alguien levanta la voz."
+    speaker: adan
+    layers:
+    - clip: {fileID: 8300000, guid: ccb8a295f6686344f95d63e89c363f0c, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: "A veces solo quer\xEDas esconderte en un rinc\xF3n donde no te alcanzara."
+    speaker: narrador
+    layers:
+    - clip: {fileID: 8300000, guid: 8c11e4a00d4023642af7e5d68ced8d01, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: "Hasta que una noche los gritos pararon... y el silencio se sinti\xF3 igual
+      de fr\xEDo."
+    speaker: adan
+    layers:
+    - clip: {fileID: 8300000, guid: bd86d434e81ea10499156658cfb45801, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: "Se fue... finalmente se fue, Ad\xE1n."
+    speaker: madre
+    layers:
+    - clip: {fileID: 8300000, guid: c3d7507e46906dc4e82f09db5d02c068, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: "\xBFQu\xE9 vamos a hacer ahora?"
+    speaker: madre
+    layers:
+    - clip: {fileID: 8300000, guid: 5aefe653393b82148a7633cf39d5fee2, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: "Tranquila, mam\xE1... yo voy a cuidar de todos."
+    speaker: adan
+    layers:
+    - clip: {fileID: 8300000, guid: dc010e51f5617f54bbee6944d329b450, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: "Despu\xE9s de lo de tu padre, te toc\xF3 mudarte a la ciudad. Lo hac\xEDas
+      por ellos... Evita las luces."
+    speaker: narrador
+    layers:
+    - clip: {fileID: 8300000, guid: d0acf795c06a6c04190fbe2242dff9cf, type: 3}
       pitch: 1
       delay: 0
       volume: 1
       pan: 0
   - text: "Los reflectores te matan si te ven un segundo: esc\xF3ndete tras coches
       y muros."
-    speaker: adan
+    speaker: narrador
     layers:
-    - clip: {fileID: 8300000, guid: 9d6b6d5d98ff62b4d94091f287f7e851, type: 3}
+    - clip: {fileID: 8300000, guid: 5266065ddb61ad94d81a7eac10101a15, type: 3}
       pitch: 1
       delay: 0
       volume: 1
       pan: 0
   - text: Pulsa F cerca de un reflector o un dron para cegarlo. Enciende farolas
       para reaparecer en ellas.
-    speaker: adan
+    speaker: narrador
     layers:
-    - clip: {fileID: 8300000, guid: 54b01a5080587ca49b6876808d606189, type: 3}
+    - clip: {fileID: 8300000, guid: 18f1b8fa05e7e46418f1dfefa288442e, type: 3}
       pitch: 1
       delay: 0
       volume: 1
       pan: 0
   - text: "Para tomar una tirolina, ac\xE9rcate a su poste."
+    speaker: narrador
+    layers:
+    - clip: {fileID: 8300000, guid: 51810033a260a1946b2db31750c000f6, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: "Llegu\xE9 aqu\xED sin nada... solo buscando una forma de salir adelante,
+      aunque me tocara empezar desde cero."
     speaker: adan
     layers:
-    - clip: {fileID: 8300000, guid: 94e165af875173748bfc8cb8266ab1d2, type: 3}
+    - clip: {fileID: 8300000, guid: 29664b1e40f3a14489748e88c9179629, type: 3}
       pitch: 1
       delay: 0
       volume: 1
       pan: 0
-  - text: Una escalera de incendios baja por la fachada. Camina contra ella para
-      subir.
+  - text: "La ciudad siempre segu\xEDa un ritmo inalcanzable. Siempre sentiste que
+      ibas colgado de un hilo tratando de seguirle el ritmo."
     speaker: narrador
     layers:
-    - clip: {fileID: 8300000, guid: b51d9b827bc4c384c8868653fa1e211d, type: 3}
+    - clip: {fileID: 8300000, guid: 63464e44120dde74287a12d07bbb3dce, type: 3}
       pitch: 1
       delay: 0
       volume: 1
       pan: 0
-  - text: "Se tensa un cable entre las azoteas. Ac\xE9rcate al poste para colgarte."
-    speaker: narrador
-    layers:
-    - clip: {fileID: 8300000, guid: 20c2275a98b19d14ab7ffec770be0e3f, type: 3}
-      pitch: 1
-      delay: 0
-      volume: 1
-      pan: 0
-  - text: El montacargas de la obra se pone en marcha.
-    speaker: narrador
-    layers:
-    - clip: {fileID: 8300000, guid: 1423c8bd5e07a0245be6ae77922db8dc, type: 3}
-      pitch: 1
-      delay: 0
-      volume: 1
-      pan: 0
-  - text: Otro cable cruza la avenida hacia la azotea del este.
-    speaker: narrador
-    layers:
-    - clip: {fileID: 8300000, guid: 79e4acbbd48f1ab49b640afc12fd01fb, type: 3}
-      pitch: 1
-      delay: 0
-      volume: 1
-      pan: 0
-  - text: "La gr\xFAa gira su brazo hacia la torre."
-    speaker: narrador
-    layers:
-    - clip: {fileID: 8300000, guid: c8bd9a36903fdc045bf57d7e4c97dd26, type: 3}
-      pitch: 1
-      delay: 0
-      volume: 1
-      pan: 0
-  - text: Una escalera aparece en la fachada de la torre.
-    speaker: narrador
-    layers:
-    - clip: {fileID: 8300000, guid: 0ece9b33235c5364b9bf6bd5b4f03c68, type: 3}
-      pitch: 1
-      delay: 0
-      volume: 1
-      pan: 0
-  - text: "El N\xFAcleo de la Realidad vuelve a brillar sobre la ciudad."
-    speaker: narrador
-    layers:
-    - clip: {fileID: 8300000, guid: d3021582d82b7754fb7fafc4e2693609, type: 3}
-      pitch: 1
-      delay: 0
-      volume: 1
-      pan: 0
-  - text: Las voces del pueblo traen el eco de un dolor antiguo.
+  - text: "Todo lo que ganaba se lo mandaba a mi mam\xE1. A veces sent\xEDa que todo
+      se me ven\xEDa abajo... pero no pod\xEDa parar."
     speaker: adan
     layers:
-    - clip: {fileID: 8300000, guid: c17fade0a2f04fc49b5d6772f7a61f6a, type: 3}
+    - clip: {fileID: 8300000, guid: 567cdb7679af6c940943b1dd49cc5f71, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: "Odiaba esas miradas. Sent\xEDa que todos me juzgaban, como si tuviera
+      una luz encima se\xF1alando cada error."
+    speaker: adan
+    layers:
+    - clip: {fileID: 8300000, guid: bac23980daad88b4f8526a9fa89bc21e, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: "Viv\xEDas rodeado de gente, pero nunca estuviste tan solo. Sab\xEDas que
+      no pertenec\xEDas a este lugar."
+    speaker: narrador
+    layers:
+    - clip: {fileID: 8300000, guid: 9ef184dd59360654286687e826f0b2c6, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: "Nunca me sent\xED bien aqu\xED... pero ten\xEDa que quedarme. Ellos me
+      necesitaban."
+    speaker: adan
+    layers:
+    - clip: {fileID: 8300000, guid: f9fda6ddfb424364fb93cfe1d0fbea1f, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: Subiste tan alto cargando con todo... que casi te olvidas de ti mismo.
+    speaker: narrador
+    layers:
+    - clip: {fileID: 8300000, guid: 93f8245ac631eb347b7220558ffdc444, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: "Solo quer\xEDa volver a un lugar donde pudiera respirar."
+    speaker: adan
+    layers:
+    - clip: {fileID: 8300000, guid: a7479ddf9580dcf4c9e77632416c91c1, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: "Hace mucho que no volv\xEDa al pueblo... No ha cambiado nada. Sigue siendo
+      el mismo de toda la vida, como si se hubiera detenido en el tiempo."
+    speaker: adan
+    layers:
+    - clip: {fileID: 8300000, guid: 78c61ffcfb213ae4f91f756ed9a75e15, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: "El mismo ambiente l\xFAgubre de siempre. Todo es igual... y aun as\xED,
+      todo se siente extra\xF1o."
+    speaker: adan
+    layers:
+    - clip: {fileID: 8300000, guid: 3a2de3e65e386e547a33322879c1ebf7, type: 3}
       pitch: 1
       delay: 0
       volume: 1
       pan: 0
   - text: "Los Ecos solo se mueven cuando no los miras. Gira la c\xE1mara con Q y
       E."
-    speaker: adan
+    speaker: narrador
     layers:
-    - clip: {fileID: 8300000, guid: bca135bb4c66b83468e5a213dc8b85e9, type: 3}
+    - clip: {fileID: 8300000, guid: 9ca249e7e22a39548a37463c1ec029ac, type: 3}
       pitch: 1
       delay: 0
       volume: 1
       pan: 0
   - text: 'Pulsa F: el Pulso de luz los detiene y enciende los faroles. Shift para
       correr.'
+    speaker: narrador
+    layers:
+    - clip: {fileID: 8300000, guid: b64a5599f239a8345beedff1ecb5351f, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: Conozco cada pared, cada sombra de estas calles... pero camino por ellas
+      como si fuera un visitante.
     speaker: adan
     layers:
-    - clip: {fileID: 8300000, guid: 82ba60d2d55064b4c893e2de40a4f66a, type: 3}
+    - clip: {fileID: 8300000, guid: 930b1cc5f091af240a42dc2759f524ad, type: 3}
       pitch: 1
       delay: 0
       volume: 1
       pan: 0
-  - text: El puente levadizo de la aldea baja.
+  - text: "La gente murmura al verte pasar. Esperan que llores, que te derrumbes...
+      pero por dentro solo hay un vac\xEDo quieto."
     speaker: narrador
     layers:
-    - clip: {fileID: 8300000, guid: 33589ef620a908642a6fb9a39986ab4d, type: 3}
+    - clip: {fileID: 8300000, guid: a0b8076eaa6c0984e94d517dcf391fb9, type: 3}
       pitch: 1
       delay: 0
       volume: 1
       pan: 0
-  - text: 'Los faroles de la calle se encienden: los Ecos no cruzan su luz.'
-    speaker: narrador
-    layers:
-    - clip: {fileID: 8300000, guid: 317f37dddfc767a42922e6d6da4faf96, type: 3}
-      pitch: 1
-      delay: 0
-      volume: 1
-      pan: 0
-  - text: Una escalera de mano aparece en la posada. Camina contra ella para subir.
-    speaker: narrador
-    layers:
-    - clip: {fileID: 8300000, guid: aa964b2054671284183df632f210a33f, type: 3}
-      pitch: 1
-      delay: 0
-      volume: 1
-      pan: 0
-  - text: El montacargas del molino arranca.
-    speaker: narrador
-    layers:
-    - clip: {fileID: 8300000, guid: acc78a0aa153dd441ae9a04baea7106e, type: 3}
-      pitch: 1
-      delay: 0
-      volume: 1
-      pan: 0
-  - text: La puerta de la iglesia se abre. Dentro, alguien te espera para despedirse.
-    speaker: narrador
-    layers:
-    - clip: {fileID: 8300000, guid: f262a069590d57f48bfdbc1525ba3ff3, type: 3}
-      pitch: 1
-      delay: 0
-      volume: 1
-      pan: 0
-  - text: Te despides de ella. Afuera, unos escalones suben hasta el tejado de la
-      iglesia.
-    speaker: narrador
-    layers:
-    - clip: {fileID: 8300000, guid: bc33c14b10be6b145b439417b6e85233, type: 3}
-      pitch: 1
-      delay: 0
-      volume: 1
-      pan: 0
-  - text: "El N\xFAcleo de la Realidad vuelve a brillar y la campana suena."
-    speaker: narrador
-    layers:
-    - clip: {fileID: 8300000, guid: 60b7378e5d1560a49b80d68309340d20, type: 3}
-      pitch: 1
-      delay: 0
-      volume: 1
-      pan: 0
-  - text: "Esta es la casa de cuento que so\xF1abas... aunque de fondo a\xFAn resuenen
-      los viejos gritos."
+  - text: "Me fui demasiado tiempo... o tal vez ya no queda nada m\xEDo aqu\xED.
+      Todo sigue en su sitio, menos yo."
     speaker: adan
     layers:
-    - clip: {fileID: 8300000, guid: f8f107fdd9ef9cf498c7117894ee179a, type: 3}
+    - clip: {fileID: 8300000, guid: 63e5b4935c474874b9062eb4d57698af, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: "El cielo est\xE1 igual de gris, el d\xEDa sigue su curso... como si al
+      mundo no le importara en lo m\xE1s m\xEDnimo."
+    speaker: adan
+    layers:
+    - clip: {fileID: 8300000, guid: c1a98b0813bfcfe469f70d6fb5e66e3f, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: Aguantaste la ciudad, las luces y la soledad solo por ella. Y ahora vuelves
+      para encontrarla en silencio.
+    speaker: narrador
+    layers:
+    - clip: {fileID: 8300000, guid: 8e8b55f893492e34ebac9e417badbdb0, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: Escucho que dicen mi nombre entre murmullos... pero suena lejano, como
+      si hablaran de otro.
+    speaker: adan
+    layers:
+    - clip: {fileID: 8300000, guid: 40870aec53509b643ad4c69bc222b47d, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: "Hoy, mam\xE1 ha muerto. O tal vez ayer, no s\xE9."
+    speaker: adan
+    layers:
+    - clip: {fileID: 8300000, guid: f4efc3a7c617aed4db92f8276bdfa57a, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: "\xBFQu\xE9 hago entonces ahora...?"
+    speaker: adan
+    layers:
+    - clip: {fileID: 8300000, guid: 9dfa68eec1146fa4cbe49c0525ffcba8, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: "\xBFRecuerdas esos d\xEDas sentado frente al televisor? Ten\xEDas diez
+      a\xF1os cuando lleg\xF3 a casa..."
+    speaker: narrador
+    layers:
+    - clip: {fileID: 8300000, guid: 6bc21eb44cee64b42a186ca7a219064d, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: "Sub\xEDa el volumen para no escuchar lo que pasaba al otro lado de la
+      puerta. Y me imaginaba viviendo ah\xED dentro."
+    speaker: adan
+    layers:
+    - clip: {fileID: 8300000, guid: 245480a3095680641a2c36910d2b208b, type: 3}
       pitch: 1
       delay: 0
       volume: 1
       pan: 0
   - text: "Cruza la v\xEDa cuando el tren haya pasado y sube por los muebles hasta
       abrir la puerta del patio."
+    speaker: narrador
+    layers:
+    - clip: {fileID: 8300000, guid: 95c9c9fdb55074d44b10e9c6733f112e, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: "De ni\xF1o me inventaba una casa as\xED... gigante, llena de colores,
+      donde el ruido del televisor ocultaba todo."
     speaker: adan
     layers:
-    - clip: {fileID: 8300000, guid: eb62d67336ed9c34ebbbf5917b9f964b, type: 3}
+    - clip: {fileID: 8300000, guid: 63a4a6413318e6e4c801c97b4494e285, type: 3}
       pitch: 1
       delay: 0
       volume: 1
       pan: 0
-  - text: En el patio te esperan el sol, las abejas y el refugio en lo alto del roble.
+  - text: Dibujabas mundos imposibles en tus cuadernos mientras afuera todo era diferente.
+    speaker: narrador
+    layers:
+    - clip: {fileID: 8300000, guid: d090f1103ddf43b45b213c8182a1f1ca, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: "Qu\xE9 extra\xF1o... \xBFpor qu\xE9 pienso en todo esto justo ahora?"
     speaker: adan
     layers:
-    - clip: {fileID: 8300000, guid: 336ff400559495d4da1af4659ca5450a, type: 3}
+    - clip: {fileID: 8300000, guid: b8e140151411990429b6cd4142da8bbd, type: 3}
       pitch: 1
       delay: 0
       volume: 1
       pan: 0
-  - text: "De ni\xF1o imaginabas una casa de cuento donde el juego siempre ganaba
-      al miedo."
+  - text: "Siempre pon\xEDas alguna melod\xEDa para tapar el ruido de fondo. Mira,
+      la puerta se abre... sal a tomar aire."
     speaker: narrador
     layers:
-    - clip: {fileID: 8300000, guid: ce3547f9c8b0d86449704a5cc7baa548, type: 3}
+    - clip: {fileID: 8300000, guid: 1a4e643420ae08e4fb9f37603fe12036, type: 3}
       pitch: 1
       delay: 0
       volume: 1
       pan: 0
-  - text: 'La regla cae como un puente: incluso entre gritos lejanos, buscabas tu
-      propio camino.'
-    speaker: narrador
-    layers:
-    - clip: {fileID: 8300000, guid: ccd783d9ad9ba1f44836b3b1f22b0526, type: 3}
-      pitch: 1
-      delay: 0
-      volume: 1
-      pan: 0
-  - text: "Los cajones de la c\xF3moda se abren; guardabas en ellos las melod\xEDas
-      que te daban calma."
-    speaker: narrador
-    layers:
-    - clip: {fileID: 8300000, guid: 44ff518a34e33c04590bfe964579c6fa, type: 3}
-      pitch: 1
-      delay: 0
-      volume: 1
-      pan: 0
-  - text: La puerta del patio se abre hacia la luz de la tarde. Ya puedes salir afuera.
-    speaker: narrador
-    layers:
-    - clip: {fileID: 8300000, guid: 520c65c80eca378488380dbdf91238b0, type: 3}
-      pitch: 1
-      delay: 0
-      volume: 1
-      pan: 0
-  - text: "En el c\xE9sped brota la cama el\xE1stica de tu infancia imaginada."
-    speaker: narrador
-    layers:
-    - clip: {fileID: 8300000, guid: 1d60e7001158efd46841b97a8e3a491a, type: 3}
-      pitch: 1
-      delay: 0
-      volume: 1
-      pan: 0
-  - text: "Entre las abejas y el sol, las flores crecen hacia la casita del \xE1rbol."
-    speaker: narrador
-    layers:
-    - clip: {fileID: 8300000, guid: d28a86e60bf27054c9becc54204b6a58, type: 3}
-      pitch: 1
-      delay: 0
-      volume: 1
-      pan: 0
-  - text: "El N\xFAcleo brilla en lo alto del roble: el cari\xF1o que anhelabas siempre
-      estuvo dentro de ti."
-    speaker: narrador
-    layers:
-    - clip: {fileID: 8300000, guid: a00af1793d6bd744d84d2de6f1fda27d, type: 3}
-      pitch: 1
-      delay: 0
-      volume: 1
-      pan: 0
-  - text: "Sube una \xFAltima vez. Mira hacia abajo y elige volver a sentir."
+  - text: Siento el viento en la cara...
     speaker: adan
     layers:
-    - clip: {fileID: 8300000, guid: be9b28dc0316a5441a4d627e6ed4a62e, type: 3}
+    - clip: {fileID: 8300000, guid: dd3a41497cc6f1d4ab99e9414ca3956d, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: "En el \xFAltimo segundo no buscaste el dolor... solo buscaste el \xFAnico
+      lugar donde fuiste feliz, aunque solo existiera en tu cabeza."
+    speaker: narrador
+    layers:
+    - clip: {fileID: 8300000, guid: 893dc7a37d0744643b8b3c6c0af0c353, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: "Hace tanto viento aqu\xED arriba... ojal\xE1 esta tarde no se acabara
+      nunca."
+    speaker: adan
+    layers:
+    - clip: {fileID: 8300000, guid: 97b37e4506e456047b6034d56c932b28, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: "\xBFEs lo \xFAltimo que recuerdas, verdad?"
+    speaker: narrador
+    layers:
+    - clip: {fileID: 8300000, guid: 3856bf645fd3b404fa6574d2524a34c3, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: "Conozco esta calle... y conozco este edificio. No s\xE9 por qu\xE9 volv\xED
+      aqu\xED."
+    speaker: adan
+    layers:
+    - clip: {fileID: 8300000, guid: 2caa7891ca19964488feb08ca75676e2, type: 3}
       pitch: 1
       delay: 0
       volume: 1
       pan: 0
   - text: Camina contra las escaleras de mano para subir por la fachada.
+    speaker: narrador
+    layers:
+    - clip: {fileID: 8300000, guid: 22ac6ff1767b3ae43a7f275474d1af95, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: "Ahora lo recuerdo... Aquel d\xEDa tambi\xE9n sub\xED por aqu\xED. Ten\xEDa
+      la cabeza hecha un caos, record\xE1ndolo todo al mismo tiempo."
     speaker: adan
     layers:
-    - clip: {fileID: 8300000, guid: fa65df00422545c479ac7f976190dda8, type: 3}
+    - clip: {fileID: 8300000, guid: ca08c66eaa0dce54cb6b2fd9a5e10dfa, type: 3}
       pitch: 1
       delay: 0
       volume: 1
       pan: 0
-  - text: "Desde la azotea, salta hacia la luz que flota en el vac\xEDo."
+  - text: "Me sent\xEDa miserable. Cada golpe, cada noche solo en la ciudad y la
+      muerte de mi mam\xE1 me hab\xEDan dejado completamente vac\xEDo."
     speaker: adan
     layers:
-    - clip: {fileID: 8300000, guid: e5a95b37fb1ff504389ae1ba78f4780b, type: 3}
+    - clip: {fileID: 8300000, guid: 4b5fe4f65feee554da6607308bf0565b, type: 3}
       pitch: 1
       delay: 0
       volume: 1
       pan: 0
-  - text: "Este es el edificio del que ca\xEDste. Una escalera aparece en la porter\xEDa:
-      a\xFAn puedes subir."
-    speaker: narrador
+  - text: "Sent\xEDa que la vida ya no val\xEDa nada. Las adversidades me consum\xEDan,
+      me pasaban por encima... ya no pod\xEDa con todo."
+    speaker: adan
     layers:
-    - clip: {fileID: 8300000, guid: 5210a0f7966f87a4396112aaf22e555c, type: 3}
+    - clip: {fileID: 8300000, guid: 9a6008879e2ecc749b922a05761123e8, type: 3}
       pitch: 1
       delay: 0
       volume: 1
       pan: 0
-  - text: "Cada tabla del andamio es un d\xEDa en que seguiste adelante sin saber
-      por qu\xE9."
+  - text: "Cuando pierdes el porqu\xE9, cualquier peso te termina venciendo."
     speaker: narrador
     layers:
-    - clip: {fileID: 8300000, guid: 2b35e82b4d56cfd479c21dc8ceae15d9, type: 3}
+    - clip: {fileID: 8300000, guid: c559f4f350f10944fb45fa34567f195c, type: 3}
       pitch: 1
       delay: 0
       volume: 1
       pan: 0
-  - text: Otra escalera se apoya en la torre. Las voces de tu pasado suben contigo.
-    speaker: narrador
+  - text: "Solo sub\xED porque pens\xE9 que arriba, por fin, todo iba a dejar de
+      doler."
+    speaker: adan
     layers:
-    - clip: {fileID: 8300000, guid: 12e97ae7aba465442ae73f9b329c0be8, type: 3}
+    - clip: {fileID: 8300000, guid: eb30e54c9d5280f44be17fa3ff937232, type: 3}
       pitch: 1
       delay: 0
       volume: 1
       pan: 0
-  - text: "La g\xF3ndola de los limpiacristales despierta. El viento trae ecos de
-      todos tus recuerdos."
-    speaker: narrador
+  - text: "Llegu\xE9 al borde y me lanc\xE9... sin pensar en c\xF3mo ser\xEDa la
+      vista a mitad de camino. Ojal\xE1 la hubiera visto antes de saltar."
+    speaker: adan
     layers:
-    - clip: {fileID: 8300000, guid: 4c589f4e2855d9248b6ecc7978a2512b, type: 3}
+    - clip: {fileID: 8300000, guid: c306a0f6594d3c142af4fac07005a055, type: 3}
       pitch: 1
       delay: 0
       volume: 1
       pan: 0
-  - text: "Desde el balc\xF3n ves todo el camino recorrido. Una \xFAltima escalera
-      lleva a la azotea."
-    speaker: narrador
+  - text: "Mira... ah\xED est\xE1 toda mi vida. Incluso despu\xE9s de tanto dolor,
+      todo esto es parte de m\xED... A pesar de todo, sigo siendo yo."
+    speaker: adan
     layers:
-    - clip: {fileID: 8300000, guid: 438cb0cd80dd02e4fbba95c9ba761530, type: 3}
+    - clip: {fileID: 8300000, guid: 911153a8f8557e64fbdd50f6cfacc05b, type: 3}
       pitch: 1
       delay: 0
       volume: 1
       pan: 0
-  - text: "En el borde se ilumina una cornisa. Mira hacia abajo: la luz te espera
-      en el vac\xEDo."
+  - text: Te dije que iba a tardar... pero por fin te reconstruiste.
     speaker: narrador
     layers:
-    - clip: {fileID: 8300000, guid: 19e91e6e3d9e31542877ce63bb0ac70e, type: 3}
+    - clip: {fileID: 8300000, guid: dbc09c09e13b6ff40a39d203301ed775, type: 3}
       pitch: 1
       delay: 0
       volume: 1
       pan: 0
-  - text: "Atrapas la \xFAltima luz en plena ca\xEDda. Eliges volver a sentir."
+  - text: "Dejaste de preguntarle a la vida por qu\xE9 te dol\xEDa tanto y empezaste
+      a escuchar lo que todav\xEDa te pide. Salta, pero esta vez sin huir."
     speaker: narrador
     layers:
-    - clip: {fileID: 8300000, guid: 012407dd91f4b2643a2920848159b89c, type: 3}
+    - clip: {fileID: 8300000, guid: 8d5d67107c9d3d24fa412bedfba0942a, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: "No quiero terminar as\xED... quiero volver a intentarlo."
+    speaker: adan
+    layers:
+    - clip: {fileID: 8300000, guid: 1f8d12293cdd41c47a68730ce0eedb7b, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: "Te quitaron casi todo, Ad\xE1n... menos lo \xFAnico que nadie puede arrebatarte:
+      elegir c\xF3mo enfrentas lo que te rompi\xF3."
+    speaker: narrador
+    layers:
+    - clip: {fileID: 8300000, guid: 6565d6c955a14d24a83697d643088185, type: 3}
       pitch: 1
       delay: 0
       volume: 1
       pan: 0
   - text: "El vac\xEDo ya no da v\xE9rtigo cuando dejas de huir de lo que fuiste."
-    speaker: adan
+    speaker: narrador
     layers:
-    - clip: {fileID: 8300000, guid: c9130620e5b6c974ebba9f7c3f7465a4, type: 3}
+    - clip: {fileID: 8300000, guid: 1340de95f273dc54386d35dddd72610b, type: 3}
       pitch: 1
       delay: 0
       volume: 1
       pan: 0
   - text: Las luces que te juzgaban se apagan, una a una.
-    speaker: adan
+    speaker: narrador
     layers:
-    - clip: {fileID: 8300000, guid: ddfe742b2b6b7ef4cb8ef58e7c611a3d, type: 3}
+    - clip: {fileID: 8300000, guid: 7a31fb5e4d299f74eb2d5aeb219aee95, type: 3}
       pitch: 1
       delay: 0
       volume: 1
       pan: 0
   - text: "Cada recuerdo aceptado sostiene tu ca\xEDda en silencio."
-    speaker: adan
+    speaker: narrador
     layers:
-    - clip: {fileID: 8300000, guid: c9eda03d534105c4f88229635932537c, type: 3}
+    - clip: {fileID: 8300000, guid: 74f47e8cce8ccac4988d684c119060e0, type: 3}
       pitch: 1
       delay: 0
       volume: 1
@@ -739,9 +873,9 @@ MonoBehaviour:
       volume: 1
       pan: 0
   - text: "Los lobos ya no te persiguen. El miedo tambi\xE9n puede quedarse atr\xE1s."
-    speaker: adan
+    speaker: narrador
     layers:
-    - clip: {fileID: 8300000, guid: 2114a2ae97af3784ca6c97240765c080, type: 3}
+    - clip: {fileID: 8300000, guid: c2d87ad2d4bd010449347ece4ffcfb12, type: 3}
       pitch: 1
       delay: 0
       volume: 1
@@ -763,26 +897,26 @@ MonoBehaviour:
       volume: 1
       pan: 0
   - text: "Ah\xED estaban. Siempre estuvieron ah\xED."
-    speaker: adan
+    speaker: narrador
     layers:
-    - clip: {fileID: 8300000, guid: a18d5f0479fe7eb4d9b1625e8f592eaf, type: 3}
+    - clip: {fileID: 8300000, guid: 459eebaeabacd024f80e5e26f1aada0e, type: 3}
       pitch: 1
       delay: 0
       volume: 1
       pan: 0
   - text: "A\xFAn no quieres irte\u2026"
-    speaker: lavoz
+    speaker: narrador
     layers:
-    - clip: {fileID: 8300000, guid: 2431db2f15138d64684a992ce31ff4d4, type: 3}
+    - clip: {fileID: 8300000, guid: 8669780a62c183749a326e652f177c93, type: 3}
       pitch: 1
       delay: 0
       volume: 1
       pan: 0
   - text: "Una voz tranquila permanece contigo: todav\xEDa quieres volver a abrir
       los ojos."
-    speaker: adan
+    speaker: narrador
     layers:
-    - clip: {fileID: 8300000, guid: f80de9adc7f0a4a4595d96fc857a62ca, type: 3}
+    - clip: {fileID: 8300000, guid: 393ab4a956065a341963a24e01ed86b8, type: 3}
       pitch: 1
       delay: 0
       volume: 1
@@ -812,17 +946,17 @@ MonoBehaviour:
       volume: 1
       pan: 0
   - text: "A\xFAn no quieres irte"
-    speaker: lavoz
+    speaker: narrador
     layers:
-    - clip: {fileID: 8300000, guid: a563720333d7f7e43aa5aeef2653d33a, type: 3}
+    - clip: {fileID: 8300000, guid: 8fa644496151e054fb145e23e9467c5f, type: 3}
       pitch: 1
       delay: 0
       volume: 1
       pan: 0
   - text: "A\xFAn no quieres irte\u2026 vuelve a intentarlo"
-    speaker: lavoz
+    speaker: narrador
     layers:
-    - clip: {fileID: 8300000, guid: ac3dd05942b4e94468497ad45c542369, type: 3}
+    - clip: {fileID: 8300000, guid: 8940f6eb5598c6f4cbe5b22cd1dd3cd3, type: 3}
       pitch: 1
       delay: 0
       volume: 1
