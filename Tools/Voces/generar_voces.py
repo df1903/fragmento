@@ -4,9 +4,8 @@ QUÉ HACE
   y pide a Deepgram el audio de cada frase con la voz de su personaje. Guarda los MP3 en Assets/Audio/Voces con el
   id de la frase como nombre. Solo genera las frases que aún no tienen audio (o cuya voz cambió en VOCES), así
   que repetirlo no gasta créditos.
-  Los coros (los cuatro hermanos, "La voz") son UNA sola voz: se genera una vez y ffmpeg (rubberband) hace cuatro
-  copias con distinto tono SIN cambiar la duración, con desfases de milisegundos, y las mezcla en un único audio.
-  Así suenan como varias personas pero sincronizadas (con modelos distintos cada uno hacía sus pausas).
+  Un personaje puede llevar "coro": se genera una vez y ffmpeg (rubberband) hace varias copias con distinto tono
+  SIN cambiar la duración, con desfases de milisegundos, y las mezcla en un único audio (ahora ninguno lo usa).
 
 POR QUÉ EXISTE
   La clave de Deepgram no debe entrar en Unity ni en el repositorio: vive en el .env de la raíz (ignorado por git).
@@ -38,19 +37,17 @@ SALIDA = os.path.join(RAIZ, "Assets", "Audio", "Voces")
 
 # Coros: (tono en semitonos, retraso en ms, volumen, posición estéreo -1..1) de cada copia de la voz.
 # Semitonos positivos = más agudo (más joven). La duración no cambia: todas terminan a la vez.
-CORO_NINOS = [(3.0, 0, 0.42, -0.5), (5.0, 18, 0.34, 0.45), (1.5, 30, 0.34, -0.1), (6.5, 10, 0.30, 0.6)]
-CORO_SUSURRO = [(2.0, 0, 0.45, 0.0), (4.0, 22, 0.30, -0.5), (0.5, 35, 0.30, 0.5), (5.5, 15, 0.25, 0.2)]
 
 # Reparto (elegido escuchando muestras). expressivity: -2 calmado ... 2 animado (solo voces Flux).
 VOCES = {
     "adan": {"modelo": "flux-eduardo-es", "expresividad": -1},
     "madre": {"modelo": "aura-2-gloria-es"},
-    "padre": {"modelo": "flux-duvan-es", "expresividad": -1},
-    # Una sola voz de mujer que, más aguda, suena a niña; cuatro copias = los cuatro hermanos.
-    "hermanos": {"modelo": "flux-cecilia-es", "expresividad": 2, "coro": CORO_NINOS},
+    # Grita: nada de la versión calmada.
+    "padre": {"modelo": "flux-duvan-es", "expresividad": 2},
+    # Una sola voz, alegre y distinta de la madre (gloria) y de la conciencia (valentina). El coro sonaba a miedo.
+    "hermanos": {"modelo": "flux-cecilia-es", "expresividad": 2},
+    # La conciencia: la mujer que guía a Adán (fragmentos, pistas, recuerdos del nivel 9, avisos y "Aún no quieres irte").
     "narrador": {"modelo": "flux-valentina-es", "expresividad": -1},
-    # "Aún no quieres irte…": la misma voz, calmada, en un coro suave.
-    "lavoz": {"modelo": "flux-cecilia-es", "expresividad": -1, "coro": CORO_SUSURRO},
 }
 
 

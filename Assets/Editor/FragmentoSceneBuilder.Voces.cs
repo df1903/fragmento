@@ -14,7 +14,7 @@ using UnityEngine;
 ///      dice y la escribe en Tools/Voces/guion_voces.json.
 ///   2. Tools/Voces/generar_voces.py (fuera de Unity) pide a Deepgram el audio de cada frase nueva.
 ///   3. "Construir librería": carga los audios de Assets/Audio/Voces y llena Assets/Data/LibreriaVoces.asset con
-///      la voz de cada frase (los coros ya vienen mezclados del generador).
+///      la voz de cada frase.
 ///
 /// POR QUÉ EXISTE
 ///   Los textos están repartidos por el constructor y los scripts; leerlos de las escenas ya construidas
@@ -31,12 +31,11 @@ public static partial class FragmentoSceneBuilder
     private const string VoiceScriptPath = "Tools/Voces/guion_voces.json";
 
     // Quién habla. El modelo de Deepgram de cada uno está en Tools/Voces/generar_voces.py.
-    private const string SpeakerAdan = "adan";           // conciencia de Adán y pistas
+    private const string SpeakerAdan = "adan";           // Adán cuando habla en primera persona
     private const string SpeakerMadre = "madre";
     private const string SpeakerPadre = "padre";
-    private const string SpeakerHermanos = "hermanos";   // los cuatro a la vez (coro de una sola voz)
-    private const string SpeakerNarrador = "narrador";   // mensajes de los fragmentos y avisos
-    private const string SpeakerLaVoz = "lavoz";         // "Aún no quieres irte…": coro suave de una sola voz
+    private const string SpeakerHermanos = "hermanos";   // los cuatro a la vez, con una sola voz
+    private const string SpeakerNarrador = "narrador";   // la conciencia (voz de mujer que guía a Adán), pistas y avisos
 
     // Frases que dicen los scripts del juego (no el constructor). Si se cambia el texto allí, cambiarlo aquí.
     private static readonly string[,] FixedVoiceLines =
@@ -44,8 +43,8 @@ public static partial class FragmentoSceneBuilder
         { "El portal está abierto.", SpeakerNarrador },                                          // ExitPortal
         { "Faro encendido. Aquí reaparecerás.", SpeakerNarrador },                               // Beacon
         { "¡La Sombra del Olvido sube! Corre escaleras arriba, hacia la luz.", SpeakerNarrador }, // RisingShadow
-        { "Aún no quieres irte", SpeakerLaVoz },                                                 // PlayerPowerUp
-        { "Aún no quieres irte… vuelve a intentarlo", SpeakerLaVoz },                            // LivesManager
+        { "Aún no quieres irte", SpeakerNarrador },                                              // PlayerPowerUp
+        { "Aún no quieres irte… vuelve a intentarlo", SpeakerNarrador },                         // LivesManager
     };
 
     // En los recuerdos, las frases "Recuerdo" las dice quien protagoniza el recuerdo (NARRATIVA_NIVELES.md).
@@ -54,7 +53,7 @@ public static partial class FragmentoSceneBuilder
         { "La madre", SpeakerMadre },
         { "Los hermanos", SpeakerHermanos },
         { "El padre se va", SpeakerPadre },
-        { "La voz", SpeakerLaVoz },
+        { "La voz", SpeakerNarrador }, // "Aún no quieres irte…" es la conciencia
     };
 
     [System.Serializable]
@@ -93,12 +92,22 @@ public static partial class FragmentoSceneBuilder
             EditorSceneManager.OpenScene(buildScene.path, OpenSceneMode.Single);
             string level = Path.GetFileNameWithoutExtension(buildScene.path);
 
+            // Escenas sin reproductor de voces (el nivel 1 solo usa el blip): sus frases no necesitan audio.
+            if (Object.FindFirstObjectByType<VoicePlayer>(FindObjectsInactive.Include) == null)
+            {
+                continue;
+            }
+
             foreach (LevelHint hint in Object.FindObjectsByType<LevelHint>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
-                SerializedProperty hints = new SerializedObject(hint).FindProperty("hints");
+                // Las pistas las dice la conciencia, salvo las marcadas como de Adán (primera persona).
+                SerializedObject serializedHint = new SerializedObject(hint);
+                SerializedProperty hints = serializedHint.FindProperty("hints");
+                SerializedProperty speakers = serializedHint.FindProperty("speakers");
                 for (int i = 0; i < hints.arraySize; i++)
                 {
-                    AddVoiceLine(script, seen, hints.GetArrayElementAtIndex(i).stringValue, SpeakerAdan, level + " / pista");
+                    var hintSpeaker = i < speakers.arraySize ? (DialogueSpeaker)speakers.GetArrayElementAtIndex(i).enumValueIndex : DialogueSpeaker.Default;
+                    AddVoiceLine(script, seen, hints.GetArrayElementAtIndex(i).stringValue, SpeakerIdFor(hintSpeaker), level + " / pista");
                 }
             }
 
@@ -136,7 +145,7 @@ public static partial class FragmentoSceneBuilder
 
                     foreach (MemoryLine line in beat.lines)
                     {
-                        string speaker = SpeakerAdan;
+                        string speaker = SpeakerNarrador; // MemoryVoice.Conciencia
                         if (line.voice == MemoryVoice.Recuerdo && !MemorySpeakers.TryGetValue(beat.name, out speaker))
                         {
                             Debug.LogWarning("Fragmento: el recuerdo '" + beat.name + "' no tiene personaje en MemorySpeakers; su frase queda sin voz: " + line.text);
@@ -153,7 +162,7 @@ public static partial class FragmentoSceneBuilder
                 SerializedProperty messages = new SerializedObject(finale).FindProperty("fallMessages");
                 for (int i = 0; i < messages.arraySize; i++)
                 {
-                    AddVoiceLine(script, seen, messages.GetArrayElementAtIndex(i).stringValue, SpeakerAdan, level + " / caída");
+                    AddVoiceLine(script, seen, messages.GetArrayElementAtIndex(i).stringValue, SpeakerNarrador, level + " / caída");
                 }
             }
 
@@ -264,8 +273,7 @@ public static partial class FragmentoSceneBuilder
                   (missing.Count > 0 ? "; faltan " + missing.Count + " audios (ejecutar Tools/Voces/generar_voces.py): " + string.Join(", ", missing) : "."));
     }
 
-    // Capas de cada personaje. Null si falta el audio. Los coros (hermanos, "La voz") ya vienen mezclados en un solo
-    // audio desde generar_voces.py (misma voz, varios tonos sincronizados), así que son una capa como las demás.
+    // Capas de cada personaje (una por frase). Null si falta el audio.
     private static VoiceLayer[] VoiceLayersFor(VoiceScriptLine line)
     {
         AudioClip clip = LoadVoiceClip(line.id);

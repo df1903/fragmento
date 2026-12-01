@@ -7,8 +7,8 @@ using UnityEngine.TestTools;
 /// <summary>
 /// QUÉ HACE
 ///   Pruebas de las voces: cada nivel tiene su reproductor con la librería, los textos que salen en pantalla
-///   tienen voz y suenan al publicarse, otro personaje espera su turno sin cortar al que habla, y los coros (los
-///   cuatro hermanos, "Aún no quieres irte") son un único audio ya mezclado.
+///   tienen voz y suenan al publicarse, otro personaje espera su turno sin cortar al que habla, y los hermanos y
+///   "Aún no quieres irte" (antes coros) son una sola voz.
 ///
 /// POR QUÉ EXISTE
 ///   La voz se busca por el texto exacto: si alguien cambia una frase en el constructor y no regenera las voces,
@@ -72,19 +72,17 @@ public class VocesTests : LevelTestBase
     }
 
     [UnityTest]
-    public IEnumerator Los_coros_son_una_sola_voz_ya_mezclada_y_sincronizada()
+    public IEnumerator Hermanos_y_la_voz_son_una_sola_voz_sin_coro()
     {
         yield return LoadLevel();
         VoiceLibrary library = Object.FindFirstObjectByType<VoicePlayer>().Library;
 
-        // Los hermanos y "Aún no quieres irte…" vienen del generador como un solo audio estéreo (cuatro copias de
-        // la misma voz con distinto tono y la misma duración): en Unity son una capa a tono normal.
+        // Los hermanos y "Aún no quieres irte…" (la conciencia) ya no son coros: un solo audio a tono normal.
         foreach (string text in new[] { "¡Adán! ¡Ven a jugar al río!", "Aún no quieres irte…", "Aún no quieres irte" })
         {
-            Assert.IsTrue(library.TryGet(text, out VoiceEntry chorus), "Sin voz: " + text);
-            Assert.AreEqual(1, chorus.layers.Length, "Un solo audio, ya mezclado: " + text);
-            Assert.AreEqual(1f, chorus.layers[0].pitch, 0.001f, "Sin cambiar el tono en Unity (cambiaría la velocidad): " + text);
-            Assert.AreEqual(2, chorus.layers[0].clip.channels, "El coro se reparte en estéreo: " + text);
+            Assert.IsTrue(library.TryGet(text, out VoiceEntry entry), "Sin voz: " + text);
+            Assert.AreEqual(1, entry.layers.Length, "Un solo audio: " + text);
+            Assert.AreEqual(1f, entry.layers[0].pitch, 0.001f, "Sin cambiar el tono en Unity (cambiaría la velocidad): " + text);
         }
     }
 }
