@@ -1268,7 +1268,8 @@ public class Nivel09Tests : NivelesRealesTestsBase
         Assert.AreEqual(DialogueSpeaker.Conciencia, f7.Data.SequenceLines[1].speaker);
 
         Assert.IsNotNull(RenderSettings.skybox, "Nivel 9 debe tener skybox asignado.");
-        Assert.AreEqual("Sprites-Default", RenderSettings.skybox.name, "Nivel 9 debe usar el skybox built-in Sprites-Default.");
+        Assert.AreEqual("AllSky_Overcast4_Low", RenderSettings.skybox.name, "Nivel 9 debe usar el skybox AllSky Free.");
+        Assert.AreEqual(CameraClearFlags.Skybox, Camera.main.clearFlags, "La cámara de Nivel 9 debe usar CameraClearFlags.Skybox.");
         Assert.IsNotNull(RenderSettings.sun);
         Assert.AreEqual(Color.white, RenderSettings.sun.color, "La luz direccional de Nivel 9 debe ser blanca.");
     }

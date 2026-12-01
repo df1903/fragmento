@@ -24,6 +24,7 @@ using UnityEngine.UI;
 public static partial class FragmentoSceneBuilder
 {
     private const string Nivel09ScenePath = "Assets/Scenes/Nivel09_SaltoDeFe.unity";
+    private const string Nivel09AllSkyMaterialPath = "Assets/AllSkyFree/Overcast Low/AllSky_Overcast4_Low.mat";
 
     private static RealMaterials saltoReal;
     private static CityMaterials saltoCity;
@@ -51,6 +52,15 @@ public static partial class FragmentoSceneBuilder
     public static void BuildFase4HFromCommandLine()
     {
         BuildNivel4();
+        BuildNivel5();
+        BuildNivel6();
+        BuildNivel7();
+        BuildNivel9();
+    }
+
+    /// <summary>Punto de entrada por consola para regenerar Niveles 5, 6, 7 y 9 tras limpieza y cielo AllSky.</summary>
+    public static void BuildLimpiezaYAllSkyFromCommandLine()
+    {
         BuildNivel5();
         BuildNivel6();
         BuildNivel7();
@@ -137,9 +147,9 @@ public static partial class FragmentoSceneBuilder
             EventIds = new[] { "escalera_1", "andamio_2", "escalera_3", "gondola_4", "escalera_5", "salto_6", "nucleo_7" },
             Growth = saltoCity.Steel,
             Accent = saltoCity.WindowLit,
-            Background = new Color(0.16f, 0.12f, 0.2f),
-            FogColor = new Color(0.32f, 0.24f, 0.34f),
-            FogDensity = 0.0035f,
+            Background = new Color(0.88f, 0.90f, 0.93f),
+            FogColor = new Color(0.90f, 0.91f, 0.94f),
+            FogDensity = 0.0014f,
             SunColor = Color.white,
             SunIntensity = 1.1f,
             SunEuler = new Vector3(145.54f, -160f, 0f),
@@ -217,14 +227,20 @@ public static partial class FragmentoSceneBuilder
         CityMaterials city = saltoCity;
         System.Random rng = new System.Random(9);
 
-        Material spritesDefaultSky = AssetDatabase.GetBuiltinExtraResource<Material>("Sprites-Default.mat");
-        if (spritesDefaultSky != null)
+        // Cielo AllSky Free claro/luminoso con shader Skybox válido y cámaras en modo Skybox.
+        Material allSky = AssetDatabase.LoadAssetAtPath<Material>(Nivel09AllSkyMaterialPath);
+        if (allSky != null)
         {
-            RenderSettings.skybox = spritesDefaultSky;
+            RenderSettings.skybox = allSky;
         }
         else
         {
-            ConfigureRealSky("CieloSalto", new Color(0.55f, 0.38f, 0.55f), new Color(0.12f, 0.1f, 0.14f), 1.4f, 0.9f, 0.05f);
+            Debug.LogWarning("Fragmento: no se encontró el skybox AllSky Free en " + Nivel09AllSkyMaterialPath);
+        }
+
+        foreach (Camera cam in Object.FindObjectsByType<Camera>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            cam.clearFlags = CameraClearFlags.Skybox;
         }
 
         // ================= PLAZA SUSPENDIDA =================
