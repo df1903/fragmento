@@ -106,6 +106,21 @@ public class ExitPortal : MonoBehaviour
             openVisual.localScale = openScale;
         }
 
+        // Si F7 tiene una secuencia multi-línea en curso, espera a que termine antes de anunciar el portal
+        // para no pisar ni el HUD ni el audio de los diálogos finales. El portal ya está abierto y usable.
+        FragmentManager fragmentManager = FindFirstObjectByType<FragmentManager>();
+        float waitElapsed = 0f;
+        while (fragmentManager != null && fragmentManager.IsPlayingDialogueSequence && waitElapsed < 20f)
+        {
+            waitElapsed += Time.deltaTime;
+            yield return null;
+        }
+
+        if (waitElapsed > 0f)
+        {
+            yield return new WaitForSeconds(0.45f);
+        }
+
         GameEvents.RaiseMessageRequested("El portal está abierto.");
     }
 

@@ -47,6 +47,16 @@ public static partial class FragmentoSceneBuilder
         BuildNivel9();
     }
 
+    /// <summary>Punto de entrada por consola para regenerar los niveles de la Fase 4H (4, 5, 6, 7 y 9).</summary>
+    public static void BuildFase4HFromCommandLine()
+    {
+        BuildNivel4();
+        BuildNivel5();
+        BuildNivel6();
+        BuildNivel7();
+        BuildNivel9();
+    }
+
     private static LevelTheme CreateNivel9Theme(Materials materials)
     {
         saltoReal = CreateRealMaterials(new Color(0.6f, 0.7f, 0.55f), new Color(0.6f, 0.75f, 0.55f));
@@ -130,9 +140,9 @@ public static partial class FragmentoSceneBuilder
             Background = new Color(0.16f, 0.12f, 0.2f),
             FogColor = new Color(0.32f, 0.24f, 0.34f),
             FogDensity = 0.0035f,
-            SunColor = new Color(1f, 0.62f, 0.45f),
+            SunColor = Color.white,
             SunIntensity = 1.1f,
-            SunEuler = new Vector3(9f, 200f, 0f),
+            SunEuler = new Vector3(145.54f, -160f, 0f),
             AmbientSky = new Color(0.36f, 0.3f, 0.44f),
             AmbientEquator = new Color(0.3f, 0.24f, 0.3f),
             AmbientGround = new Color(0.08f, 0.07f, 0.1f),
@@ -207,7 +217,15 @@ public static partial class FragmentoSceneBuilder
         CityMaterials city = saltoCity;
         System.Random rng = new System.Random(9);
 
-        ConfigureRealSky("CieloSalto", new Color(0.55f, 0.38f, 0.55f), new Color(0.12f, 0.1f, 0.14f), 1.4f, 0.9f, 0.05f);
+        Material spritesDefaultSky = AssetDatabase.GetBuiltinExtraResource<Material>("Sprites-Default.mat");
+        if (spritesDefaultSky != null)
+        {
+            RenderSettings.skybox = spritesDefaultSky;
+        }
+        else
+        {
+            ConfigureRealSky("CieloSalto", new Color(0.55f, 0.38f, 0.55f), new Color(0.12f, 0.1f, 0.14f), 1.4f, 0.9f, 0.05f);
+        }
 
         // ================= PLAZA SUSPENDIDA =================
         CreateRealBlock("Plaza", level, new Vector3(0f, -0.5f, -12.5f), new Vector3(60f, 1f, 65f), city.Sidewalk);

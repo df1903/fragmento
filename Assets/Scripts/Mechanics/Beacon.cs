@@ -44,20 +44,46 @@ public class Beacon : MonoBehaviour
         lightOnEventId = eventId;
     }
 
-    /// <summary>True si la posición está dentro de la luz de algún faro encendido.</summary>
+    /// <summary>True si la posición está dentro de la luz de algún faro encendido y sin muros en medio.</summary>
     public static bool IsInSafeLight(Vector3 position)
     {
         foreach (Beacon beacon in litBeacons)
         {
             Vector3 offset = position - beacon.transform.position;
             offset.y = 0f;
-            if (offset.magnitude < beacon.safeRadius)
+            if (offset.magnitude < beacon.safeRadius && beacon.HasLineOfSightTo(position))
             {
                 return true;
             }
         }
 
         return false;
+    }
+
+    private bool HasLineOfSightTo(Vector3 targetPosition)
+    {
+        Vector3 origin = transform.position + Vector3.up * 2.4f;
+        Vector3 target = targetPosition + Vector3.up * 0.9f;
+        Vector3 dir = target - origin;
+        float dist = dir.magnitude;
+        if (dist <= 0.3f)
+        {
+            return true;
+        }
+
+        RaycastHit[] hits = Physics.RaycastAll(origin, dir / dist, dist, ~0, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < hits.Length; i++)
+        {
+            Collider col = hits[i].collider;
+            if (col == null || col.transform.IsChildOf(transform) || col.GetComponentInParent<PlayerController>() != null)
+            {
+                continue;
+            }
+
+            return false;
+        }
+
+        return true;
     }
 
     private void Awake()

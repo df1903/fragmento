@@ -115,6 +115,10 @@ public class Searchlight : Hazard
         if (beam != null)
         {
             beam.enabled = !blind;
+            if (!blind)
+            {
+                UpdateBeamClip();
+            }
         }
 
         if (!HoldStill)
@@ -154,23 +158,69 @@ public class Searchlight : Hazard
         }
     }
 
+    // Recorta el cono visual del haz contra el primer obstáculo sólido para que no atraviese edificios ni muros.
+    private void UpdateBeamClip()
+    {
+        float maxBeam = Mathf.Max(1f, range * 0.9f);
+        float clipped = maxBeam;
+        RaycastHit[] hits = Physics.RaycastAll(head.position + head.forward * 0.4f, head.forward, maxBeam, ~0, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < hits.Length; i++)
+        {
+            Collider col = hits[i].collider;
+            if (col == null || col.transform.IsChildOf(transform) || col.GetComponentInParent<PlayerController>() != null)
+            {
+                continue;
+            }
+
+            float hitDist = hits[i].distance + 0.4f;
+            if (hitDist < clipped)
+            {
+                clipped = hitDist;
+            }
+        }
+
+        Vector3 scale = beam.transform.localScale;
+        scale.z = Mathf.Clamp(clipped / maxBeam, 0.05f, 1f);
+        beam.transform.localScale = scale;
+    }
+
     // ¿Está Kael dentro del cono y sin nada en medio?
     private bool CanSee()
     {
         Vector3 target = PlayerCenter;
         Vector3 toPlayer = target - head.position;
         float distance = toPlayer.magnitude;
-        if (distance > range || Vector3.Angle(head.forward, toPlayer) > halfAngle)
+        if (distance <= 0.05f || distance > range || Vector3.Angle(head.forward, toPlayer) > halfAngle)
         {
             return false;
         }
 
-        // Rayo hacia Kael: si choca con algo antes de llegar (un coche, un muro), Kael está a cubierto.
-        if (Physics.Raycast(head.position + toPlayer / distance * 0.6f, toPlayer, out RaycastHit hit, distance - 0.6f, ~0, QueryTriggerInteraction.Ignore))
+        // Rayo hacia Kael: ignora triggers y el propio cuerpo del reflector; cualquier muro, coche o cobertura bloquea.
+        Vector3 dir = toPlayer / distance;
+        RaycastHit[] hits = Physics.RaycastAll(head.position, dir, distance, ~0, QueryTriggerInteraction.Ignore);
+        float nearestObstacle = float.MaxValue;
+        float nearestPlayer = distance;
+        for (int i = 0; i < hits.Length; i++)
         {
-            return hit.collider.GetComponentInParent<PlayerController>() != null;
+            Collider col = hits[i].collider;
+            if (col == null || col.transform.IsChildOf(transform))
+            {
+                continue;
+            }
+
+            if (col.GetComponentInParent<PlayerController>() != null)
+            {
+                if (hits[i].distance < nearestPlayer)
+                {
+                    nearestPlayer = hits[i].distance;
+                }
+            }
+            else if (hits[i].distance < nearestObstacle)
+            {
+                nearestObstacle = hits[i].distance;
+            }
         }
 
-        return true;
+        return nearestObstacle >= nearestPlayer;
     }
 }

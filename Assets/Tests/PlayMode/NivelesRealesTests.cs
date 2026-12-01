@@ -460,6 +460,14 @@ public class Nivel05Tests : NivelesRealesTestsBase
         Assert.AreEqual(DialogueSpeaker.Mama, f7.Data.SequenceLines[0].speaker);
         Assert.AreEqual(DialogueSpeaker.Mama, f7.Data.SequenceLines[1].speaker);
         Assert.AreEqual(DialogueSpeaker.Adan, f7.Data.SequenceLines[2].speaker);
+
+        // Al recoger F7, el aviso "El portal está abierto." no debe pisar la secuencia mientras sigue activa.
+        CollectFragment(7);
+        yield return new WaitForSeconds(2.2f);
+        HUDController hud = Object.FindFirstObjectByType<HUDController>();
+        FragmentManager manager = Object.FindFirstObjectByType<FragmentManager>();
+        Assert.IsTrue(manager.IsPlayingDialogueSequence, "La secuencia de 3 líneas de F7 sigue en curso a los 2.2 s.");
+        Assert.AreNotEqual("El portal está abierto.", hud.CurrentMessage, "El aviso del portal no debe pisar las líneas de F7.");
     }
 }
 
@@ -627,7 +635,19 @@ public class Nivel07Tests : NivelesRealesTestsBase
 
         yield return CollectAndWait(2, 1f);
         Assert.IsTrue(lantern.IsLit);
-        Assert.IsTrue(Beacon.IsInSafeLight(lantern.transform.position + Vector3.right * 2f), "Junto al farol encendido hay zona segura.");
+        Vector3 litSpot = lantern.transform.position + Vector3.right * 2f;
+        Assert.IsTrue(Beacon.IsInSafeLight(litSpot), "Junto al farol encendido hay zona segura.");
+        Light lanternLight = lantern.GetComponentInChildren<Light>(true);
+        Assert.IsNotNull(lanternLight);
+        Assert.AreNotEqual(LightShadows.None, lanternLight.shadows, "La luz del farol debe proyectar sombras para no atravesar muros.");
+
+        // Un muro sólido entre el farol y el punto debe bloquear la luz/zona segura.
+        GameObject coverWall = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        coverWall.transform.position = lantern.transform.position + Vector3.right * 1f + Vector3.up * 1.6f;
+        coverWall.transform.localScale = new Vector3(0.4f, 4f, 4f);
+        yield return new WaitForFixedUpdate();
+        Assert.IsFalse(Beacon.IsInSafeLight(litSpot), "Un muro sólido de cobertura debe bloquear la luz del farol.");
+        Object.Destroy(coverWall);
     }
 
     [UnityTest]
@@ -1246,5 +1266,10 @@ public class Nivel09Tests : NivelesRealesTestsBase
         Assert.IsTrue(f7.Data.HasSequence && f7.Data.SequenceLines.Length == 2, "F7 debe tener secuencia de 2 líneas.");
         Assert.AreEqual(DialogueSpeaker.Adan, f7.Data.SequenceLines[0].speaker);
         Assert.AreEqual(DialogueSpeaker.Conciencia, f7.Data.SequenceLines[1].speaker);
+
+        Assert.IsNotNull(RenderSettings.skybox, "Nivel 9 debe tener skybox asignado.");
+        Assert.AreEqual("Sprites-Default", RenderSettings.skybox.name, "Nivel 9 debe usar el skybox built-in Sprites-Default.");
+        Assert.IsNotNull(RenderSettings.sun);
+        Assert.AreEqual(Color.white, RenderSettings.sun.color, "La luz direccional de Nivel 9 debe ser blanca.");
     }
 }

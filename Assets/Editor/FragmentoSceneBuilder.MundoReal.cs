@@ -119,7 +119,7 @@ public static partial class FragmentoSceneBuilder
         light.color = new Color(1f, 0.72f, 0.4f);
         light.range = safeRadius * 1.6f;
         light.intensity = 9f;
-        light.shadows = LightShadows.None;
+        light.shadows = LightShadows.Soft;
 
         // Aro en el suelo: hasta aquí llega la zona segura.
         GameObject ring = new GameObject("Aro seguro");
