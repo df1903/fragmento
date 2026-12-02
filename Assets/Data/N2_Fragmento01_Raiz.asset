@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 1
   displayName: "Fragmento de la Ra\xEDz"
+  speaker: 0
   message: "Mira c\xF3mo se alzan esos cristales."
+  sequenceLines: []
   eventId: cristal_1
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

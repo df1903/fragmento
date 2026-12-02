@@ -14,7 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 5
   displayName: "Fragmento de la \xD3rbita"
+  speaker: 0
   message: Como esas noches en las que mirabas al horizonte buscando la fuerza que
     te faltaba.
+  sequenceLines: []
   eventId: puerta_5
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

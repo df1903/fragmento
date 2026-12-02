@@ -275,6 +275,7 @@ MonoBehaviour:
   airAcceleration: 25
   canSprint: 1
   sprintMultiplier: 1.5
+  levelSpeedMultiplier: 1
   visual: {fileID: 3887429038762372077}
   turnSpeed: 720
   jumpHeight: 1.8

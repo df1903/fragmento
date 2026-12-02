@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 6
   displayName: Fragmento de la Cima
+  speaker: 0
   message: Ya casi llegas.
+  sequenceLines: []
   eventId: cristal_6
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

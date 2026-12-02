@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 5
   displayName: Fragmento de la Veta
+  speaker: 0
   message: Y ahora una escalera, sube por ella.
+  sequenceLines: []
   eventId: cristal_5
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

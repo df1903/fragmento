@@ -14,7 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 2
   displayName: Fragmento de la Lente
+  speaker: 0
   message: "Aqu\xED el tiempo se deten\xEDa. Tal vez la relatividad de Einstein no
     eran solo matem\xE1ticas, sino estos instantes donde todo se vuelve m\xE1s lento."
+  sequenceLines: []
   eventId: puente_2
   color: {r: 1, g: 0.75, b: 0.25, a: 1}

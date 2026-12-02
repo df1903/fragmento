@@ -14,7 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fragmento::FragmentData
   id: 2
   displayName: Fragmento del Cauce
+  speaker: 0
   message: "Mira, un puente. Te aseguro que no quieres caerte al agua... y cuidado
     con esos cristales rojos, disparan. C\xFAbrete y avanza cuando paren."
+  sequenceLines: []
   eventId: puente_2
   color: {r: 1, g: 0.75, b: 0.25, a: 1}
