@@ -8,8 +8,8 @@ using UnityEngine;
 ///   Camina por la NavMesh del nivel (NavPathFollower): rodea las casas y entra por las puertas.
 ///
 /// POR QUÉ EXISTE
-///   Es un enemigo de tensión: no se le gana corriendo, sino vigilándolo. Obliga a girar la cámara (Q/E o clic
-///   derecho) y a decidir a cuál mirar cuando hay varios. La regla es una sola comparación: ¿está en pantalla?
+///   Es un enemigo de tensión: no se le gana corriendo, sino vigilándolo. Obliga a girar la cámara (ratón, Q/E o
+///   stick derecho) y a decidir a cuál mirar cuando hay varios. La regla es una sola comparación: ¿está en pantalla?
 ///
 /// CÓMO SE USA
 ///   Se coloca de pie en la calle. "Body" es el hijo visual que gira hacia Kael. "Wake Range" es la distancia a la

@@ -311,6 +311,7 @@ public class FallMemoryCinematic : MonoBehaviour
                 hudPart.SetActive(false);
             }
         }
+        GameEvents.RaiseHudHidden(); // la barra del Pulso y el panel de controles también se van
 
         for (int i = 0; i < beats.Length; i++)
         {

@@ -136,15 +136,22 @@ public static partial class FragmentoSceneBuilder
         title.fontStyle = FontStyles.Bold;
         title.color = MenuAccent;
 
+        // Contenedor de la cuadrícula: centrado algo por debajo del título y encogido si la pantalla es baja.
+        GameObject grid = new GameObject("Cuadricula", typeof(RectTransform));
+        grid.transform.SetParent(panel.transform, false);
+        SetRect(grid.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 5f), new Vector2(1310f, 730f));
+        grid.AddComponent<FitToParent>().Setup(new Vector2(60f, 330f)); // título arriba, Volver y ayuda abajo
+
         cards = new Button[SelectableLevels.Length];
         scenes = new string[SelectableLevels.Length];
-        const float cardW = 470f, cardH = 268f, gapX = 40f, gapY = 26f;
+        // Cabe entre el título (arriba) y el botón Volver (abajo) sin taparse: 3 filas de 230 px con 20 de hueco.
+        const float cardW = 410f, cardH = 230f, gapX = 36f, gapY = 20f;
         for (int i = 0; i < SelectableLevels.Length; i++)
         {
             int col = i % 3, row = i / 3;
-            Vector2 position = new Vector2((col - 1) * (cardW + gapX), 225f - row * (cardH + gapY));
+            Vector2 position = new Vector2((col - 1) * (cardW + gapX), (1 - row) * (cardH + gapY));
             LevelPresentation info = LevelPresentationFor(SelectableLevels[i].photo);
-            cards[i] = CreateLevelCard(panel.transform, font, i + 1, info != null ? info.LevelTitle : "", position, new Vector2(cardW, cardH));
+            cards[i] = CreateLevelCard(grid.transform, font, i + 1, info != null ? info.LevelTitle : "", position, new Vector2(cardW, cardH));
             scenes[i] = SelectableLevels[i].load;
         }
 
@@ -163,8 +170,8 @@ public static partial class FragmentoSceneBuilder
         back = CreateGlassButton(panel.transform, "Boton volver", "Volver", font, Vector2.zero);
         RectTransform backRect = (RectTransform)back.transform;
         backRect.anchorMin = backRect.anchorMax = backRect.pivot = new Vector2(0.5f, 0f);
-        backRect.anchoredPosition = new Vector2(0f, 34f);
-        backRect.sizeDelta = new Vector2(360f, 76f);
+        backRect.anchoredPosition = new Vector2(0f, 30f);
+        backRect.sizeDelta = new Vector2(320f, 70f);
         for (int i = 6; i < cards.Length; i++)
         {
             Navigation nav = cards[i].navigation;

@@ -40,11 +40,13 @@ public class LightPulseMeter : MonoBehaviour
 
     private void OnEnable()
     {
+        GameEvents.HudHidden += OnHudHidden;
         GameEvents.LightPulseCharging += OnCharging;
     }
 
     private void OnDisable()
     {
+        GameEvents.HudHidden -= OnHudHidden;
         GameEvents.LightPulseCharging -= OnCharging;
     }
 
@@ -80,5 +82,11 @@ public class LightPulseMeter : MonoBehaviour
             c.a = ready ? pulse : 0f;
             glow.color = c;
         }
+    }
+
+    // La caída final esconde el HUD entero: esto también se va (y no vuelve: tras ella llegan los créditos).
+    private void OnHudHidden()
+    {
+        gameObject.SetActive(false);
     }
 }

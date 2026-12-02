@@ -29,12 +29,14 @@ public class ControlsPanel : MonoBehaviour
 
     private void OnEnable()
     {
+        GameEvents.HudHidden += OnHudHidden;
         GameEvents.CinematicStarted += Hide;
         GameEvents.CinematicEnded += Show;
     }
 
     private void OnDisable()
     {
+        GameEvents.HudHidden -= OnHudHidden;
         GameEvents.CinematicStarted -= Hide;
         GameEvents.CinematicEnded -= Show;
     }
@@ -56,5 +58,11 @@ public class ControlsPanel : MonoBehaviour
 
         float target = hidden ? 0f : (visibleTime < fullSeconds ? 1f : dimAlpha);
         group.alpha = Mathf.MoveTowards(group.alpha, target, Time.unscaledDeltaTime * 2.5f);
+    }
+
+    // La caída final esconde el HUD entero: esto también se va (y no vuelve: tras ella llegan los créditos).
+    private void OnHudHidden()
+    {
+        gameObject.SetActive(false);
     }
 }

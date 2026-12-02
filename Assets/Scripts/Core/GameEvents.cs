@@ -59,6 +59,11 @@ public static class GameEvents
     public static void RaiseInputDeviceChanged(bool gamepad) => InputDeviceChanged?.Invoke(gamepad);
     public static void RaiseMemoryLightsOff() => MemoryLightsOff?.Invoke();
 
+    /// <summary>Una cinemática esconde todo el HUD (la caída final): las piezas añadidas al HUD se ocultan solas.</summary>
+    public static event Action HudHidden;
+
+    public static void RaiseHudHidden() => HudHidden?.Invoke();
+
     /// <summary>Hay un texto corto para mostrar al jugador en el HUD.</summary>
     public static event Action<string> MessageRequested;
 
@@ -185,6 +190,7 @@ public static class GameEvents
         LightPulseCharging = null;
         InputDeviceChanged = null;
         MemoryLightsOff = null;
+        HudHidden = null;
         CinematicDepth = 0;
         SceneManager.sceneUnloaded -= OnSceneUnloaded;
         SceneManager.sceneUnloaded += OnSceneUnloaded;

@@ -558,8 +558,8 @@ public static partial class FragmentoSceneBuilder
         CreateRealBlock("Porche", level, new Vector3(22f, 0.02f, 37f), new Vector3(20f, 0.04f, 8f), home.Wood);
         NoShadow(CreateRealBlock("Felpudo", level, new Vector3(22f, 0.05f, 35.5f), new Vector3(6f, 0.02f, 3f), home.Rug, false));
 
-        CreateSprinkler(level, "Aspersor 1", new Vector3(6f, 0f, 58f), 8f, 150f, home, water, materials);
-        CreateSprinkler(level, "Aspersor 2", new Vector3(24f, 0f, 68f), 7f, -165f, home, water, materials);
+        CreateSprinkler(level, "Aspersor 1", new Vector3(6f, 0f, 58f), 8f, 300f, home, water, materials);
+        CreateSprinkler(level, "Aspersor 2", new Vector3(24f, 0f, 68f), 7f, -330f, home, water, materials);
 
         // 5. Cama elástica de juguete (aparece con el fragmento 5).
         GameObject trampoline = CreateBouncePad(level, "Cama elastica", new Vector3(-8f, 0f, 62f), 6.5f, home.Black, home.Toys[1]);

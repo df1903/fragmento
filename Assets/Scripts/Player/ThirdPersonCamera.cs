@@ -6,9 +6,10 @@ using UnityEngine.InputSystem;
 /// QUÉ HACE
 ///   Gira un objeto "pivote" (CameraTarget) hacia donde mira la cámara. Tres formas de girarla:
 ///   1) Automática: al avanzar y girar hacia un lado (W + A / W + D) la cámara acompaña a Kael.
-///   2) Manual con ratón: mantener el botón derecho y mover el ratón.
+///   2) Manual con ratón: basta con mover el ratón (el cursor queda capturado y oculto mientras se juega; en la
+///      pausa y en los créditos vuelve a aparecer).
 ///   3) Manual con teclado / mando: Q / E o stick derecho.
-///   Sin botón derecho el ratón NO mueve la cámara. No mueve ninguna cámara directamente.
+///   No mueve ninguna cámara directamente.
 ///
 /// POR QUÉ EXISTE
 ///   La cámara real es una CinemachineCamera (Third Person Follow) que sigue a este pivote y copia su rotación.
@@ -30,7 +31,7 @@ public class ThirdPersonCamera : MonoBehaviour
     [Tooltip("Grados por segundo al girar con Q / E o con el stick derecho a tope.")]
     [SerializeField] private float turnSpeed = 140f;
 
-    [Tooltip("Grados por píxel que se mueve el ratón mientras se mantiene el botón derecho.")]
+    [Tooltip("Grados por píxel que se mueve el ratón.")]
     [SerializeField] private float dragSensitivity = 0.15f;
 
     [Tooltip("Grados por segundo con los que la cámara acompaña a Kael al avanzar y girar a un lado.")]
@@ -46,12 +47,10 @@ public class ThirdPersonCamera : MonoBehaviour
     [SerializeField] private float pitch = 22f;
 
     private InputAction turnAction;
-    private InputAction dragAction;
     private InputAction lookAction;
     private PlayerController player;
     private float yaw;
     private float manualTimer;
-    private bool dragging;
     private bool inputLocked;
     private Vector3 lastPosition;
 
@@ -63,14 +62,12 @@ public class ThirdPersonCamera : MonoBehaviour
             .With("Positive", "<Keyboard>/e");
         turnAction.AddBinding("<Gamepad>/rightStick/x");
 
-        dragAction = new InputAction("CameraDrag", InputActionType.Button, "<Mouse>/rightButton");
         lookAction = new InputAction("CameraLook", InputActionType.Value, "<Mouse>/delta");
     }
 
     private void OnEnable()
     {
         turnAction.Enable();
-        dragAction.Enable();
         lookAction.Enable();
         GameEvents.CinematicStarted += LockInput;
         GameEvents.CinematicEnded += UnlockInput;
@@ -79,17 +76,14 @@ public class ThirdPersonCamera : MonoBehaviour
     private void OnDisable()
     {
         turnAction.Disable();
-        dragAction.Disable();
         lookAction.Disable();
         GameEvents.CinematicStarted -= LockInput;
         GameEvents.CinematicEnded -= UnlockInput;
-        SetDragging(false);
     }
 
     private void OnDestroy()
     {
         turnAction.Dispose();
-        dragAction.Dispose();
         lookAction.Dispose();
     }
 
@@ -118,22 +112,27 @@ public class ThirdPersonCamera : MonoBehaviour
         // Durante un evento o la pantalla final no se toca el giro.
         if (inputLocked)
         {
-            SetDragging(false);
             return;
         }
 
-        float manualYaw = turnAction.ReadValue<float>() * turnSpeed * Time.deltaTime;
+        // Jugando, el ratón es la cámara: cursor capturado e invisible (la pausa lo suelta y luego lo restaura).
+        if (Cursor.lockState != CursorLockMode.Locked && Application.isFocused)
+        {
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+        }
 
-        // Arrastre con botón derecho: el cursor se captura mientras dura y se libera al soltar.
-        SetDragging(dragAction.IsPressed());
-        if (dragging)
+        float manualYaw = turnAction.ReadValue<float>() * turnSpeed * Time.deltaTime;
+        bool mouseMoved = false;
+        if (Cursor.lockState == CursorLockMode.Locked)
         {
             Vector2 look = lookAction.ReadValue<Vector2>() * dragSensitivity;
+            mouseMoved = look.sqrMagnitude > 0.0001f;
             manualYaw += look.x;
             pitch = Mathf.Clamp(pitch - look.y, pitchLimits.x, pitchLimits.y);
         }
 
-        if (Mathf.Abs(manualYaw) > 0.001f || dragging)
+        if (Mathf.Abs(manualYaw) > 0.001f || mouseMoved)
         {
             manualTimer = autoPause;
         }
@@ -163,17 +162,6 @@ public class ThirdPersonCamera : MonoBehaviour
         transform.rotation = Quaternion.Euler(pitch, yaw, 0f);
     }
 
-    private void SetDragging(bool value)
-    {
-        if (dragging == value)
-        {
-            return;
-        }
-
-        dragging = value;
-        Cursor.lockState = value ? CursorLockMode.Locked : CursorLockMode.None;
-        Cursor.visible = !value;
-    }
 
     private void LockInput() => inputLocked = true;
     private void UnlockInput() => inputLocked = false;

@@ -95,6 +95,18 @@ public class ArreglosBosqueTests : LevelTestBase
     }
 
     [UnityTest]
+    public IEnumerator La_barra_y_el_panel_se_esconden_cuando_una_cinematica_oculta_el_HUD()
+    {
+        yield return LoadLevel();
+        LightPulseMeter meter = Object.FindFirstObjectByType<LightPulseMeter>();
+        ControlsPanel panel = Object.FindFirstObjectByType<ControlsPanel>();
+        GameEvents.RaiseHudHidden(); // lo lanza la caída final del nivel 9
+        yield return null;
+        Assert.IsFalse(meter.gameObject.activeSelf, "La barra del Pulso desaparece con el resto del HUD.");
+        Assert.IsFalse(panel.gameObject.activeSelf, "El panel de controles también.");
+    }
+
+    [UnityTest]
     public IEnumerator El_bosque_tiene_NavMesh_para_los_lobos()
     {
         yield return LoadLevel();

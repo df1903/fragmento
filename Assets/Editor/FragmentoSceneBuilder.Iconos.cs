@@ -85,8 +85,13 @@ public static partial class FragmentoSceneBuilder
             return null;
         }
 
-        if (importer.textureType != TextureImporterType.Default || importer.mipmapEnabled || importer.textureCompression != TextureImporterCompression.Uncompressed || !importer.alphaIsTransparency)
+        // npotScale = None: el atlas mide 640 × 512 y Unity lo reescalaba a 512 × 512 (potencia de dos), con lo que
+        // los rectángulos de cada icono caían a caballo entre dos iconos.
+        if (importer.textureType != TextureImporterType.Default || importer.mipmapEnabled || importer.textureCompression != TextureImporterCompression.Uncompressed
+            || !importer.alphaIsTransparency || importer.npotScale != TextureImporterNPOTScale.None)
         {
+            importer.npotScale = TextureImporterNPOTScale.None;
+            importer.maxTextureSize = 2048;
             importer.textureType = TextureImporterType.Default;
             importer.mipmapEnabled = false;
             importer.alphaIsTransparency = true;
@@ -157,21 +162,22 @@ public static partial class FragmentoSceneBuilder
 // ------------------------------------------------------------------ Panel de controles y barra del Pulso
 public static partial class FragmentoSceneBuilder
 {
-    // Controles y consejo de cada nivel (fichas de InputPrompts). Lo muestra ControlsPanel a la izquierda.
+    // Controles de cada nivel (fichas de InputPrompts) y, solo donde hace falta de verdad (lobos, reflectores, Ecos),
+    // un consejo. Lo muestra ControlsPanel a la izquierda.
     private static string[] ControlHintsFor(int levelNumber)
     {
         const string Tip = "<color=#FFE9A8>Consejo:</color> ";
         switch (levelNumber)
         {
-            case 1: return new[] { "{mover}  Moverse", "{saltar}  Saltar", "{camara}  Girar la cámara", Tip + "cada fragmento despierta un trozo del camino." };
-            case 2: return new[] { "{mover}  Moverse", "{saltar}  Saltar", "{camara}  Girar la cámara", Tip + "las torretas disparan en ráfagas: avanza entre una y otra." };
-            case 3: return new[] { "{mover}  Moverse", "{saltar}  Saltar", "{camara}  Girar la cámara", Tip + "salta el haz rojo cuando barra el suelo; en las columnas de luz flotas." };
-            case 4: return new[] { "{mover}  Moverse", "{saltar}  Saltar", "{camara}  Girar la cámara", Tip + "espera a que las plataformas lleguen antes de saltar." };
+            case 1: return new[] { "{mover}  Moverse", "{saltar}  Saltar", "{camara}  Girar la cámara" };
+            case 2: return new[] { "{mover}  Moverse", "{saltar}  Saltar", "{camara}  Girar la cámara" };
+            case 3: return new[] { "{mover}  Moverse", "{saltar}  Saltar", "{camara}  Girar la cámara" };
+            case 4: return new[] { "{mover}  Moverse", "{saltar}  Saltar", "{camara}  Girar la cámara" };
             case 5: return new[] { "{luz}  Onda de luz: aturde a los lobos", "{correr}  Correr (te oyen aunque estés en la hierba)", "{saltar}  Saltar", Tip + "en la hierba alta los lobos no te ven si caminas." };
             case 6: return new[] { "{luz}  Ciega reflectores y drones", "{correr}  Correr", "{saltar}  Saltar", Tip + "aléjate de los reflectores u ocúltate tras coches y muros." };
             case 7: return new[] { "{luz}  Detiene a los Ecos y enciende faroles", "{camara}  Gira la cámara para vigilarlos", "{saltar}  Saltar", Tip + "los Ecos solo se mueven cuando no los miras." };
-            case 8: return new[] { "{correr}  Correr", "{saltar}  Saltar", "{luz}  Pulso de luz", Tip + "los aspersores barren el césped: sáltalos." };
-            case 9: return new[] { "{saltar}  Saltar", "{correr}  Correr", "{luz}  Pulso de luz", Tip + "cada fragmento abre el camino hacia la azotea." };
+            case 8: return new[] { "{correr}  Correr", "{saltar}  Saltar", "{luz}  Pulso de luz" };
+            case 9: return new[] { "{saltar}  Saltar", "{correr}  Correr", "{luz}  Pulso de luz" };
             default: return new string[0];
         }
     }

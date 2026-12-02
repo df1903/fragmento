@@ -46,7 +46,7 @@ Proyecto del curso **Desarrollo de Videojuegos** (equipo de 2 estudiantes). Hist
 | Cerrar la tarjeta de inicio del nivel / volver al menú tras los créditos | `Espacio` | Botón sur |
 | Adelantar los textos de inicio de nivel | `Espacio` o `Enter` | Botón sur |
 | Trepar (niveles 6 y 7) | Caminar contra la liana o la escalera | Igual |
-| Girar cámara | `Q` / `E`, o clic derecho + mover el ratón; también acompaña sola al avanzar y girar (`W` + `A`/`D`) | Stick derecho |
+| Girar cámara | `Q` / `E`, o mover el ratón (cursor capturado al jugar); también acompaña sola al avanzar y girar (`W` + `A`/`D`) | Stick derecho |
 
 ## Estructura
 - `Assets/Scripts/` — código del juego (`Core`, `Player`, `Fragments`, `WorldEvents`, `UI`).
