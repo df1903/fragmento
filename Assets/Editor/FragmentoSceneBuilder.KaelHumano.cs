@@ -21,6 +21,10 @@ public static partial class FragmentoSceneBuilder
 {
     private const float HumanKaelHeight = 1.75f;
 
+    // Niveles 7 y 9: el modelo se ve un 20 % más grande. Solo lo visible: el CharacterController sigue midiendo
+    // HumanKaelHeight para no cambiar saltos, puertas ni techos.
+    private const float TallAdanVisualHeight = HumanKaelHeight * 1.2f;
+
     private static Transform CreatePivot(string name, Transform parent, Vector3 localPosition)
     {
         Transform pivot = new GameObject(name).transform;
@@ -76,8 +80,10 @@ public static partial class FragmentoSceneBuilder
 
         bool isNivel5YBot = prefabName == "Kael_Nivel5";
         bool isNivel6YBot = prefabName == "Kael_Nivel6";
-        bool isNivel7TrajeNegro = prefabName == "Kael_Nivel7";
-        bool useHumanoidModel = isNivel5YBot || isNivel6YBot || isNivel7TrajeNegro;
+        bool isNivel7Extranjero = prefabName == "Kael_Nivel7";
+        bool isNivel8Nino = prefabName == "Kael_Nivel8";
+        bool isNivel9Salto = prefabName == "Kael_Nivel9";
+        bool useHumanoidModel = isNivel5YBot || isNivel6YBot || isNivel7Extranjero || isNivel8Nino || isNivel9Salto;
 
         Animator yBotAnimator = null;
 
@@ -86,9 +92,18 @@ public static partial class FragmentoSceneBuilder
             Material adanMat = isNivel5YBot ? GetAdanNivel5Material() : GetAdanNivel6Material();
             yBotAnimator = BuildAdanYBotVisual(visual, adanMat, HumanKaelHeight);
         }
-        else if (isNivel7TrajeNegro)
+        else if (isNivel7Extranjero)
         {
-            yBotAnimator = BuildAdanTrajeNegroVisual(visual, HumanKaelHeight);
+            yBotAnimator = BuildAdanCharacterVisual(visual, "Adan_Extranjero", "Extranjero", TallAdanVisualHeight);
+        }
+        else if (isNivel8Nino)
+        {
+            // Misma altura que el adulto: la casa es 8 veces más grande, y los saltos y la cámara ya están medidos así.
+            yBotAnimator = BuildAdanCharacterVisual(visual, "Adan_Nino", "N8", HumanKaelHeight);
+        }
+        else if (isNivel9Salto)
+        {
+            yBotAnimator = BuildAdanCharacterVisual(visual, "Adan_Salto", "Salto", TallAdanVisualHeight);
         }
         else
         {
@@ -238,16 +253,17 @@ public static partial class FragmentoSceneBuilder
 
         // Luz propia: en Nivel 5 acompaña el brillo blanco del Y Bot; en Nivel 6 y Nivel 7 no lleva luz ni halo.
         Light light = null;
-        if (!isNivel6YBot && !isNivel7TrajeNegro)
+        if (!isNivel6YBot && !isNivel7Extranjero)
         {
             GameObject lightObject = new GameObject("Luz");
             lightObject.transform.SetParent(root.transform, false);
-            lightObject.transform.localPosition = new Vector3(0f, 1.3f, 0.15f);
+            // Niveles 8 y 9: la luz va por encima y detrás; pegada al pecho quemaba en blanco la cara, las manos y la camisa.
+            lightObject.transform.localPosition = isNivel8Nino || isNivel9Salto ? new Vector3(0f, isNivel9Salto ? 3.05f : 2.7f, -0.9f) : new Vector3(0f, 1.3f, 0.15f);
             light = lightObject.AddComponent<Light>();
             light.type = LightType.Point;
             light.color = isNivel5YBot ? Color.white : (human ? new Color(0.75f, 0.95f, 1f) : new Color(0.45f, 0.95f, 1f));
             light.range = isNivel5YBot ? 9f : (human ? 11f : 8f);
-            light.intensity = isNivel5YBot ? 2.8f : ((appearance == PlayerAppearance.Hogar || appearance == PlayerAppearance.Patio) ? 1.6f : human ? 2.6f : 3.2f);
+            light.intensity = isNivel5YBot ? 2.8f : ((isNivel9Salto || appearance == PlayerAppearance.Hogar || appearance == PlayerAppearance.Patio) ? 1.6f : human ? 2.6f : 3.2f);
             light.shadows = LightShadows.None;
         }
 

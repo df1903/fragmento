@@ -23,8 +23,12 @@ public abstract class NivelesRealesTestsBase : LevelTestBase
     /// <summary>Partes propias de la etapa (rutas bajo "Visual").</summary>
     protected abstract string[] KaelParts { get; }
 
-    /// <summary>True en los niveles donde Adán usa el modelo 3D Y Bot (Niveles 5 y 6).</summary>
+    /// <summary>True en los niveles donde Adán usa un modelo 3D Humanoid (Y Bot en 5 y 6, extranjero en 7, niño en 8, salto en 9).</summary>
     protected virtual bool UsesYBotMannequin => false;
+
+    /// <summary>Nombre del modelo 3D bajo "Visual" y cuántas mallas trae como mínimo.</summary>
+    protected virtual string HumanoidModelName => "Adan_Maniqui";
+    protected virtual int HumanoidMinRenderers => 2;
 
     /// <summary>Dónde probar la carrera (x, z) si al norte del inicio hay un fragmento (lo recogería y bloquearía el control).</summary>
     protected virtual Vector2? SprintTestStart => null;
@@ -75,9 +79,9 @@ public abstract class NivelesRealesTestsBase : LevelTestBase
 
         if (UsesYBotMannequin)
         {
-            Transform mannequin = player.transform.Find("Visual/Adan_Maniqui");
-            Assert.IsNotNull(mannequin, "Adán en Niveles 5 y 6 debe usar el modelo 3D Y Bot (Visual/Adan_Maniqui).");
-            Assert.AreEqual(0, mannequin.GetComponentsInChildren<Collider>(true).Length, "El modelo visual Y Bot no debe tener Colliders propios.");
+            Transform mannequin = player.transform.Find("Visual/" + HumanoidModelName);
+            Assert.IsNotNull(mannequin, "Adán debe usar el modelo 3D Visual/" + HumanoidModelName + ".");
+            Assert.AreEqual(0, mannequin.GetComponentsInChildren<Collider>(true).Length, "El modelo visual no debe tener Colliders propios.");
             Animator anim = mannequin.GetComponentInChildren<Animator>(true);
             Assert.IsNotNull(anim, "Adán debe tener Animator Humanoid.");
             Assert.AreEqual(1, player.GetComponentsInChildren<Animator>(true).Length, "No debe haber Animators duplicados en el jugador.");
@@ -88,7 +92,7 @@ public abstract class NivelesRealesTestsBase : LevelTestBase
             Assert.IsNotNull(player.GetComponent<PlayerVisualAnimator>(), "Adán debe tener PlayerVisualAnimator.");
 
             Renderer[] renderers = mannequin.GetComponentsInChildren<Renderer>(true);
-            Assert.GreaterOrEqual(renderers.Length, 2, "Y Bot debe tener sus sub-mallas (cuerpo y articulaciones).");
+            Assert.GreaterOrEqual(renderers.Length, HumanoidMinRenderers, "Al modelo le faltan mallas.");
             foreach (Renderer r in renderers)
             {
                 foreach (Material m in r.sharedMaterials)
@@ -724,7 +728,10 @@ public class Nivel06Tests : NivelesRealesTestsBase
 public class Nivel07Tests : NivelesRealesTestsBase
 {
     protected override string LevelScene => "Nivel07_Aldea";
-    protected override string[] KaelParts => new[] { "Cadera/Torso/Cabeza/Capucha", "Cadera/Torso/Zurron", "Cadera/Torso/Capa" };
+    protected override string[] KaelParts => new string[0];
+    protected override bool UsesYBotMannequin => true;
+    protected override string HumanoidModelName => "Adan_Extranjero";
+    protected override int HumanoidMinRenderers => 1;
 
     [UnityTest]
     public IEnumerator El_puente_levadizo_baja_con_el_fragmento_1()
@@ -956,15 +963,18 @@ public class Nivel07Tests : NivelesRealesTestsBase
 public class Nivel08Tests : NivelesRealesTestsBase
 {
     protected override string LevelScene => "Nivel08_Hogar";
-    protected override string[] KaelParts => new[] { "Cadera/Torso/Cuello del jersey" };
+    protected override string[] KaelParts => new string[0];
+    protected override bool UsesYBotMannequin => true;
+    protected override string HumanoidModelName => "Adan_Nino";
+    protected override int HumanoidMinRenderers => 1;
     protected override Vector2? SprintTestStart => new Vector2(6f, -14f); // al norte del inicio está el fragmento 1
 
     [UnityTest]
-    public IEnumerator Kael_ya_no_tiene_luz_ni_capa()
+    public IEnumerator Kael_es_un_nino_y_no_el_cuerpo_de_piezas()
     {
         yield return LoadLevel();
-        Assert.IsNull(player.transform.Find("Visual/Cadera/Torso/Corazon de luz"));
-        Assert.IsNull(player.transform.Find("Visual/Cadera/Torso/Capa"));
+        Assert.IsNotNull(player.transform.Find("Visual/Adan_Nino"));
+        Assert.IsNull(player.transform.Find("Visual/Cadera"), "El cuerpo antiguo de piezas no debe quedar debajo del niño.");
     }
 
     [UnityTest]
@@ -1110,7 +1120,10 @@ public class Nivel08Tests : NivelesRealesTestsBase
 public class Nivel09Tests : NivelesRealesTestsBase
 {
     protected override string LevelScene => "Nivel09_SaltoDeFe";
-    protected override string[] KaelParts => new[] { "Halo", "Cadera/Torso/Capa" };
+    protected override string[] KaelParts => new string[0];
+    protected override bool UsesYBotMannequin => true;
+    protected override string HumanoidModelName => "Adan_Salto";
+    protected override int HumanoidMinRenderers => 1;
     protected override int[] AirborneFragments => new[] { 7 };
     protected override bool HasExitPortal => false;
     protected override int WalkableFragmentsCount => 6;

@@ -191,7 +191,8 @@ La forma de cada nivel es una función: `ForestHeight(x, z)` y `VillageHeight(x,
 |---|---|---|---|
 | Correr | `PlayerController` | Shift multiplica la velocidad | `sprintMultiplier` (1.5) |
 | Pulso de luz | `LightPulse` | F: anillo que enciende faros y aturde | `radius` (9), `cooldown` (3) |
-| Animación | `KaelAnimator` | Balancea piernas y brazos con senos | `stride`, `swing` |
+| Animación | `KaelAnimator` | Balancea piernas y brazos con senos (cuerpo de piezas; ya no lo usa ningún nivel) | `stride`, `swing` |
+| Animación de modelos 3D | `PlayerVisualAnimator` | Pasa velocidad, suelo y escalada al Animator Humanoid de Adán (niveles 5 a 9). En el nivel 7 el modelo es el extranjero (`Adan_Extranjero.fbx`), en el 8 Adán niño (`Adan_Nino.fbx`) y en el 9 Adán con su rostro (`Adan_Salto.fbx`), montados en `FragmentoSceneBuilder.AdanPersonajes.cs` con las mismas animaciones. En los niveles 7 y 9 el modelo se ve un 20 % más grande (`TallAdanVisualHeight`); el colisionador no cambia | `baseWalkSpeed` |
 | Faro / farol | `Beacon` | Luz, zona segura y punto de reaparición | `safeRadius` |
 | Hierba alta | `TallGrass` + `PlayerStealth` | Esconde a Kael si no corre | tamaño de la zona |
 | Trepar | `ClimbZone` | Sube al caminar contra la pared | `climbSpeed` (4) |

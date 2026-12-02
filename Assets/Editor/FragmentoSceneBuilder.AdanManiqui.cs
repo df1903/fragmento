@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
 using UnityEditor.Animations;
@@ -6,23 +5,18 @@ using UnityEngine;
 
 /// <summary>
 /// QUÉ HACE
-///   Configura los modelos 3D Humanoid de Adán (Adan_Maniqui.fbx en N5/N6 y Adan_TrajeNegro.fbx en N7),
-///   sus animaciones Mixamo Humanoid, sus materiales URP y el AnimatorController Adan_Locomotion.controller.
+///   Configura el modelo 3D Humanoid de Adán en N5/N6 (Adan_Maniqui.fbx) y sus materiales URP, y lo que comparten
+///   todos los modelos de Adán: animaciones Mixamo y AnimatorController Adan_Locomotion.controller.
+///   Los modelos de N7, N8 y N9 están en FragmentoSceneBuilder.AdanPersonajes.cs.
 /// </summary>
 public static partial class FragmentoSceneBuilder
 {
     private const string AdanModelFolder = "Assets/Art/Characters/Adan";
-    private const string AdanTrajeNegroFbxPath = AdanModelFolder + "/Adan_TrajeNegro.fbx";
-    private const string AdanTexturesN7Folder = AdanModelFolder + "/Textures_N7";
-    private const string AdanMaterialsN7Folder = AdanModelFolder + "/Materials_N7";
     private const string AdanAnimationsFolder = "Assets/Art/Animations";
     private const string AdanControllerPath = AdanAnimationsFolder + "/Adan_Locomotion.controller";
     private const string MixamoAnimsFolder = "Assets/Animations";
 
     private static bool adanAssetsPrepared;
-    private static bool adanTrajeNegroPrepared;
-    private static Dictionary<Material, Material> adanN7MaterialMap;
-    private static Material adanN7FallbackMaterial;
 
     private static string ResolveAdanManiquiFbxPath()
     {
@@ -65,11 +59,8 @@ public static partial class FragmentoSceneBuilder
             ("Ch36_nonPBR@Walking.fbx", true),
             ("Ch36_nonPBR@Running.fbx", true),
             ("Ch36_nonPBR@Climbing Ladder.fbx", true),
-            ("Running.fbx", true),
             ("Falling Idle.fbx", true),
             ("Jumping.fbx", false),
-            ("Walking.fbx", true),
-            ("Walking_Left_Turn.fbx", true),
         };
 
         for (int i = 0; i < locomotionClips.Length; i++)
@@ -282,7 +273,7 @@ public static partial class FragmentoSceneBuilder
 
         AnimatorStateMachine sm = controller.layers[0].stateMachine;
         AnimationClip idleClip = LoadMixamoClip("Breathing Idle.fbx");
-        AnimationClip walkSource = LoadMixamoClip("Ch36_nonPBR@Walking.fbx") ?? LoadMixamoClip("Walking.fbx");
+        AnimationClip walkSource = LoadMixamoClip("Ch36_nonPBR@Walking.fbx");
         AnimationClip runSource = LoadMixamoClip("Ch36_nonPBR@Running.fbx");
         AnimationClip climbSource = LoadMixamoClip("Ch36_nonPBR@Climbing Ladder.fbx");
         AnimationClip jumpClip = LoadMixamoClip("Jumping.fbx");
@@ -551,286 +542,6 @@ public static partial class FragmentoSceneBuilder
         }, targetHeight);
     }
 
-    private static Animator BuildAdanTrajeNegroVisual(Transform visualParent, float targetHeight)
-    {
-        PrepareAdanTrajeNegroAssets();
-        return BuildHumanoidCharacterVisual(visualParent, AdanTrajeNegroFbxPath, "Adan_TrajeNegro", r =>
-        {
-            Material[] srcMats = r.sharedMaterials;
-            Material[] mats = new Material[Mathf.Max(1, srcMats.Length)];
-            for (int i = 0; i < mats.Length; i++)
-            {
-                Material src = i < srcMats.Length ? srcMats[i] : null;
-                if (src != null && adanN7MaterialMap != null && adanN7MaterialMap.TryGetValue(src, out Material mapped) && mapped != null)
-                {
-                    mats[i] = mapped;
-                }
-                else
-                {
-                    mats[i] = adanN7FallbackMaterial;
-                }
-            }
-            return mats;
-        }, targetHeight);
-    }
-
-    private static void PrepareAdanTrajeNegroAssets()
-    {
-        PrepareAdanManiquiAssets();
-        if (adanTrajeNegroPrepared && adanN7FallbackMaterial != null)
-        {
-            return;
-        }
-
-        if (!File.Exists(AdanTrajeNegroFbxPath))
-        {
-            throw new System.Exception("Fragmento: no se encontró el modelo en " + AdanTrajeNegroFbxPath);
-        }
-
-        EnsureFolder(AdanTexturesN7Folder);
-        EnsureFolder(AdanMaterialsN7Folder);
-
-        EnsureHumanoidModelImport(AdanTrajeNegroFbxPath, configureClipLoop: false, loopTime: false);
-
-        ModelImporter importer = AssetImporter.GetAtPath(AdanTrajeNegroFbxPath) as ModelImporter;
-        if (importer != null)
-        {
-            importer.ExtractTextures(AdanTexturesN7Folder);
-            AssetDatabase.ImportAsset(AdanTrajeNegroFbxPath, ImportAssetOptions.ForceUpdate);
-            AssetDatabase.Refresh();
-        }
-
-        Shader urpLit = Shader.Find("Universal Render Pipeline/Lit");
-        if (urpLit == null)
-        {
-            throw new System.Exception("No se encontró el shader 'Universal Render Pipeline/Lit'.");
-        }
-
-        List<Texture2D> extractedTextures = new List<Texture2D>();
-        string[] texGuids = AssetDatabase.FindAssets("t:Texture2D", new[] { AdanTexturesN7Folder });
-        for (int i = 0; i < texGuids.Length; i++)
-        {
-            string texPath = AssetDatabase.GUIDToAssetPath(texGuids[i]);
-            Texture2D tex = AssetDatabase.LoadAssetAtPath<Texture2D>(texPath);
-            if (tex != null)
-            {
-                extractedTextures.Add(tex);
-            }
-        }
-
-        Object[] subAssets = AssetDatabase.LoadAllAssetsAtPath(AdanTrajeNegroFbxPath);
-        List<Material> sourceMaterials = new List<Material>();
-        for (int i = 0; i < subAssets.Length; i++)
-        {
-            if (subAssets[i] is Material mat)
-            {
-                sourceMaterials.Add(mat);
-            }
-            else if (subAssets[i] is Texture2D embeddedTex && !extractedTextures.Contains(embeddedTex))
-            {
-                extractedTextures.Add(embeddedTex);
-            }
-        }
-
-        Texture2D fallbackAlbedo = null;
-        Texture2D fallbackNormal = null;
-        Texture2D fallbackMetallic = null;
-        for (int i = 0; i < extractedTextures.Count; i++)
-        {
-            Texture2D tex = extractedTextures[i];
-            string lower = tex.name.ToLowerInvariant();
-            if (lower.Contains("normal") || lower.Contains("bump") || lower.EndsWith("_n"))
-            {
-                EnsureNormalMapImport(tex);
-                if (fallbackNormal == null) fallbackNormal = tex;
-            }
-            else if (lower.Contains("metallic") || lower.Contains("rough") || lower.Contains("gloss"))
-            {
-                if (fallbackMetallic == null) fallbackMetallic = tex;
-            }
-            else if (!lower.Contains("ao") && !lower.Contains("occlusion") && fallbackAlbedo == null)
-            {
-                fallbackAlbedo = tex;
-            }
-        }
-
-        adanN7MaterialMap = new Dictionary<Material, Material>();
-        adanN7FallbackMaterial = null;
-        bool multiMaterial = sourceMaterials.Count > 1;
-
-        if (sourceMaterials.Count == 0)
-        {
-            adanN7FallbackMaterial = CreateOrUpdateTrajeNegroUrpMaterial(
-                "Adan_N7_TrajeNegro", null, fallbackAlbedo, fallbackNormal, fallbackMetallic,
-                multiMaterial: false, urpLit);
-        }
-        else
-        {
-            for (int i = 0; i < sourceMaterials.Count; i++)
-            {
-                Material srcMat = sourceMaterials[i];
-                Texture albedo = GetMaterialTexture(srcMat, "_BaseMap", "_MainTex") ?? fallbackAlbedo;
-                Texture normal = GetMaterialTexture(srcMat, "_BumpMap") ?? fallbackNormal;
-                Texture metallic = GetMaterialTexture(srcMat, "_MetallicGlossMap") ?? fallbackMetallic;
-                if (normal is Texture2D normalTex)
-                {
-                    EnsureNormalMapImport(normalTex);
-                }
-
-                string matFileName = "Adan_N7_" + SanitizeAssetName(string.IsNullOrEmpty(srcMat.name) ? ("Mat_" + i) : srcMat.name);
-                Material urpMat = CreateOrUpdateTrajeNegroUrpMaterial(
-                    matFileName, srcMat, albedo, normal, metallic, multiMaterial, urpLit);
-                adanN7MaterialMap[srcMat] = urpMat;
-                if (adanN7FallbackMaterial == null)
-                {
-                    adanN7FallbackMaterial = urpMat;
-                }
-            }
-        }
-
-        AssetDatabase.SaveAssets();
-        adanTrajeNegroPrepared = true;
-    }
-
-    private static Material CreateOrUpdateTrajeNegroUrpMaterial(string assetFileName, Material sourceMat,
-        Texture albedo, Texture normal, Texture metallic, bool multiMaterial, Shader urpLit)
-    {
-        string matPath = AdanMaterialsN7Folder + "/" + assetFileName + ".mat";
-        Material mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
-        if (mat == null)
-        {
-            mat = new Material(urpLit);
-            AssetDatabase.CreateAsset(mat, matPath);
-        }
-
-        mat.shader = urpLit;
-        mat.SetTexture("_BaseMap", albedo);
-        mat.SetTexture("_BumpMap", normal);
-        if (normal != null)
-        {
-            mat.EnableKeyword("_NORMALMAP");
-        }
-        else
-        {
-            mat.DisableKeyword("_NORMALMAP");
-        }
-
-        mat.SetTexture("_MetallicGlossMap", metallic);
-        if (metallic != null)
-        {
-            mat.EnableKeyword("_METALLICSPECGLOSSMAP");
-        }
-        else
-        {
-            mat.DisableKeyword("_METALLICSPECGLOSSMAP");
-        }
-
-        Color baseColor = Color.white;
-        string lowerName = (sourceMat != null ? sourceMat.name : assetFileName).ToLowerInvariant();
-        bool isNaturalSubpart = lowerName.Contains("skin") || lowerName.Contains("piel")
-            || lowerName.Contains("face") || lowerName.Contains("rostro")
-            || lowerName.Contains("head") || lowerName.Contains("cabeza")
-            || lowerName.Contains("hair") || lowerName.Contains("pelo") || lowerName.Contains("cabello")
-            || lowerName.Contains("eye") || lowerName.Contains("ojo")
-            || lowerName.Contains("hand") || lowerName.Contains("mano")
-            || lowerName.Contains("shirt") || lowerName.Contains("camisa");
-
-        if (albedo == null)
-        {
-            if (multiMaterial && isNaturalSubpart && sourceMat != null)
-            {
-                baseColor = sourceMat.HasProperty("_BaseColor") ? sourceMat.GetColor("_BaseColor")
-                    : (sourceMat.HasProperty("_Color") ? sourceMat.color : Color.white);
-            }
-            else
-            {
-                baseColor = new Color(0.07f, 0.07f, 0.08f, 1f);
-            }
-        }
-        else if (multiMaterial && !isNaturalSubpart)
-        {
-            baseColor = new Color(0.14f, 0.14f, 0.16f, 1f);
-        }
-        else if (!multiMaterial)
-        {
-            // Malla única con textura sombreada (p. ej. shaded.png): conservar color blanco neutro
-            // para no oscurecer piel/rostro/camisa pintados en el mismo atlas UV.
-            baseColor = Color.white;
-        }
-
-        mat.SetColor("_BaseColor", baseColor);
-        mat.SetFloat("_Metallic", 0f);
-        mat.SetFloat("_Smoothness", 0.2f);
-        mat.DisableKeyword("_EMISSION");
-        mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.EmissiveIsBlack;
-        mat.SetColor("_EmissionColor", Color.black);
-        EditorUtility.SetDirty(mat);
-
-        Debug.Log("Fragmento N7 Material: " + matPath
-            + " | Shader=" + mat.shader.name
-            + " | BaseColor=" + baseColor
-            + " | BaseMap=" + (albedo != null ? albedo.name : "null")
-            + " | BumpMap=" + (normal != null ? normal.name : "null")
-            + " | MetallicMap=" + (metallic != null ? metallic.name : "null"));
-        return mat;
-    }
-
-    private static Texture GetMaterialTexture(Material mat, params string[] propertyNames)
-    {
-        if (mat == null)
-        {
-            return null;
-        }
-
-        for (int i = 0; i < propertyNames.Length; i++)
-        {
-            if (mat.HasProperty(propertyNames[i]))
-            {
-                Texture tex = mat.GetTexture(propertyNames[i]);
-                if (tex != null)
-                {
-                    return tex;
-                }
-            }
-        }
-
-        return mat.mainTexture;
-    }
-
-    private static void EnsureNormalMapImport(Texture2D tex)
-    {
-        if (tex == null)
-        {
-            return;
-        }
-
-        string path = AssetDatabase.GetAssetPath(tex);
-        if (string.IsNullOrEmpty(path))
-        {
-            return;
-        }
-
-        TextureImporter importer = AssetImporter.GetAtPath(path) as TextureImporter;
-        if (importer != null && importer.textureType != TextureImporterType.NormalMap)
-        {
-            importer.textureType = TextureImporterType.NormalMap;
-            importer.SaveAndReimport();
-        }
-    }
-
-    private static string SanitizeAssetName(string raw)
-    {
-        char[] chars = raw.ToCharArray();
-        for (int i = 0; i < chars.Length; i++)
-        {
-            if (!char.IsLetterOrDigit(chars[i]) && chars[i] != '_' && chars[i] != '-')
-            {
-                chars[i] = '_';
-            }
-        }
-        return new string(chars);
-    }
-
     private static Animator BuildHumanoidCharacterVisual(Transform visualParent, string fbxPath, string instanceName,
         System.Func<Renderer, Material[]> materialResolver, float targetHeight)
     {
@@ -936,19 +647,23 @@ public static partial class FragmentoSceneBuilder
             + " | Avatar=" + (animator.avatar != null ? animator.avatar.name + " (isHuman=" + animator.avatar.isHuman + ")" : "null"));
 
         // Verificar altura real de los pies con la animacion Idle evaluada (Based Upon: Feet).
-        AnimationClip idleClip = LoadMixamoClip("Breathing Idle.fbx");
-        if (idleClip != null && animator.avatar != null)
+        // Se mide con el propio Animator (arranca en Idle), igual que en el juego: SampleAnimation daba otra altura
+        // en algunos modelos y los dejaba flotando o hundidos.
+        if (animator.runtimeAnimatorController != null && animator.avatar != null)
         {
             GameObject probe = Object.Instantiate(model);
             probe.transform.localPosition = Vector3.zero;
             probe.transform.localRotation = Quaternion.identity;
-            idleClip.SampleAnimation(probe, 0f);
+            Animator probeAnimator = probe.GetComponentInChildren<Animator>(true);
+            probeAnimator.Rebind();
+            probeAnimator.Update(0.001f);
+            probe.transform.localPosition = Vector3.zero;
 
             float probeMinY = float.MaxValue;
             Mesh tempBaked = new Mesh();
             foreach (SkinnedMeshRenderer smr in probe.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
-                smr.BakeMesh(tempBaked);
+                smr.BakeMesh(tempBaked, true);
                 Vector3[] verts = tempBaked.vertices;
                 for (int v = 0; v < verts.Length; v++)
                 {
@@ -1047,14 +762,5 @@ public static partial class FragmentoSceneBuilder
         PrepareAdanManiquiAssets();
         BuildNivel5();
         BuildNivel6();
-    }
-
-    /// <summary>Punto de entrada por consola para configurar Adan_TrajeNegro y regenerar únicamente Nivel 7 (Fase 5C).</summary>
-    public static void BuildFase5CFromCommandLine()
-    {
-        adanAssetsPrepared = false;
-        adanTrajeNegroPrepared = false;
-        PrepareAdanTrajeNegroAssets();
-        BuildNivel7();
     }
 }
