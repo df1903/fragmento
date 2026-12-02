@@ -23,6 +23,9 @@ public abstract class NivelesRealesTestsBase : LevelTestBase
     /// <summary>Partes propias de la etapa (rutas bajo "Visual").</summary>
     protected abstract string[] KaelParts { get; }
 
+    /// <summary>True en los niveles donde Adán usa el modelo 3D Y Bot (Niveles 5 y 6).</summary>
+    protected virtual bool UsesYBotMannequin => false;
+
     /// <summary>Dónde probar la carrera (x, z) si al norte del inicio hay un fragmento (lo recogería y bloquearía el control).</summary>
     protected virtual Vector2? SprintTestStart => null;
 
@@ -70,24 +73,106 @@ public abstract class NivelesRealesTestsBase : LevelTestBase
     {
         yield return LoadLevel();
 
-        string[] common =
+        if (UsesYBotMannequin)
         {
-            "Cadera/Torso/Cabeza/Cara", "Cadera/Torso/Cabeza/Pelo", "Cadera/Torso/Brazo izquierdo/Antebrazo izquierdo",
-            "Cadera/Muslo izquierdo/Pantorrilla izquierda", "Cadera/Muslo derecho/Pantorrilla derecha",
-        };
-        foreach (string part in common)
-        {
-            Assert.IsNotNull(player.transform.Find("Visual/" + part), "A Kael le falta '" + part + "'.");
-        }
+            Transform mannequin = player.transform.Find("Visual/Adan_Maniqui");
+            Assert.IsNotNull(mannequin, "Adán en Niveles 5 y 6 debe usar el modelo 3D Y Bot (Visual/Adan_Maniqui).");
+            Assert.AreEqual(0, mannequin.GetComponentsInChildren<Collider>(true).Length, "El modelo visual Y Bot no debe tener Colliders propios.");
+            Animator anim = mannequin.GetComponentInChildren<Animator>(true);
+            Assert.IsNotNull(anim, "Adán debe tener Animator Humanoid.");
+            Assert.AreEqual(1, player.GetComponentsInChildren<Animator>(true).Length, "No debe haber Animators duplicados en el jugador.");
+            Assert.IsNotNull(anim.avatar, "El Animator debe tener Avatar asignado.");
+            Assert.IsTrue(anim.avatar.isHuman, "El Avatar de Adán debe ser Humanoid.");
+            Assert.IsFalse(anim.applyRootMotion, "applyRootMotion debe estar desactivado.");
+            Assert.IsNotNull(anim.runtimeAnimatorController, "El Animator debe tener Adan_Locomotion asignado.");
+            Assert.IsNotNull(player.GetComponent<PlayerVisualAnimator>(), "Adán debe tener PlayerVisualAnimator.");
 
-        foreach (string part in KaelParts)
+            Renderer[] renderers = mannequin.GetComponentsInChildren<Renderer>(true);
+            Assert.GreaterOrEqual(renderers.Length, 2, "Y Bot debe tener sus sub-mallas (cuerpo y articulaciones).");
+            foreach (Renderer r in renderers)
+            {
+                foreach (Material m in r.sharedMaterials)
+                {
+                    Assert.IsNotNull(m);
+                    Assert.AreEqual("Universal Render Pipeline/Lit", m.shader.name, "Cero shaders no-URP en Adán.");
+                }
+            }
+
+            // Todos los fragmentos del nivel deben tener FragmentData asignado; recoger F1 suma al contador y muestra diálogo.
+            FragmentManager fragmentManager = Object.FindFirstObjectByType<FragmentManager>();
+            HUDController hud = Object.FindFirstObjectByType<HUDController>();
+            for (int id = 1; id <= 7; id++)
+            {
+                Fragment f = FindFragment(id);
+                Assert.IsNotNull(f, "Debe existir Fragmento " + id);
+                Assert.IsNotNull(f.Data, "Fragmento " + id + " no debe tener FragmentData == null.");
+            }
+            string expectedF1Message = FindFragment(1).Data.Message;
+            CollectFragment(1);
+            yield return WaitForControl(1.5f);
+            Assert.AreEqual(1, fragmentManager.CollectedCount, "Recoger F1 debe incrementar el contador.");
+            StringAssert.Contains(expectedF1Message, hud.CurrentMessage, "Recoger F1 debe mostrar su diálogo en el HUD.");
+        }
+        else
         {
-            Assert.IsNotNull(player.transform.Find("Visual/" + part), "A Kael le falta '" + part + "'.");
+            string[] common =
+            {
+                "Cadera/Torso/Cabeza/Cara", "Cadera/Torso/Cabeza/Pelo", "Cadera/Torso/Brazo izquierdo/Antebrazo izquierdo",
+                "Cadera/Muslo izquierdo/Pantorrilla izquierda", "Cadera/Muslo derecho/Pantorrilla derecha",
+            };
+            foreach (string part in common)
+            {
+                Assert.IsNotNull(player.transform.Find("Visual/" + part), "A Kael le falta '" + part + "'.");
+            }
+
+            foreach (string part in KaelParts)
+            {
+                Assert.IsNotNull(player.transform.Find("Visual/" + part), "A Kael le falta '" + part + "'.");
+            }
+
+            Assert.IsNotNull(player.GetComponent<KaelAnimator>(), "Kael debe tener su animación.");
         }
 
         Assert.AreEqual(1.75f, controller.height, 0.01f);
         Assert.IsNotNull(player.GetComponent<LightPulse>(), "Kael debe tener el Pulso de luz.");
-        Assert.IsNotNull(player.GetComponent<KaelAnimator>(), "Kael debe tener su animación.");
+    }
+
+    [UnityTest]
+    public IEnumerator Adan_corre_in_place_sin_separarse_de_su_centro()
+    {
+        yield return LoadLevel();
+        if (!UsesYBotMannequin)
+        {
+            yield break;
+        }
+
+        if (SprintTestStart.HasValue)
+        {
+            yield return DropAt(SprintTestStart.Value.x, SprintTestStart.Value.y);
+        }
+
+        Animator anim = player.GetComponentInChildren<Animator>(true);
+        Transform hips = anim.GetBoneTransform(HumanBodyBones.Hips);
+        Assert.IsNotNull(hips, "El Avatar Humanoid debe resolver HumanBodyBones.Hips.");
+
+        Press(keyboard.wKey);
+        yield return null;
+        Press(keyboard.leftShiftKey);
+
+        float maxDrift = 0f;
+        for (float t = 0f; t < 1.5f; t += Time.deltaTime)
+        {
+            float drift = FlatDistance(hips.position, player.transform.position);
+            if (drift > maxDrift)
+            {
+                maxDrift = drift;
+            }
+            yield return null;
+        }
+
+        Release(keyboard.leftShiftKey);
+        Release(keyboard.wKey);
+        Assert.Less(maxDrift, 0.35f, "Al correr 1.5 s, la cadera de Adán debe mantenerse In Place (< 0.35 m de su centro).");
     }
 
     [UnityTest]
@@ -260,7 +345,8 @@ public abstract class NivelesRealesTestsBase : LevelTestBase
 public class Nivel05Tests : NivelesRealesTestsBase
 {
     protected override string LevelScene => "Nivel05_Bosque";
-    protected override string[] KaelParts => new[] { "Cadera/Torso/Corazon de luz", "Cadera/Torso/Capa" };
+    protected override string[] KaelParts => new string[0];
+    protected override bool UsesYBotMannequin => true;
 
     [UnityTest]
     public IEnumerator La_camara_de_evento_ve_las_lianas_y_la_escalera_de_raices_sin_nada_delante()
@@ -475,7 +561,25 @@ public class Nivel05Tests : NivelesRealesTestsBase
 public class Nivel06Tests : NivelesRealesTestsBase
 {
     protected override string LevelScene => "Nivel06_Ciudad";
-    protected override string[] KaelParts => new[] { "Halo", "Cadera/Torso/Capa" };
+    protected override string[] KaelParts => new string[0];
+    protected override bool UsesYBotMannequin => true;
+
+    [UnityTest]
+    public IEnumerator Adan_maniqui_en_nivel_6_es_blanco_mate_sin_emision_ni_luz()
+    {
+        yield return LoadLevel();
+        Transform mannequin = player.transform.Find("Visual/Adan_Maniqui");
+        Assert.IsNotNull(mannequin);
+        Assert.IsNull(player.transform.Find("Visual/Halo"), "En Nivel 6 no debe haber halo sobre Adán.");
+        Assert.IsNull(player.transform.Find("Luz"), "En Nivel 6 no debe haber luz puntual sobre Adán.");
+        foreach (Renderer r in mannequin.GetComponentsInChildren<Renderer>(true))
+        {
+            foreach (Material m in r.sharedMaterials)
+            {
+                Assert.IsFalse(m.IsKeywordEnabled("_EMISSION"), "En Nivel 6 el material de Adán debe tener la emisión apagada.");
+            }
+        }
+    }
 
     [UnityTest]
     public IEnumerator La_tirolina_lleva_a_Kael_de_la_azotea_A_a_la_B()

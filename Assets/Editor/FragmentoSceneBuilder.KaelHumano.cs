@@ -73,6 +73,19 @@ public static partial class FragmentoSceneBuilder
         // La raíz no gira (la cámara cuelga de ella); solo gira "Visual".
         Transform visual = CreatePivot("Visual", root.transform, Vector3.zero);
 
+        bool isNivel5YBot = prefabName == "Kael_Nivel5";
+        bool isNivel6YBot = prefabName == "Kael_Nivel6";
+        bool useYBotMannequin = isNivel5YBot || isNivel6YBot;
+
+        Animator yBotAnimator = null;
+
+        if (useYBotMannequin)
+        {
+            Material adanMat = isNivel5YBot ? GetAdanNivel5Material() : GetAdanNivel6Material();
+            yBotAnimator = BuildAdanYBotVisual(visual, adanMat, HumanKaelHeight);
+        }
+        else
+        {
         // --- Cadera y piernas ---
         Transform hips = CreatePivot("Cadera", visual, new Vector3(0f, 0.93f, 0f));
         CreateVisualPart("Pelvis", hips, PrimitiveType.Cube, Vector3.zero, new Vector3(0.3f, 0.16f, 0.18f), Vector3.zero, trousers);
@@ -184,6 +197,9 @@ public static partial class FragmentoSceneBuilder
             CreateVisualPart("Correa", torso, PrimitiveType.Cube, new Vector3(0f, 0.25f, 0.105f), new Vector3(0.46f, 0.035f, 0.01f), new Vector3(0f, 0f, 35f), real.Leather);
         }
 
+        root.AddComponent<KaelAnimator>().Setup(hips, torso, head, thighs, shins, arms, forearms, cape);
+        } // fin rama primitivas (no Y Bot)
+
         // --- Anillo del Pulso de luz (LineRenderer circular de radio 0.5; LightPulse lo agranda) ---
         GameObject ring = new GameObject("Anillo del Pulso");
         ring.transform.SetParent(root.transform, false);
@@ -214,17 +230,20 @@ public static partial class FragmentoSceneBuilder
         Object.DestroyImmediate(marker.GetComponent<Collider>());
         marker.AddComponent<GroundMarker>();
 
-        // Luz propia: más tenue cuanto más humano es.
-        GameObject lightObject = new GameObject("Luz");
-        lightObject.transform.SetParent(root.transform, false);
-        lightObject.transform.localPosition = new Vector3(0f, 1.3f, 0.15f);
-        Light light = lightObject.AddComponent<Light>();
-        light.type = LightType.Point;
-        light.color = human ? new Color(0.75f, 0.95f, 1f) : new Color(0.45f, 0.95f, 1f);
-        // Con un alcance amplio: en los niveles de noche o en penumbra deja ver el suelo y lo que hay alrededor.
-        light.range = human ? 11f : 8f;
-        light.intensity = (appearance == PlayerAppearance.Hogar || appearance == PlayerAppearance.Patio) ? 1.6f : human ? 2.6f : 3.2f;
-        light.shadows = LightShadows.None;
+        // Luz propia: en Nivel 5 acompaña el brillo blanco del Y Bot; en Nivel 6 no lleva luz ni halo (maniquí apagado).
+        Light light = null;
+        if (!isNivel6YBot)
+        {
+            GameObject lightObject = new GameObject("Luz");
+            lightObject.transform.SetParent(root.transform, false);
+            lightObject.transform.localPosition = new Vector3(0f, 1.3f, 0.15f);
+            light = lightObject.AddComponent<Light>();
+            light.type = LightType.Point;
+            light.color = isNivel5YBot ? Color.white : (human ? new Color(0.75f, 0.95f, 1f) : new Color(0.45f, 0.95f, 1f));
+            light.range = isNivel5YBot ? 9f : (human ? 11f : 8f);
+            light.intensity = isNivel5YBot ? 2.8f : ((appearance == PlayerAppearance.Hogar || appearance == PlayerAppearance.Patio) ? 1.6f : human ? 2.6f : 3.2f);
+            light.shadows = LightShadows.None;
+        }
 
         GameObject cameraTarget = new GameObject("CameraTarget");
         cameraTarget.transform.SetParent(root.transform, false);
@@ -241,7 +260,10 @@ public static partial class FragmentoSceneBuilder
         root.AddComponent<PlayerPowerUp>();
         root.AddComponent<CratePusher>();
         AddFootsteps(root);
-        root.AddComponent<KaelAnimator>().Setup(hips, torso, head, thighs, shins, arms, forearms, cape);
+        if (useYBotMannequin)
+        {
+            root.AddComponent<PlayerVisualAnimator>().Setup(yBotAnimator);
+        }
         root.AddComponent<LightPulse>().Setup(ring.transform, light);
 
         return SavePrefab(root, prefabName);

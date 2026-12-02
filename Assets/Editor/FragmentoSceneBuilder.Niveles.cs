@@ -99,13 +99,29 @@ public static partial class FragmentoSceneBuilder
         public LevelTheme Theme;
         public GameObject FragmentPrefab;
         public FragmentData[] Fragments;
+        public string[] FragmentPaths;
         public TurretProjectile Projectile;
         public RouteBuilder Route;
 
         /// <summary>Coloca el fragmento "id" (1 a 7). La posición es su centro: 1.3 m sobre el suelo.</summary>
         public void Fragment(int id, Vector3 position)
         {
-            PlaceFragment(FragmentPrefab, "Fragmento " + id, position, Fragments[id - 1]);
+            FragmentData data = Fragments != null && id >= 1 && id <= Fragments.Length ? Fragments[id - 1] : null;
+            if (data == null && FragmentPaths != null && id >= 1 && id <= FragmentPaths.Length && !string.IsNullOrEmpty(FragmentPaths[id - 1]))
+            {
+                data = AssetDatabase.LoadAssetAtPath<FragmentData>(FragmentPaths[id - 1]);
+                if (Fragments != null && id >= 1 && id <= Fragments.Length)
+                {
+                    Fragments[id - 1] = data;
+                }
+            }
+
+            if (FragmentPrefab == null)
+            {
+                FragmentPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabsFolder + "/Fragmento.prefab");
+            }
+
+            PlaceFragment(FragmentPrefab, "Fragmento " + id, position, data);
         }
     }
 
@@ -195,6 +211,8 @@ public static partial class FragmentoSceneBuilder
         }
 
         FragmentData[] fragments = new FragmentData[7];
+        string[] fragmentFileNames = new string[7];
+        string[] fragmentPaths = new string[7];
         for (int i = 0; i < fragments.Length; i++)
         {
             DialogueSpeaker speaker = theme.FragmentSpeakers != null && i < theme.FragmentSpeakers.Length
@@ -203,9 +221,14 @@ public static partial class FragmentoSceneBuilder
             DialogueLine[] sequence = theme.FragmentSequences != null && i < theme.FragmentSequences.Length
                 ? theme.FragmentSequences[i]
                 : null;
-            fragments[i] = CreateFragmentData(i + 1, theme.FilePrefix + "Fragmento0" + (i + 1) + "_" + theme.FragmentFiles[i],
+            fragmentFileNames[i] = theme.FilePrefix + "Fragmento0" + (i + 1) + "_" + theme.FragmentFiles[i];
+            fragmentPaths[i] = DataFolder + "/" + fragmentFileNames[i] + ".asset";
+            fragments[i] = CreateFragmentData(i + 1, fragmentFileNames[i],
                 theme.FragmentTitles[i], theme.FragmentMessages[i], theme.EventIds[i], new Color(1f, 0.75f, 0.25f), speaker, sequence);
         }
+
+        // Persistir los ScriptableObjects antes de que CreateKael pueda reimportar FBX y descargar assets en memoria.
+        AssetDatabase.SaveAssets();
 
         // Peligros: mismos enemigos oscuros con ojos rojos en todos los niveles (rojo = peligro).
         CaveMaterials danger = CreateCaveMaterials();
@@ -216,6 +239,7 @@ public static partial class FragmentoSceneBuilder
             Danger = danger,
             Theme = theme,
             Fragments = fragments,
+            FragmentPaths = fragmentPaths,
             FragmentPrefab = CreateFragmentPrefab(materials.Fragment),
             Projectile = CreateProjectilePrefab(danger.Projectile),
         };
@@ -228,6 +252,10 @@ public static partial class FragmentoSceneBuilder
         {
             theme.TuneVolume(volumeProfile);
         }
+
+        // Guardar prefabs/perfil y recargar FragmentData desde disco por ruta explícita antes de instanciar la escena.
+        SaveAndReloadFragmentData(fragments, fragmentFileNames);
+        context.FragmentPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabsFolder + "/Fragmento.prefab");
 
         BuildThemedScene(context, kaelPrefab, volumeProfile);
 
@@ -325,6 +353,7 @@ public static partial class FragmentoSceneBuilder
 
         AddLevelPresentation(theme.ScenePath); // pausa con su tema y música, por encima de todo el HUD
 
+        EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene, theme.ScenePath);
         RegisterScenesInBuildSettings();
     }

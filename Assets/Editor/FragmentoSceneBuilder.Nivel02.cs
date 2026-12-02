@@ -85,28 +85,41 @@ public static partial class FragmentoSceneBuilder
         materials.PlatformOff = GetOrCreateMaterial("CuevaPlataformaApagada", new Color(0.06f, 0.1f, 0.1f), new Color(0.1f, 1f, 0.55f), 0.25f, 0.3f);
         materials.PlatformOn = cave.CrystalGreen;
 
+        string[] fragmentNames =
+        {
+            "N2_Fragmento01_Raiz",
+            "N2_Fragmento02_Cauce",
+            "N2_Fragmento03_Eco",
+            "N2_Fragmento04_Grieta",
+            "N2_Fragmento05_Veta",
+            "N2_Fragmento06_Cima",
+            "N2_Fragmento07_Nucleo",
+        };
         FragmentData[] fragments =
         {
-            CreateFragmentData(1, "N2_Fragmento01_Raiz", "Fragmento de la Raíz",
+            CreateFragmentData(1, fragmentNames[0], "Fragmento de la Raíz",
                 "Mira cómo se alzan esos cristales.", "cristal_1", new Color(1f, 0.75f, 0.25f)),
-            CreateFragmentData(2, "N2_Fragmento02_Cauce", "Fragmento del Cauce",
+            CreateFragmentData(2, fragmentNames[1], "Fragmento del Cauce",
                 "Mira, un puente. Te aseguro que no quieres caerte al agua... y cuidado con esos cristales rojos, disparan. Cúbrete y avanza cuando paren.", "puente_2", new Color(1f, 0.75f, 0.25f)),
-            CreateFragmentData(3, "N2_Fragmento03_Eco", "Fragmento del Eco",
+            CreateFragmentData(3, fragmentNames[2], "Fragmento del Eco",
                 "Una plataforma se alza sobre el vacío... qué curioso, vamos.", "plataforma_3", new Color(1f, 0.75f, 0.25f)),
-            CreateFragmentData(4, "N2_Fragmento04_Grieta", "Fragmento de la Grieta",
+            CreateFragmentData(4, fragmentNames[3], "Fragmento de la Grieta",
                 "Sigues armando el camino...", "puerta_4", new Color(1f, 0.75f, 0.25f)),
-            CreateFragmentData(5, "N2_Fragmento05_Veta", "Fragmento de la Veta",
+            CreateFragmentData(5, fragmentNames[4], "Fragmento de la Veta",
                 "Y ahora una escalera, sube por ella.", "cristal_5", new Color(1f, 0.75f, 0.25f)),
-            CreateFragmentData(6, "N2_Fragmento06_Cima", "Fragmento de la Cima",
+            CreateFragmentData(6, fragmentNames[5], "Fragmento de la Cima",
                 "Ya casi llegas.", "cristal_6", new Color(1f, 0.75f, 0.25f)),
-            CreateFragmentData(7, "N2_Fragmento07_Nucleo", "Fragmento del Núcleo",
+            CreateFragmentData(7, fragmentNames[6], "Fragmento del Núcleo",
                 "¿Ya empiezas a recordar? Aunque creo que todavía es muy pronto para eso.", "nucleo_7", new Color(1f, 0.75f, 0.25f)),
         };
+        AssetDatabase.SaveAssets();
 
         GameObject kaelPrefab = CreateKaelPrefab(materials, "Kael_Nivel2", true, PlayerAppearance.EsferaAnillos);
         GameObject fragmentPrefab = CreateFragmentPrefab(materials.Fragment);
         TurretProjectile projectilePrefab = CreateProjectilePrefab(cave.Projectile);
         VolumeProfile volumeProfile = CreateCaveVolumeProfile();
+        SaveAndReloadFragmentData(fragments, fragmentNames);
+        fragmentPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabsFolder + "/Fragmento.prefab");
 
         BuildNivel2Scene(materials, cave, fragments, kaelPrefab, fragmentPrefab, projectilePrefab, volumeProfile);
 

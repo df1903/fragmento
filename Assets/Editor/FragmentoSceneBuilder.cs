@@ -80,26 +80,39 @@ public static partial class FragmentoSceneBuilder
         EnsureFolder(ScenesFolder);
 
         Materials materials = CreateMaterials();
+        string[] fragmentNames =
+        {
+            "Fragmento01_Umbral",
+            "Fragmento02_Piedra",
+            "Fragmento03_Pulso",
+            "Fragmento04_Sombra",
+            "Fragmento05_Cauce",
+            "Fragmento06_Giro",
+            "Fragmento07_Nucleo",
+        };
         FragmentData[] fragments =
         {
-            CreateFragmentData(1, "Fragmento01_Umbral", "Fragmento del Umbral",
+            CreateFragmentData(1, fragmentNames[0], "Fragmento del Umbral",
                 "Muy bien. ¿Ves ese puente? Sube hacia él. Cada vez que tomes un fragmento, podrás pasar a la siguiente isla.", "puente_1", new Color(1f, 0.75f, 0.25f)),
-            CreateFragmentData(2, "Fragmento02_Piedra", "Fragmento de la Piedra",
+            CreateFragmentData(2, fragmentNames[1], "Fragmento de la Piedra",
                 "Esa piedra se está ordenando para que subas. Sigue.", "escalera_2", new Color(1f, 0.75f, 0.25f)),
-            CreateFragmentData(3, "Fragmento03_Pulso", "Fragmento del Pulso",
+            CreateFragmentData(3, fragmentNames[2], "Fragmento del Pulso",
                 "Algo empieza a moverse... Ve, no tengas miedo.", "plataforma_3", new Color(1f, 0.75f, 0.25f)),
-            CreateFragmentData(4, "Fragmento04_Sombra", "Fragmento de la Sombra",
+            CreateFragmentData(4, fragmentNames[3], "Fragmento de la Sombra",
                 "Sigue avanzando...", "puerta_4", new Color(1f, 0.75f, 0.25f)),
-            CreateFragmentData(5, "Fragmento05_Cauce", "Fragmento del Cauce",
+            CreateFragmentData(5, fragmentNames[4], "Fragmento del Cauce",
                 "Otro puente. Imagino que ya lo estás recordando.", "puente_5", new Color(1f, 0.75f, 0.25f)),
-            CreateFragmentData(6, "Fragmento06_Giro", "Fragmento del Giro",
+            CreateFragmentData(6, fragmentNames[5], "Fragmento del Giro",
                 "Ya todo está más claro... Ese fue otro.", "plataformas_6", new Color(1f, 0.75f, 0.25f)),
-            CreateFragmentData(7, "Fragmento07_Nucleo", "Fragmento del Núcleo",
+            CreateFragmentData(7, fragmentNames[6], "Fragmento del Núcleo",
                 "Muy bien, estás mejor. Creo que esto va a tardar, pero lo hiciste muy bien. Solo sigue avanzando, pronto sabrás qué está pasando.", "nucleo_7", new Color(1f, 0.75f, 0.25f)),
         };
+        AssetDatabase.SaveAssets();
         GameObject kaelPrefab = CreateKaelPrefab(materials);
         GameObject fragmentPrefab = CreateFragmentPrefab(materials.Fragment);
         VolumeProfile volumeProfile = CreateVolumeProfile();
+        SaveAndReloadFragmentData(fragments, fragmentNames);
+        fragmentPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabsFolder + "/Fragmento.prefab");
 
         BuildLevelScene(materials, fragments, kaelPrefab, fragmentPrefab, volumeProfile);
 
@@ -355,6 +368,39 @@ public static partial class FragmentoSceneBuilder
 
         EditorUtility.SetDirty(data);
         return data;
+    }
+
+    private static void SaveAndReloadFragmentData(FragmentData[] fragments, string[] assetFileNames = null)
+    {
+        string[] paths = new string[fragments.Length];
+        for (int i = 0; i < fragments.Length; i++)
+        {
+            if (assetFileNames != null && i < assetFileNames.Length && !string.IsNullOrEmpty(assetFileNames[i]))
+            {
+                paths[i] = assetFileNames[i].EndsWith(".asset")
+                    ? assetFileNames[i]
+                    : DataFolder + "/" + assetFileNames[i] + ".asset";
+            }
+            else
+            {
+                paths[i] = fragments[i] != null ? AssetDatabase.GetAssetPath(fragments[i]) : "";
+            }
+        }
+
+        AssetDatabase.SaveAssets();
+        for (int i = 0; i < fragments.Length; i++)
+        {
+            if (string.IsNullOrEmpty(paths[i]))
+            {
+                throw new System.Exception("Fragmento: ruta vacía para FragmentData #" + (i + 1) + ".");
+            }
+
+            fragments[i] = AssetDatabase.LoadAssetAtPath<FragmentData>(paths[i]);
+            if (fragments[i] == null)
+            {
+                throw new System.Exception("Fragmento: no se pudo recargar FragmentData desde '" + paths[i] + "'.");
+            }
+        }
     }
 
     // ------------------------------------------------------------------ Prefabs
@@ -862,13 +908,45 @@ public static partial class FragmentoSceneBuilder
 
     private static void PlaceFragment(GameObject prefab, string name, Vector3 position, FragmentData data)
     {
+        if (data == null)
+        {
+            throw new System.Exception("Fragmento: FragmentData es null al colocar '" + name + "'.");
+        }
+
         GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
         instance.name = name;
         instance.transform.position = position;
 
-        SerializedObject serialized = new SerializedObject(instance.GetComponent<Fragment>());
+        Fragment fragment = instance.GetComponent<Fragment>();
+        SerializedObject serialized = new SerializedObject(fragment);
         Property(serialized, "data").objectReferenceValue = data;
         serialized.ApplyModifiedPropertiesWithoutUndo();
+        PrefabUtility.RecordPrefabInstancePropertyModifications(fragment);
+        EditorUtility.SetDirty(fragment);
+
+        if (fragment.Data == null)
+        {
+            throw new System.Exception("Fragmento: no se pudo asignar FragmentData a '" + name + "'.");
+        }
+
+        bool hasDataOverride = false;
+        PropertyModification[] modifications = PrefabUtility.GetPropertyModifications(instance);
+        if (modifications != null)
+        {
+            for (int i = 0; i < modifications.Length; i++)
+            {
+                if (modifications[i].propertyPath == "data" && modifications[i].objectReference == data)
+                {
+                    hasDataOverride = true;
+                    break;
+                }
+            }
+        }
+
+        if (!hasDataOverride)
+        {
+            throw new System.Exception("Fragmento: PrefabInstance no registró el override 'data' en '" + name + "'.");
+        }
     }
 
     // ------------------------------------------------------------------ Eventos de mundo
