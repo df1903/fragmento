@@ -76,14 +76,19 @@ public static partial class FragmentoSceneBuilder
 
         bool isNivel5YBot = prefabName == "Kael_Nivel5";
         bool isNivel6YBot = prefabName == "Kael_Nivel6";
-        bool useYBotMannequin = isNivel5YBot || isNivel6YBot;
+        bool isNivel7TrajeNegro = prefabName == "Kael_Nivel7";
+        bool useHumanoidModel = isNivel5YBot || isNivel6YBot || isNivel7TrajeNegro;
 
         Animator yBotAnimator = null;
 
-        if (useYBotMannequin)
+        if (isNivel5YBot || isNivel6YBot)
         {
             Material adanMat = isNivel5YBot ? GetAdanNivel5Material() : GetAdanNivel6Material();
             yBotAnimator = BuildAdanYBotVisual(visual, adanMat, HumanKaelHeight);
+        }
+        else if (isNivel7TrajeNegro)
+        {
+            yBotAnimator = BuildAdanTrajeNegroVisual(visual, HumanKaelHeight);
         }
         else
         {
@@ -231,9 +236,9 @@ public static partial class FragmentoSceneBuilder
         Object.DestroyImmediate(marker.GetComponent<Collider>());
         marker.AddComponent<GroundMarker>();
 
-        // Luz propia: en Nivel 5 acompaña el brillo blanco del Y Bot; en Nivel 6 no lleva luz ni halo (maniquí apagado).
+        // Luz propia: en Nivel 5 acompaña el brillo blanco del Y Bot; en Nivel 6 y Nivel 7 no lleva luz ni halo.
         Light light = null;
-        if (!isNivel6YBot)
+        if (!isNivel6YBot && !isNivel7TrajeNegro)
         {
             GameObject lightObject = new GameObject("Luz");
             lightObject.transform.SetParent(root.transform, false);
@@ -262,7 +267,7 @@ public static partial class FragmentoSceneBuilder
         root.AddComponent<PlayerPowerUp>();
         root.AddComponent<CratePusher>();
         AddFootsteps(root);
-        if (useYBotMannequin)
+        if (useHumanoidModel)
         {
             root.AddComponent<PlayerVisualAnimator>().Setup(yBotAnimator);
         }

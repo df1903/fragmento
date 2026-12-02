@@ -637,8 +637,10 @@ public static partial class FragmentoSceneBuilder
         builder.Quad(eastSouth, eastNorth, ridgeNorth, ridgeSouth);   // faldón este
         builder.Quad(westSouth, westNorth, ridgeNorth, ridgeSouth);   // caras de abajo (se ven desde dentro)
         builder.Quad(eastNorth, eastSouth, ridgeSouth, ridgeNorth);
-        builder.Triangle(westSouth, eastSouth, ridgeSouth);           // hastial sur
-        builder.Triangle(eastNorth, westNorth, ridgeNorth);           // hastial norte
+        builder.Triangle(westSouth, eastSouth, ridgeSouth);           // hastial sur (exterior)
+        builder.Triangle(eastNorth, westNorth, ridgeNorth);           // hastial norte (exterior)
+        builder.Triangle(eastSouth, westSouth, ridgeSouth);           // hastial sur (interior)
+        builder.Triangle(westNorth, eastNorth, ridgeNorth);           // hastial norte (interior)
         return builder.ToMesh(false);
     }
 

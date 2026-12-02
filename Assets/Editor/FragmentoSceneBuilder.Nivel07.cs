@@ -57,9 +57,10 @@ public static partial class FragmentoSceneBuilder
         return new Vector3(x, VillageHeight(x, z) + lift, z);
     }
 
-    // Volúmenes interiores de la iglesia donde no debe llover (nave bajo la azotea en y = 9.1 y torre oeste).
+    // Volúmenes interiores donde no debe llover (nave y torre de la iglesia, y la casa del farolero).
     private static readonly Bounds ChurchInteriorBounds = new Bounds(new Vector3(0f, 4.55f, 178f), new Vector3(13.8f, 9.1f, 25.8f));
     private static readonly Bounds ChurchTowerBounds = new Bounds(new Vector3(-10.5f, 6.5f, 172f), new Vector3(6.8f, 13f, 6.6f));
+    private static readonly Bounds LamplighterHouseBounds = new Bounds(new Vector3(-11f, 4.1f, 50f), new Vector3(9f, 8.2f, 10f));
 
     [MenuItem("Fragmento/Construir Nivel 7")]
     public static void BuildNivel7()
@@ -152,7 +153,7 @@ public static partial class FragmentoSceneBuilder
             RespawnAtCheckpoint = true,
             CreateKael = m => CreateHumanKaelPrefab(m, villageReal, "Kael_Nivel7", PlayerAppearance.Pueblo, false, 0.6f), // cansado: sin correr y al 60 %
             TuneVolume = profile => TuneRealVolume(profile, -14f, -20f, 0.4f, 45f),
-            OnKaelPlaced = (context, kael) => CreateRain(kael, context.Materials.Star, ChurchInteriorBounds, ChurchTowerBounds),
+            OnKaelPlaced = (context, kael) => CreateRain(kael, context.Materials.Star, ChurchInteriorBounds, ChurchTowerBounds, LamplighterHouseBounds),
             BuildLayout = BuildAldeaLayout,
         };
     }
@@ -293,8 +294,12 @@ public static partial class FragmentoSceneBuilder
         // Nave: x -7..7, z 165..191, muros de 9 m y azotea. Puerta al sur; hueco a la torre en el muro oeste (z 171..173).
         Transform church = new GameObject("Iglesia").transform;
         church.SetParent(level, false);
-        CreateRealBlock("Zocalo", church, new Vector3(0f, 0.25f, 178f), new Vector3(14.3f, 0.5f, 26.3f), real.StoneWall, false);
-        CreateRealBlock("Suelo de la nave", church, new Vector3(0f, 0.04f, 178f), new Vector3(13.6f, 0.08f, 25.6f), real.Cobble, false);
+        CreateHouseWall(church, "Zocalo sur", new Vector3(0f, 0f, 165.15f), 14.3f, 0.5f, false, true, real, real.StoneWall, 0.45f, false, false);
+        CreateHouseWall(church, "Zocalo norte", new Vector3(0f, 0f, 190.85f), 14.3f, 0.5f, false, false, real, real.StoneWall, 0.45f, false, false);
+        CreateHouseWall(church, "Zocalo este", new Vector3(6.85f, 0f, 178f), 26.3f, 0.5f, true, false, real, real.StoneWall, 0.45f, false, false);
+        CreateRealBlock("Zocalo oeste sur", church, new Vector3(-6.85f, 0.25f, 168f), new Vector3(0.45f, 0.5f, 6f), real.StoneWall, false);
+        CreateRealBlock("Zocalo oeste norte", church, new Vector3(-6.85f, 0.25f, 182f), new Vector3(0.45f, 0.5f, 18f), real.StoneWall, false);
+        CreateRealBlock("Suelo de la nave", church, new Vector3(0f, 0.04f, 178f), new Vector3(13.6f, 0.08f, 25.6f), real.Cobble);
         CreateHouseWall(church, "Muro sur", new Vector3(0f, 0f, 165.15f), 14f, 9f, false, true, real);
         CreateHouseWall(church, "Muro norte", new Vector3(0f, 0f, 190.85f), 14f, 9f, false, false, real);
         CreateHouseWall(church, "Muro este", new Vector3(6.85f, 0f, 178f), 26f, 9f, true, false, real);

@@ -463,19 +463,24 @@ public static partial class FragmentoSceneBuilder
         const float wall = 0.3f;
         float halfWidth = width / 2f, halfDepth = depth / 2f;
 
-        // Zócalo de piedra y paredes.
-        CreateRealBlock("Zocalo", t, center + Vector3.up * 0.25f, new Vector3(width + 0.3f, 0.5f, depth + 0.3f), real.StoneWall, false);
+        // Zócalo de piedra y paredes. En casas transitables, el zócalo solo rodea los muros (sin tapar ni enterrar el suelo).
         if (doorSide == 0)
         {
+            CreateRealBlock("Zocalo", t, center + Vector3.up * 0.25f, new Vector3(width + 0.3f, 0.5f, depth + 0.3f), real.StoneWall, false);
             CreateRealBlock("Muros", t, center + Vector3.up * wallHeight / 2f, new Vector3(width, wallHeight, depth), real.Plaster);
         }
         else
         {
+            CreateHouseWall(t, "Zocalo sur", center + new Vector3(0f, 0f, -halfDepth + wall / 2f), width + 0.3f, 0.5f, false, doorSide == 1, real, real.StoneWall, 0.45f, false, false);
+            CreateHouseWall(t, "Zocalo norte", center + new Vector3(0f, 0f, halfDepth - wall / 2f), width + 0.3f, 0.5f, false, doorSide == 2, real, real.StoneWall, 0.45f, false, false);
+            CreateHouseWall(t, "Zocalo este", center + new Vector3(halfWidth - wall / 2f, 0f, 0f), depth + 0.3f, 0.5f, true, doorSide == 3, real, real.StoneWall, 0.45f, false, false);
+            CreateHouseWall(t, "Zocalo oeste", center + new Vector3(-halfWidth + wall / 2f, 0f, 0f), depth + 0.3f, 0.5f, true, doorSide == 4, real, real.StoneWall, 0.45f, false, false);
+
             CreateHouseWall(t, "Muro sur", center + new Vector3(0f, 0f, -halfDepth + wall / 2f), width, wallHeight, false, doorSide == 1, real);
             CreateHouseWall(t, "Muro norte", center + new Vector3(0f, 0f, halfDepth - wall / 2f), width, wallHeight, false, doorSide == 2, real);
             CreateHouseWall(t, "Muro este", center + new Vector3(halfWidth - wall / 2f, 0f, 0f), depth, wallHeight, true, doorSide == 3, real);
             CreateHouseWall(t, "Muro oeste", center + new Vector3(-halfWidth + wall / 2f, 0f, 0f), depth, wallHeight, true, doorSide == 4, real);
-            CreateRealBlock("Suelo", t, center + Vector3.up * 0.04f, new Vector3(width - 0.4f, 0.08f, depth - 0.4f), real.Planks, false);
+            CreateRealBlock("Suelo", t, center + Vector3.up * 0.04f, new Vector3(width - 0.3f, 0.08f, depth - 0.3f), real.Planks);
         }
 
         // Entramado: postes en las esquinas y vigas a media altura y arriba (solo visual).
@@ -531,31 +536,41 @@ public static partial class FragmentoSceneBuilder
     }
 
     // Una pared de la casa: lisa, o con un hueco de puerta de 1.6 x 2.4 m en el centro. alongZ = pared este/oeste.
-    private static void CreateHouseWall(Transform parent, string name, Vector3 baseCenter, float length, float height, bool alongZ, bool door, RealMaterials real)
+    private static void CreateHouseWall(Transform parent, string name, Vector3 baseCenter, float length, float height, bool alongZ, bool door, RealMaterials real,
+        Material wallMaterial = null, float wallThickness = 0.3f, bool collider = true, bool includeFrame = true)
     {
-        const float wall = 0.3f, doorWidth = 1.6f, doorHeight = 2.4f;
+        const float doorWidth = 1.6f, doorHeight = 2.4f;
+        Material mat = wallMaterial != null ? wallMaterial : real.Plaster;
         System.Func<float, float, float, float, Vector3[]> piece = (offset, pieceLength, y, pieceHeight) => new[]
         {
             baseCenter + (alongZ ? new Vector3(0f, y, offset) : new Vector3(offset, y, 0f)),
-            alongZ ? new Vector3(wall, pieceHeight, pieceLength) : new Vector3(pieceLength, pieceHeight, wall),
+            alongZ ? new Vector3(wallThickness, pieceHeight, pieceLength) : new Vector3(pieceLength, pieceHeight, wallThickness),
         };
 
         if (!door)
         {
             Vector3[] whole = piece(0f, length, height / 2f, height);
-            CreateRealBlock(name, parent, whole[0], whole[1], real.Plaster);
+            CreateRealBlock(name, parent, whole[0], whole[1], mat, collider);
             return;
         }
 
         float sideLength = (length - doorWidth) / 2f;
         Vector3[] left = piece(-(doorWidth + sideLength) / 2f, sideLength, height / 2f, height);
         Vector3[] right = piece((doorWidth + sideLength) / 2f, sideLength, height / 2f, height);
-        Vector3[] lintel = piece(0f, doorWidth, doorHeight + (height - doorHeight) / 2f, height - doorHeight);
-        CreateRealBlock(name + " izquierda", parent, left[0], left[1], real.Plaster);
-        CreateRealBlock(name + " derecha", parent, right[0], right[1], real.Plaster);
-        CreateRealBlock(name + " dintel", parent, lintel[0], lintel[1], real.Plaster);
-        Vector3[] frame = piece(0f, doorWidth + 0.3f, doorHeight + 0.1f, 0.2f);
-        CreateRealBlock(name + " marco", parent, frame[0], frame[1] + (alongZ ? new Vector3(0.1f, 0f, 0f) : new Vector3(0f, 0f, 0.1f)), real.DarkPlanks, false);
+        CreateRealBlock(name + " izquierda", parent, left[0], left[1], mat, collider);
+        CreateRealBlock(name + " derecha", parent, right[0], right[1], mat, collider);
+
+        if (height > doorHeight)
+        {
+            Vector3[] lintel = piece(0f, doorWidth, doorHeight + (height - doorHeight) / 2f, height - doorHeight);
+            CreateRealBlock(name + " dintel", parent, lintel[0], lintel[1], mat, collider);
+        }
+
+        if (includeFrame)
+        {
+            Vector3[] frame = piece(0f, doorWidth + 0.3f, doorHeight + 0.1f, 0.2f);
+            CreateRealBlock(name + " marco", parent, frame[0], frame[1] + (alongZ ? new Vector3(0.1f, 0f, 0f) : new Vector3(0f, 0f, 0.1f)), real.DarkPlanks, false);
+        }
     }
 
     // Neón cálido de escaleras y escalones: brilla lo justo para verse de noche sin parecer otra cosa.
