@@ -95,11 +95,19 @@ MonoBehaviour:
       delay: 0
       volume: 1
       pan: 0
-  - text: "\xBFYa empiezas a recordar? Aunque creo que todav\xEDa es muy pronto para
+  - text: "\xBFEmpiezas a recordar\u2026? Creo que todav\xEDa es muy pronto para
       eso."
     speaker: narrador
     layers:
-    - clip: {fileID: 8300000, guid: 1f5d98fda1e8b2341982cba16d4de3f4, type: 3}
+    - clip: {fileID: 8300000, guid: 99bbd6cff34f5a64aa2fec61e5c78dbf, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: El eco se apaga. Sigue la luz.
+    speaker: narrador
+    layers:
+    - clip: {fileID: 8300000, guid: 252c97683b15b9d459e7cc5cacd1cf91, type: 3}
       pitch: 1
       delay: 0
       volume: 1
@@ -178,6 +186,14 @@ MonoBehaviour:
     speaker: narrador
     layers:
     - clip: {fileID: 8300000, guid: f5db6543be06f2b4fae784ea69e4e71c, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: Las estrellas te abren paso. Adelante.
+    speaker: narrador
+    layers:
+    - clip: {fileID: 8300000, guid: b88bd9085790a4e429dc50170db89291, type: 3}
       pitch: 1
       delay: 0
       volume: 1
@@ -265,6 +281,14 @@ MonoBehaviour:
       delay: 0
       volume: 1
       pan: 0
+  - text: "Las ra\xEDces ya no te retienen. Contin\xFAa."
+    speaker: narrador
+    layers:
+    - clip: {fileID: 8300000, guid: 33bd6a599eff3a94d970b42b719f875c, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
   - text: "Ya sabes qui\xE9n eras..."
     speaker: narrador
     layers:
@@ -297,18 +321,18 @@ MonoBehaviour:
       delay: 0
       volume: 1
       pan: 0
-  - text: "Mant\xE9n Shift para correr. Los lobos te oyen si corres."
+  - text: Puedes correr, pero los lobos te oyen si corres.
     speaker: narrador
     layers:
-    - clip: {fileID: 8300000, guid: 9d6c1074e09e5764e96980368b874231, type: 3}
+    - clip: {fileID: 8300000, guid: 3a97d90273c7de84eb89d70046356cfe, type: 3}
       pitch: 1
       delay: 0
       volume: 1
       pan: 0
-  - text: 'Pulsa F para lanzar un Pulso de luz: enciende faros y aturde a los lobos.'
+  - text: 'Lanza un Pulso de luz: enciende faros y aturde a los lobos.'
     speaker: narrador
     layers:
-    - clip: {fileID: 8300000, guid: e967cf8b94c6d504ca4e44673dda0250, type: 3}
+    - clip: {fileID: 8300000, guid: 0d4ab2bda4aa40944bd001b4b1da9e1c, type: 3}
       pitch: 1
       delay: 0
       volume: 1
@@ -413,6 +437,14 @@ MonoBehaviour:
       delay: 0
       volume: 1
       pan: 0
+  - text: El bosque te deja pasar.
+    speaker: narrador
+    layers:
+    - clip: {fileID: 8300000, guid: 31c0915ec490be9499d223da035ae221, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
   - text: "Despu\xE9s de lo de tu padre, te toc\xF3 mudarte a la ciudad. Lo hac\xEDas
       por ellos... Evita las luces."
     speaker: narrador
@@ -431,11 +463,11 @@ MonoBehaviour:
       delay: 0
       volume: 1
       pan: 0
-  - text: Pulsa F cerca de un reflector o un dron para cegarlo. Enciende farolas
-      para reaparecer en ellas.
+  - text: Lanza un Pulso de luz cerca de un reflector o un dron para cegarlo. Enciende
+      farolas para reaparecer en ellas.
     speaker: narrador
     layers:
-    - clip: {fileID: 8300000, guid: 18f1b8fa05e7e46418f1dfefa288442e, type: 3}
+    - clip: {fileID: 8300000, guid: e2e111821639a534eac8fedfaecaf49e, type: 3}
       pitch: 1
       delay: 0
       volume: 1
@@ -518,6 +550,14 @@ MonoBehaviour:
       delay: 0
       volume: 1
       pan: 0
+  - text: Las luces ya no te buscan. Adelante.
+    speaker: narrador
+    layers:
+    - clip: {fileID: 8300000, guid: 41d6acaa7a7c1d34496de9d59e3cb8bf, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
   - text: "Hace mucho que no volv\xEDa al pueblo... No ha cambiado nada. Sigue siendo
       el mismo de toda la vida, como si se hubiera detenido en el tiempo."
     speaker: adan
@@ -536,20 +576,18 @@ MonoBehaviour:
       delay: 0
       volume: 1
       pan: 0
-  - text: "Los Ecos solo se mueven cuando no los miras. Gira la c\xE1mara con Q y
-      E."
+  - text: Los Ecos solo se mueven cuando no los miras.
     speaker: narrador
     layers:
-    - clip: {fileID: 8300000, guid: 9ca249e7e22a39548a37463c1ec029ac, type: 3}
+    - clip: {fileID: 8300000, guid: 939dfb980bfd9bd4ebb8b0b45dae93ae, type: 3}
       pitch: 1
       delay: 0
       volume: 1
       pan: 0
-  - text: 'Pulsa F: el Pulso de luz los detiene y enciende los faroles. Shift para
-      correr.'
+  - text: El Pulso de luz los detiene y enciende los faroles.
     speaker: narrador
     layers:
-    - clip: {fileID: 8300000, guid: b64a5599f239a8345beedff1ecb5351f, type: 3}
+    - clip: {fileID: 8300000, guid: 3f8b4abf2cafd3747a17a8fac84fe005, type: 3}
       pitch: 1
       delay: 0
       volume: 1
@@ -620,6 +658,14 @@ MonoBehaviour:
     speaker: adan
     layers:
     - clip: {fileID: 8300000, guid: 9dfa68eec1146fa4cbe49c0525ffcba8, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
+  - text: La lluvia amaina. Ya puedes seguir tu camino.
+    speaker: narrador
+    layers:
+    - clip: {fileID: 8300000, guid: 591c064f2295c27428b831dd7ebe1a99, type: 3}
       pitch: 1
       delay: 0
       volume: 1
@@ -719,19 +765,19 @@ MonoBehaviour:
       delay: 0
       volume: 1
       pan: 0
+  - text: La casa te deja ir. Ya puedes continuar.
+    speaker: narrador
+    layers:
+    - clip: {fileID: 8300000, guid: ea820827c3d034d49807de223503bbb1, type: 3}
+      pitch: 1
+      delay: 0
+      volume: 1
+      pan: 0
   - text: "Conozco esta calle... y conozco este edificio. No s\xE9 por qu\xE9 volv\xED
       aqu\xED."
     speaker: adan
     layers:
     - clip: {fileID: 8300000, guid: 2caa7891ca19964488feb08ca75676e2, type: 3}
-      pitch: 1
-      delay: 0
-      volume: 1
-      pan: 0
-  - text: Camina contra las escaleras de mano para subir por la fachada.
-    speaker: narrador
-    layers:
-    - clip: {fileID: 8300000, guid: 22ac6ff1767b3ae43a7f275474d1af95, type: 3}
       pitch: 1
       delay: 0
       volume: 1
@@ -904,10 +950,10 @@ MonoBehaviour:
       delay: 0
       volume: 1
       pan: 0
-  - text: "A\xFAn no quieres irte\u2026"
-    speaker: narrador
+  - text: "Sabemos que a\xFAn no quieres irte."
+    speaker: madre
     layers:
-    - clip: {fileID: 8300000, guid: 8669780a62c183749a326e652f177c93, type: 3}
+    - clip: {fileID: 8300000, guid: 52179c217b377424f8899888f27e0348, type: 3}
       pitch: 1
       delay: 0
       volume: 1
@@ -917,14 +963,6 @@ MonoBehaviour:
     speaker: narrador
     layers:
     - clip: {fileID: 8300000, guid: 393ab4a956065a341963a24e01ed86b8, type: 3}
-      pitch: 1
-      delay: 0
-      volume: 1
-      pan: 0
-  - text: "El portal est\xE1 abierto."
-    speaker: narrador
-    layers:
-    - clip: {fileID: 8300000, guid: 6d69fa269904d6c41bacc2af5f202b89, type: 3}
       pitch: 1
       delay: 0
       volume: 1
@@ -945,10 +983,10 @@ MonoBehaviour:
       delay: 0
       volume: 1
       pan: 0
-  - text: "A\xFAn no quieres irte"
+  - text: "A\xFAn no quieres irte."
     speaker: narrador
     layers:
-    - clip: {fileID: 8300000, guid: 8fa644496151e054fb145e23e9467c5f, type: 3}
+    - clip: {fileID: 8300000, guid: 11f3ccfb3ce1a0642b01ce3bbe11edf0, type: 3}
       pitch: 1
       delay: 0
       volume: 1

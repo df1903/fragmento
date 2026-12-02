@@ -61,10 +61,16 @@
             "source": "Nivel02_Cavernas / fragmento 6"
         },
         {
-            "id": "narrador_ce875249ca",
+            "id": "narrador_d6526a9585",
             "speaker": "narrador",
-            "text": "¿Ya empiezas a recordar? Aunque creo que todavía es muy pronto para eso.",
+            "text": "¿Empiezas a recordar…? Creo que todavía es muy pronto para eso.",
             "source": "Nivel02_Cavernas / fragmento 7"
+        },
+        {
+            "id": "narrador_be52699bca",
+            "speaker": "narrador",
+            "text": "El eco se apaga. Sigue la luz.",
+            "source": "Nivel02_Cavernas / portal"
         },
         {
             "id": "narrador_65f88d3760",
@@ -119,6 +125,12 @@
             "speaker": "narrador",
             "text": "No te preocupes. Vas a volver a sentirte como realmente eres. Solo, cuando te sientas preparado, mira hacia arriba...",
             "source": "Nivel03_Observatorio / fragmento 7"
+        },
+        {
+            "id": "narrador_8767c39c86",
+            "speaker": "narrador",
+            "text": "Las estrellas te abren paso. Adelante.",
+            "source": "Nivel03_Observatorio / portal"
         },
         {
             "id": "narrador_b0d5248d22",
@@ -181,6 +193,12 @@
             "source": "Nivel04_Jardin / fragmento 7"
         },
         {
+            "id": "narrador_dd23bbda3e",
+            "speaker": "narrador",
+            "text": "Las raíces ya no te retienen. Continúa.",
+            "source": "Nivel04_Jardin / portal"
+        },
+        {
             "id": "narrador_ddeb659a35",
             "speaker": "narrador",
             "text": "Ya sabes quién eras...",
@@ -205,15 +223,15 @@
             "source": "Nivel05_Bosque / pista"
         },
         {
-            "id": "narrador_165ed8161f",
+            "id": "narrador_ece77881d1",
             "speaker": "narrador",
-            "text": "Mantén Shift para correr. Los lobos te oyen si corres.",
+            "text": "Puedes correr, pero los lobos te oyen si corres.",
             "source": "Nivel05_Bosque / pista"
         },
         {
-            "id": "narrador_c5279bf8c7",
+            "id": "narrador_6c4a18f6ac",
             "speaker": "narrador",
-            "text": "Pulsa F para lanzar un Pulso de luz: enciende faros y aturde a los lobos.",
+            "text": "Lanza un Pulso de luz: enciende faros y aturde a los lobos.",
             "source": "Nivel05_Bosque / pista"
         },
         {
@@ -289,6 +307,12 @@
             "source": "Nivel05_Bosque / fragmento 7"
         },
         {
+            "id": "narrador_47e1eefb20",
+            "speaker": "narrador",
+            "text": "El bosque te deja pasar.",
+            "source": "Nivel05_Bosque / portal"
+        },
+        {
             "id": "narrador_84cf10be6a",
             "speaker": "narrador",
             "text": "Después de lo de tu padre, te tocó mudarte a la ciudad. Lo hacías por ellos... Evita las luces.",
@@ -301,9 +325,9 @@
             "source": "Nivel06_Ciudad / pista"
         },
         {
-            "id": "narrador_1c26841890",
+            "id": "narrador_0354997da7",
             "speaker": "narrador",
-            "text": "Pulsa F cerca de un reflector o un dron para cegarlo. Enciende farolas para reaparecer en ellas.",
+            "text": "Lanza un Pulso de luz cerca de un reflector o un dron para cegarlo. Enciende farolas para reaparecer en ellas.",
             "source": "Nivel06_Ciudad / pista"
         },
         {
@@ -361,6 +385,12 @@
             "source": "Nivel06_Ciudad / fragmento 7"
         },
         {
+            "id": "narrador_a29ab3a93d",
+            "speaker": "narrador",
+            "text": "Las luces ya no te buscan. Adelante.",
+            "source": "Nivel06_Ciudad / portal"
+        },
+        {
             "id": "adan_603c02edca",
             "speaker": "adan",
             "text": "Hace mucho que no volvía al pueblo... No ha cambiado nada. Sigue siendo el mismo de toda la vida, como si se hubiera detenido en el tiempo.",
@@ -373,15 +403,15 @@
             "source": "Nivel07_Aldea / pista"
         },
         {
-            "id": "narrador_8633bf8310",
+            "id": "narrador_4528cd8d8d",
             "speaker": "narrador",
-            "text": "Los Ecos solo se mueven cuando no los miras. Gira la cámara con Q y E.",
+            "text": "Los Ecos solo se mueven cuando no los miras.",
             "source": "Nivel07_Aldea / pista"
         },
         {
-            "id": "narrador_938ed4d02b",
+            "id": "narrador_03265335cd",
             "speaker": "narrador",
-            "text": "Pulsa F: el Pulso de luz los detiene y enciende los faroles. Shift para correr.",
+            "text": "El Pulso de luz los detiene y enciende los faroles.",
             "source": "Nivel07_Aldea / pista"
         },
         {
@@ -431,6 +461,12 @@
             "speaker": "adan",
             "text": "¿Qué hago entonces ahora...?",
             "source": "Nivel07_Aldea / fragmento 7"
+        },
+        {
+            "id": "narrador_9326333daa",
+            "speaker": "narrador",
+            "text": "La lluvia amaina. Ya puedes seguir tu camino.",
+            "source": "Nivel07_Aldea / portal"
         },
         {
             "id": "narrador_b1071c90a7",
@@ -499,15 +535,15 @@
             "source": "Nivel08_Hogar / fragmento 7"
         },
         {
+            "id": "narrador_20d22edf20",
+            "speaker": "narrador",
+            "text": "La casa te deja ir. Ya puedes continuar.",
+            "source": "Nivel08_Hogar / portal"
+        },
+        {
             "id": "adan_37bf195c44",
             "speaker": "adan",
             "text": "Conozco esta calle... y conozco este edificio. No sé por qué volví aquí.",
-            "source": "Nivel09_SaltoDeFe / pista"
-        },
-        {
-            "id": "narrador_320c58a9fc",
-            "speaker": "narrador",
-            "text": "Camina contra las escaleras de mano para subir por la fachada.",
             "source": "Nivel09_SaltoDeFe / pista"
         },
         {
@@ -631,9 +667,9 @@
             "source": "Nivel09_SaltoDeFe / recuerdo Las estrellas"
         },
         {
-            "id": "narrador_b13fd6b3e5",
-            "speaker": "narrador",
-            "text": "Aún no quieres irte…",
+            "id": "madre_ec4033d97d",
+            "speaker": "madre",
+            "text": "Sabemos que aún no quieres irte.",
             "source": "Nivel09_SaltoDeFe / recuerdo La voz"
         },
         {
@@ -641,12 +677,6 @@
             "speaker": "narrador",
             "text": "Una voz tranquila permanece contigo: todavía quieres volver a abrir los ojos.",
             "source": "Nivel09_SaltoDeFe / recuerdo La voz"
-        },
-        {
-            "id": "narrador_c4cfc87117",
-            "speaker": "narrador",
-            "text": "El portal está abierto.",
-            "source": "scripts del juego"
         },
         {
             "id": "narrador_6eefa40a29",
@@ -661,9 +691,9 @@
             "source": "scripts del juego"
         },
         {
-            "id": "narrador_7cf594c3b1",
+            "id": "narrador_ecf2aba91d",
             "speaker": "narrador",
-            "text": "Aún no quieres irte",
+            "text": "Aún no quieres irte.",
             "source": "scripts del juego"
         },
         {
