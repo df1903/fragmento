@@ -102,7 +102,7 @@ public abstract class LevelTestBase : InputTestFixture
     {
         yield return new WaitForSeconds(minSeconds);
 
-        float timeout = 15f;
+        float timeout = 45f; // el cierre del nivel espera a que acabe la narración del último fragmento
         while (player.IsInputLocked && timeout > 0f)
         {
             timeout -= Time.unscaledDeltaTime; // tiempo real: nunca se cuelga aunque el juego esté congelado

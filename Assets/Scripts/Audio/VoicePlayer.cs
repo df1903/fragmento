@@ -162,7 +162,23 @@ public class VoicePlayer : MonoBehaviour
 
         current = entry;
         LastSpoken = entry.text;
+
+        // Avisa cuánto dura (la capa más larga, con su retraso y su tono): el HUD deja el texto ese tiempo y las
+        // cámaras de evento y la pantalla de reinicio esperan a que termine en vez de cortarla.
+        float seconds = 0f;
+        foreach (VoiceLayer layer in entry.layers)
+        {
+            if (layer != null && layer.clip != null)
+            {
+                seconds = Mathf.Max(seconds, Mathf.Max(0f, layer.delay) + layer.clip.length / Mathf.Max(0.1f, Mathf.Abs(layer.pitch)));
+            }
+        }
+        LastDuration = seconds;
+        GameEvents.RaiseVoiceStarted(seconds);
     }
+
+    /// <summary>Duración en segundos de la última frase que empezó a sonar.</summary>
+    public float LastDuration { get; private set; }
 
     /// <summary>Corta lo que esté sonando y vacía la cola.</summary>
     public void Stop()

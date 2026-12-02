@@ -133,7 +133,7 @@ public static partial class FragmentoSceneBuilder
         new GameObject("Pistas del nivel").AddComponent<LevelHint>().Setup(
             "Después de lo de tu padre, te tocó mudarte a la ciudad. Lo hacías por ellos... Evita las luces.",
             "Los reflectores te matan si te ven un segundo: escóndete tras coches y muros.",
-            "Pulsa F cerca de un reflector o un dron para cegarlo. Enciende farolas para reaparecer en ellas.",
+            "Pulsa {luz} cerca de un reflector o un dron para cegarlo. Enciende farolas para reaparecer en ellas.||Lanza un Pulso de luz cerca de un reflector o un dron para cegarlo. Enciende farolas para reaparecer en ellas.",
             "Para tomar una tirolina, acércate a su poste.");
 
         // ================= CALLE =================

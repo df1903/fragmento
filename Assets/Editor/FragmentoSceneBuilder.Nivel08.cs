@@ -558,8 +558,8 @@ public static partial class FragmentoSceneBuilder
         CreateRealBlock("Porche", level, new Vector3(22f, 0.02f, 37f), new Vector3(20f, 0.04f, 8f), home.Wood);
         NoShadow(CreateRealBlock("Felpudo", level, new Vector3(22f, 0.05f, 35.5f), new Vector3(6f, 0.02f, 3f), home.Rug, false));
 
-        CreateSprinkler(level, "Aspersor 1", new Vector3(6f, 0f, 58f), 8f, 50f, home, water, materials);
-        CreateSprinkler(level, "Aspersor 2", new Vector3(24f, 0f, 68f), 7f, -55f, home, water, materials);
+        CreateSprinkler(level, "Aspersor 1", new Vector3(6f, 0f, 58f), 8f, 150f, home, water, materials);
+        CreateSprinkler(level, "Aspersor 2", new Vector3(24f, 0f, 68f), 7f, -165f, home, water, materials);
 
         // 5. Cama elástica de juguete (aparece con el fragmento 5).
         GameObject trampoline = CreateBouncePad(level, "Cama elastica", new Vector3(-8f, 0f, 62f), 6.5f, home.Black, home.Toys[1]);
@@ -623,7 +623,10 @@ public static partial class FragmentoSceneBuilder
         {
             Transform pivot = CreatePivot("Flor " + (i + 1), flowers.transform, Vector3.zero);
             pivot.position = new Vector3(heads[i].x, 0f, heads[i].z);
-            CreateVisualPart("Tallo", pivot, PrimitiveType.Cylinder, new Vector3(0f, heads[i].y / 2f, 0f), new Vector3(0.5f, heads[i].y / 2f, 0.5f), Vector3.zero, stem);
+            // El tallo acaba 0.45 m por debajo de la cara superior de la corola: si llegara justo a "y", su tapa
+            // quedaría en el mismo plano que la plataforma y parpadearía en el centro (z-fighting).
+            float stemTop = heads[i].y - 0.45f;
+            CreateVisualPart("Tallo", pivot, PrimitiveType.Cylinder, new Vector3(0f, stemTop / 2f, 0f), new Vector3(0.5f, stemTop / 2f, 0.5f), Vector3.zero, stem);
             GameObject corolla = CreateVisualPart("Corola", pivot, PrimitiveType.Cylinder, new Vector3(0f, heads[i].y - 0.2f, 0f), new Vector3(3.4f, 0.2f, 3.4f), Vector3.zero, pollen);
             corolla.AddComponent<BoxCollider>();
             for (int p = 0; p < 8; p++)

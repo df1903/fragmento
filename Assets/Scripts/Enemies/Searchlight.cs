@@ -158,12 +158,34 @@ public class Searchlight : Hazard
         }
     }
 
-    // Recorta el cono visual del haz contra el primer obstáculo sólido para que no atraviese edificios ni muros.
+    // Recorta el cono visual contra el entorno para que no atraviese edificios, coches ni el suelo. Se lanzan
+    // cinco rayos (centro y cuatro bordes del cono) y el haz llega hasta el más lejano que choca: así el cono
+    // "muere" donde la luz toca el suelo y la sombra real del foco (Hard Shadows) marca la cobertura.
     private void UpdateBeamClip()
     {
         float maxBeam = Mathf.Max(1f, range * 0.9f);
-        float clipped = maxBeam;
-        RaycastHit[] hits = Physics.RaycastAll(head.position + head.forward * 0.4f, head.forward, maxBeam, ~0, QueryTriggerInteraction.Ignore);
+        float farthest = 0f;
+        Vector3 origin = head.position + head.forward * 0.4f;
+        float edge = halfAngle * 0.8f;
+        for (int r = 0; r < BeamRays.Length; r++)
+        {
+            Vector2 offset = BeamRays[r] * edge;
+            Vector3 dir = Quaternion.AngleAxis(offset.x, head.up) * Quaternion.AngleAxis(offset.y, head.right) * head.forward;
+            farthest = Mathf.Max(farthest, NearestSolid(origin, dir, maxBeam) + 0.4f);
+        }
+
+        Vector3 scale = beam.transform.localScale;
+        scale.z = Mathf.Clamp(farthest / maxBeam, 0.05f, 1f);
+        beam.transform.localScale = scale;
+    }
+
+    private static readonly Vector2[] BeamRays = { Vector2.zero, Vector2.up, Vector2.down, Vector2.left, Vector2.right };
+
+    // Distancia al primer collider sólido en esa dirección (ignora el propio reflector y a Kael); maxDistance si no hay.
+    private float NearestSolid(Vector3 origin, Vector3 dir, float maxDistance)
+    {
+        float nearest = maxDistance;
+        RaycastHit[] hits = Physics.RaycastAll(origin, dir, maxDistance, ~0, QueryTriggerInteraction.Ignore);
         for (int i = 0; i < hits.Length; i++)
         {
             Collider col = hits[i].collider;
@@ -172,22 +194,35 @@ public class Searchlight : Hazard
                 continue;
             }
 
-            float hitDist = hits[i].distance + 0.4f;
-            if (hitDist < clipped)
+            nearest = Mathf.Min(nearest, hits[i].distance);
+        }
+
+        return nearest;
+    }
+
+    // Alturas sobre los pies que se comprueban: tobillos, pecho y cabeza.
+    private static readonly float[] BodySamples = { 0.25f, 0.9f, 1.5f };
+
+    // ¿Ve a Kael? Hace falta que al menos dos de las tres partes del cuerpo estén dentro del cono y sin nada en
+    // medio. Así, agachado tras un coche (en su sombra), el reflector no te ve aunque asome la coronilla; antes
+    // bastaba con que un único rayo al pecho pasara por encima del capó.
+    private bool CanSee()
+    {
+        int visible = 0;
+        Vector3 feet = Player.transform.position;
+        for (int i = 0; i < BodySamples.Length; i++)
+        {
+            if (CanSeePoint(feet + Vector3.up * BodySamples[i]) && ++visible >= 2)
             {
-                clipped = hitDist;
+                return true;
             }
         }
 
-        Vector3 scale = beam.transform.localScale;
-        scale.z = Mathf.Clamp(clipped / maxBeam, 0.05f, 1f);
-        beam.transform.localScale = scale;
+        return false;
     }
 
-    // ¿Está Kael dentro del cono y sin nada en medio?
-    private bool CanSee()
+    private bool CanSeePoint(Vector3 target)
     {
-        Vector3 target = PlayerCenter;
         Vector3 toPlayer = target - head.position;
         float distance = toPlayer.magnitude;
         if (distance <= 0.05f || distance > range || Vector3.Angle(head.forward, toPlayer) > halfAngle)
@@ -195,32 +230,7 @@ public class Searchlight : Hazard
             return false;
         }
 
-        // Rayo hacia Kael: ignora triggers y el propio cuerpo del reflector; cualquier muro, coche o cobertura bloquea.
-        Vector3 dir = toPlayer / distance;
-        RaycastHit[] hits = Physics.RaycastAll(head.position, dir, distance, ~0, QueryTriggerInteraction.Ignore);
-        float nearestObstacle = float.MaxValue;
-        float nearestPlayer = distance;
-        for (int i = 0; i < hits.Length; i++)
-        {
-            Collider col = hits[i].collider;
-            if (col == null || col.transform.IsChildOf(transform))
-            {
-                continue;
-            }
-
-            if (col.GetComponentInParent<PlayerController>() != null)
-            {
-                if (hits[i].distance < nearestPlayer)
-                {
-                    nearestPlayer = hits[i].distance;
-                }
-            }
-            else if (hits[i].distance < nearestObstacle)
-            {
-                nearestObstacle = hits[i].distance;
-            }
-        }
-
-        return nearestObstacle >= nearestPlayer;
+        // Cualquier muro, coche o cobertura (collider sólido que no sea Kael ni el reflector) bloquea la vista.
+        return NearestSolid(head.position, toPlayer / distance, distance) >= distance - 0.05f;
     }
 }

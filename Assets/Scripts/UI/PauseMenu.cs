@@ -30,6 +30,11 @@ public class PauseMenu : MonoBehaviour
     [Tooltip("Nombre del tema (para pruebas y para el Inspector).")]
     [SerializeField] private string themeName = "";
 
+    [Header("Confirmación al volver al menú")]
+    [SerializeField] private CanvasGroup confirmGroup;
+    [SerializeField] private Button confirmButton;
+    [SerializeField] private Button cancelButton;
+
     private InputAction pauseAction;
     private bool blocked;
     private CursorLockMode savedLock;
@@ -39,6 +44,24 @@ public class PauseMenu : MonoBehaviour
     public static bool IsPaused { get; private set; }
 
     public string ThemeName => themeName;
+
+    /// <summary>True mientras se pregunta si de verdad se quiere salir al menú.</summary>
+    public bool IsConfirming { get; private set; }
+
+    /// <summary>Centro en pantalla (píxeles) del botón "Salir" del aviso. Para pruebas con ratón.</summary>
+    public Vector2 ConfirmScreenPoint()
+    {
+        RectTransform rect = (RectTransform)confirmButton.transform;
+        return RectTransformUtility.WorldToScreenPoint(null, rect.TransformPoint(rect.rect.center));
+    }
+
+    /// <summary>Configura el aviso de "perderás el progreso" (lo usa el constructor de escena).</summary>
+    public void SetupConfirm(CanvasGroup confirm, Button yes, Button no)
+    {
+        confirmGroup = confirm;
+        confirmButton = yes;
+        cancelButton = no;
+    }
 
     /// <summary>True si la escena tiene EventSystem (sin él los botones no responden). Para pruebas.</summary>
     public bool HasEventSystem => FindFirstObjectByType<EventSystem>() != null;
@@ -65,6 +88,12 @@ public class PauseMenu : MonoBehaviour
         Show(false);
         continueButton.onClick.AddListener(Resume);
         menuButton.onClick.AddListener(GoToMenu);
+        if (confirmButton != null)
+        {
+            confirmButton.onClick.AddListener(ConfirmGoToMenu);
+            cancelButton.onClick.AddListener(CancelGoToMenu);
+        }
+        ShowConfirm(false);
 
         // El módulo de UI necesita sus acciones (navegar, aceptar, clic) para el teclado, el ratón y el mando.
         InputSystemUIInputModule module = FindFirstObjectByType<InputSystemUIInputModule>();
@@ -109,7 +138,11 @@ public class PauseMenu : MonoBehaviour
             return;
         }
 
-        if (IsPaused)
+        if (IsConfirming)
+        {
+            CancelGoToMenu(); // Esc / Start con el aviso abierto: vuelve a la pausa, no al juego
+        }
+        else if (IsPaused)
         {
             Resume();
         }
@@ -157,6 +190,7 @@ public class PauseMenu : MonoBehaviour
             return;
         }
 
+        ShowConfirm(false);
         IsPaused = false;
         Time.timeScale = 1f;
         AudioListener.pause = false;
@@ -170,8 +204,50 @@ public class PauseMenu : MonoBehaviour
         }
     }
 
+    /// <summary>"Volver al menú": primero avisa de que se pierde el progreso del nivel (si hay aviso).</summary>
     public void GoToMenu()
     {
+        if (confirmGroup == null)
+        {
+            ConfirmGoToMenu();
+            return;
+        }
+
+        ShowConfirm(true);
+        if (EventSystem.current != null)
+        {
+            EventSystem.current.SetSelectedGameObject(cancelButton.gameObject); // lo seguro, seleccionado por defecto
+        }
+    }
+
+    public void CancelGoToMenu()
+    {
+        ShowConfirm(false);
+        if (EventSystem.current != null)
+        {
+            EventSystem.current.SetSelectedGameObject(menuButton.gameObject);
+        }
+    }
+
+    private void ShowConfirm(bool visible)
+    {
+        IsConfirming = visible && confirmGroup != null;
+        if (confirmGroup != null)
+        {
+            confirmGroup.alpha = visible ? 1f : 0f;
+            confirmGroup.interactable = visible;
+            confirmGroup.blocksRaycasts = visible;
+        }
+
+        // Mientras se pregunta, los botones de la pausa no responden.
+        continueButton.interactable = !IsConfirming;
+        menuButton.interactable = !IsConfirming;
+    }
+
+    /// <summary>Sale al menú de inicio de verdad (el progreso del nivel se pierde).</summary>
+    public void ConfirmGoToMenu()
+    {
+        IsConfirming = false;
         IsPaused = false;
         Time.timeScale = 1f;
         AudioListener.pause = false;

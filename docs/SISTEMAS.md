@@ -255,3 +255,35 @@ Guion (en `Editor/FragmentoSceneBuilder.Nivel09Recuerdos.cs`):
 
 - **Demuestra:** máquina de estados secuencial con corrutinas, cámaras virtuales con prioridades (Cinemachine), animación procedural por progreso e input que bloquea el flujo.
 - **Pruebas:** `Nivel09Tests` comprueba los 7 recuerdos, las 2 manos, los 2 cortes, que la cinemática espera sin pulsar y continúa al pulsar Espacio, y la frase de los intentos.
+
+## Arreglos de diciembre 2026: tiempos de voz, mando y NavMesh
+
+- **Cinemáticas anidadas (`GameEvents.CinematicDepth`).** `CinematicEnded` solo se lanza cuando se cierra la última cinemática abierta, y el contador vuelve a 0 al descargar una escena. Así una cámara de evento que termina ya no devuelve el control mientras sigue otra cosa (por ejemplo, el cierre del nivel).
+- **La narración manda (`FragmentManager`).** Cada fragmento abre una cinemática mientras se narra (una frase o una secuencia) y la cierra cuando termina la voz. Avisa con `DialogueSequenceChanged`.
+  - `CameraEventShot` mantiene la toma hasta que acaba la narración.
+  - `HUDController` deja el texto en pantalla lo que dura la voz (`VoiceStarted`, que lanza `VoicePlayer` con la duración del clip).
+  - Resultado: ya no se recoge otro fragmento a mitad de un audio.
+- **Cierre del nivel (`ExitPortal`).** Al restaurarse el núcleo, Kael queda quieto hasta que acaban la onda de luz, la apertura del disco y la narración del último fragmento, lo que dure más.
+  - Solo entonces se activa el trigger y la narradora dice la frase de cierre del nivel (`LevelPresentation.PortalLine`; ya no dice "El portal está abierto").
+  - `LivesManager` espera a que termine la voz de "Aún no quieres irte… vuelve a intentarlo" antes de recargar.
+- **Mando y teclado (`Input/InputDeviceTracker.cs`, `Input/InputPrompts.cs`, `UI/PromptLabel.cs`).**
+  - El tracker detecta el último dispositivo usado; ignora el ruido de un stick suelto o de un ratón que se mueve un píxel.
+  - Los textos llevan fichas como `{luz}`, `{correr}` o `{saltar}`, que se dibujan como iconos (sprites TMP del atlas CC0 de Kenney, creado por `FragmentoSceneBuilder.Iconos.cs`).
+  - `"pantalla||voz"` separa lo que se lee de lo que se dice: las voces no nombran teclas. `VoiceLibrary` busca la voz por la parte hablada.
+- **Panel de controles y barra del Pulso.**
+  - `ControlsPanel` muestra a la izquierda los controles y un consejo propios del nivel (`ControlHintsFor`).
+  - `LightPulseMeter` es la barra segmentada abajo a la izquierda: se vacía al usar el Pulso (`LightPulseCharging`), se rellena apagada y brilla como un neón cuando está lista.
+- **Menús.**
+  - `UISelectionKeeper` nunca deja la UI sin selección: el ratón selecciona al pasar por encima y el mando o las flechas recuperan el último botón. Antes, tras mover el ratón, el mando dejaba de responder.
+  - La pausa pide confirmación antes de volver al menú.
+  - El menú de inicio tiene un selector de niveles con miniaturas: `FragmentoSceneBuilder.Selector.cs` las fotografía y todos los niveles están desbloqueados.
+- **Enemigos de suelo (`Enemies/NavPathFollower.cs`).**
+  - Lobos y Ecos siguen rutas sobre una NavMesh que el constructor hornea en los niveles 5 y 7 (`LevelTheme.BakeNavMesh`).
+  - Así rodean casas, rocas y troncos y entran por las puertas. Sin malla, vuelven a su movimiento antiguo.
+  - Las sombras rojas (`RedSentinel`) resbalan por los sólidos en vez de atravesarlos.
+- **Reflectores (`Searchlight`).**
+  - Para ver a Kael necesitan alcanzar dos de tres puntos de su cuerpo (tobillos, pecho y cabeza), así que agacharse tras un coche funciona.
+  - El cono visible se recorta con cinco rayos contra el entorno.
+- **Nivel 9 (`PanoramaAwakening`).** Al recoger el fragmento de la azotea, las ocho maquetas encienden su base y flotan una tras otra. Se detienen cuando en la caída se apaga la primera luz de la ciudad (`MemoryLightsOff`).
+- **Pueblo.** En el nivel 7 no se puede correr y se camina al 60 % (`PlayerController.levelSpeedMultiplier`).
+

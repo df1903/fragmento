@@ -58,7 +58,7 @@ public class MemoryBeat
     [Header("Tomar la mano")]
     public bool waitForHand;
     [Range(0f, 1f)] public float handAt = 0.5f;
-    public string handPrompt = "Pulsa Espacio para tomar su mano";
+    public string handPrompt = "Pulsa {mano} para tomar su mano";
 
     [Header("De paso")]
     [Tooltip("Posición respecto a Adán: X a los lados, Y extra, Z por delante (hacia donde mira la cámara de caída).")]
@@ -441,7 +441,7 @@ public class FallMemoryCinematic : MonoBehaviour
         {
             if (promptText != null)
             {
-                promptText.text = beat.handPrompt;
+                promptText.text = InputPrompts.Display(beat.handPrompt);
             }
 
             SetAlpha(promptGroup, 1f);

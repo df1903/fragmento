@@ -186,10 +186,10 @@ public static partial class FragmentoSceneBuilder
 
         // --- Peligros: haces que barren (se saltan) y solo dos sombras. Sin torretas. ---
         CreateRockShadow("Sombra del atrio", level, new Vector3(-9f, 0.9f, 2f), new Vector3(9f, 0.9f, 2f), IslandArea(0f, 0f, -2f, 26f, 24f), materials, context.Danger);
-        CreateSweepingBeam(level, "Haz de la terraza sur", new Vector3(0f, 2f, 33f), 8f, 35f, materials, materials.Ruin);
+        CreateSweepingBeam(level, "Haz de la terraza sur", new Vector3(0f, 2f, 33f), 8f, 105f, materials, materials.Ruin);
         CreateRockShadow("Sombra del este", level, new Vector3(27f, 5.9f, 56f), new Vector3(39f, 5.9f, 56f), IslandArea(33f, 5f, 50f, 16f, 28f), materials, context.Danger);
-        CreateSweepingBeam(level, "Haz de la terraza norte", new Vector3(5f, 5f, 78f), 9f, -45f, materials, materials.Ruin);
-        CreateSweepingBeam(level, "Haz de la terraza oeste", new Vector3(-33f, 10f, 58f), 7.5f, 50f, materials, materials.Ruin);
+        CreateSweepingBeam(level, "Haz de la terraza norte", new Vector3(5f, 5f, 78f), 9f, -135f, materials, materials.Ruin);
+        CreateSweepingBeam(level, "Haz de la terraza oeste", new Vector3(-33f, 10f, 58f), 7.5f, 150f, materials, materials.Ruin);
 
         // --- Checkpoints (se registran; la reaparición sigue siendo al inicio) ---
         CreateCheckpoint("Checkpoint sur", new Vector3(0f, 5f, 33f), new Vector3(20f, 8f, 18f), new Vector3(0f, 2.05f, 26f));

@@ -117,6 +117,7 @@ public class VerticalSliceH2Tests : LevelTestBase
         }
         Assert.Greater(timeout, 0f, "La plataforma no llegó al mirador D a tiempo.");
 
+        yield return WaitForControl(0f); // la narración del fragmento deja a Kael quieto hasta que termina
         Press(keyboard.wKey);
         yield return new WaitForSeconds(1.5f);
         Release(keyboard.wKey);

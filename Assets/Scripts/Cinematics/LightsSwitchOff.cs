@@ -41,8 +41,17 @@ public class LightsSwitchOff : MemoryVignette
 
     public override void BeginMemory() => UpdateMemory(0f);
 
+    private bool announced;
+
     public override void UpdateMemory(float progress)
     {
+        // Avisa una vez, al empezar el primer parpadeo: el panorama del nivel 9 deja de animarse (PanoramaAwakening).
+        if (!announced && progress >= firstOff - flickerSpan)
+        {
+            announced = true;
+            GameEvents.RaiseMemoryLightsOff();
+        }
+
         LitCount = 0;
         for (int i = 0; i < lights.Length; i++)
         {

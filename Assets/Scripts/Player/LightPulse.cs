@@ -38,6 +38,9 @@ public class LightPulse : MonoBehaviour
 
     public float Radius => radius;
 
+    /// <summary>Segundos de recarga entre dos Pulsos.</summary>
+    public float Cooldown => cooldown;
+
     /// <summary>True si el Pulso ya se puede volver a lanzar.</summary>
     public bool IsReady => Time.time >= readyAt;
 
@@ -97,6 +100,7 @@ public class LightPulse : MonoBehaviour
         readyAt = Time.time + cooldown;
         ringTimer = 0f;
         GameEvents.RaiseLightPulsed(transform.position + Vector3.up * 0.9f, radius);
+        GameEvents.RaiseLightPulseCharging(cooldown); // la barra del HUD se vacía y se recarga (LightPulseMeter)
         return true;
     }
 

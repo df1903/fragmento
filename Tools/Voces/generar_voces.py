@@ -4,6 +4,8 @@ QUÉ HACE
   y pide a Deepgram el audio de cada frase con la voz de su personaje. Guarda los MP3 en Assets/Audio/Voces con el
   id de la frase como nombre. Solo genera las frases que aún no tienen audio (o cuya voz cambió en VOCES), así
   que repetirlo no gasta créditos.
+  Cada audio nuevo pasa por un "acabado" con ffmpeg: recorta el silencio del principio y del final y normaliza la
+  sonoridad (loudnorm a -16 LUFS), para que todas las voces suenen igual de fuertes (la madre sonaba muy bajito).
   Un personaje puede llevar "coro": se genera una vez y ffmpeg (rubberband) hace varias copias con distinto tono
   SIN cambiar la duración, con desfases de milisegundos, y las mezcla en un único audio (ahora ninguno lo usa).
 
@@ -15,6 +17,7 @@ CÓMO SE USA
   python Tools/Voces/generar_voces.py            genera lo que falta
   python Tools/Voces/generar_voces.py --simular  muestra qué generaría y cuántos caracteres gastaría
   python Tools/Voces/generar_voces.py --rehacer adan_1a2b3c4d5e   vuelve a generar esas frases
+  python Tools/Voces/generar_voces.py --acabar   aplica el acabado a los audios que aún no lo tienen (sin gastar créditos)
   Después: Fragmento > Voces > 2. Construir librería.
 """
 
@@ -33,6 +36,12 @@ import urllib.request
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 GUION = os.path.join(RAIZ, "Tools", "Voces", "guion_voces.json")
 REGISTRO = os.path.join(RAIZ, "Tools", "Voces", "generadas.json")  # qué voz tiene cada audio ya generado
+ACABADAS = os.path.join(RAIZ, "Tools", "Voces", "acabadas.json")  # audios que ya pasaron por el acabado
+
+# Acabado: silencio fuera en los dos extremos (con un respiro de 0.12 s al final) y sonoridad igualada.
+ACABADO = ("silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.05,"
+           "areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.05,areverse,"
+           "loudnorm=I=-16:TP=-1.5:LRA=11,apad=pad_dur=0.12")
 SALIDA = os.path.join(RAIZ, "Assets", "Audio", "Voces")
 
 # Coros: (tono en semitonos, retraso en ms, volumen, posición estéreo -1..1) de cada copia de la voz.
@@ -136,6 +145,49 @@ def pedir(clave, voz, texto, destino):
     return False
 
 
+def sonoridad(ruta):
+    """Sonoridad integrada (LUFS) medida con ebur128; None si no se pudo medir."""
+    salida = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", ruta, "-af", "ebur128", "-f", "null", "-"],
+                            capture_output=True, text=True, encoding="utf-8", errors="replace").stderr
+    valores = re.findall(r"^\s+I:\s+(-?[\d.]+) LUFS", salida, re.M)
+    return float(valores[-1]) if valores else None
+
+
+def acabar(ruta):
+    """Recorta silencios y normaliza la sonoridad de un mp3 (lo reescribe). True si salió bien.
+    En frases muy cortas loudnorm se queda corto: se mide el resultado y se corrige la ganancia que falte."""
+    temporal = ruta + ".tmp.mp3"
+    try:
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", ruta, "-af", ACABADO, "-ar", "44100",
+                        "-codec:a", "libmp3lame", "-q:a", "3", temporal], check=True)
+        os.replace(temporal, ruta)
+        medida = sonoridad(ruta)
+        if medida is not None and abs(medida + 16.0) > 1.0:
+            ganancia = max(-12.0, min(12.0, -16.0 - medida))
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", ruta, "-af",
+                            "volume=%.2fdB,alimiter=limit=0.89" % ganancia, "-ar", "44100",
+                            "-codec:a", "libmp3lame", "-q:a", "3", temporal], check=True)
+            os.replace(temporal, ruta)
+        return True
+    except (subprocess.CalledProcessError, FileNotFoundError) as error:
+        print("  ERROR en el acabado con ffmpeg (%s): %s" % (os.path.basename(ruta), error))
+        if os.path.exists(temporal):
+            os.remove(temporal)
+        return False
+
+
+def leer_acabadas():
+    if os.path.exists(ACABADAS):
+        with open(ACABADAS, encoding="utf-8") as archivo:
+            return set(json.load(archivo))
+    return set()
+
+
+def guardar_acabadas(acabadas):
+    with open(ACABADAS, "w", encoding="utf-8") as archivo:
+        json.dump(sorted(acabadas), archivo, ensure_ascii=False, indent=1)
+
+
 def tareas_de(linea):
     """(archivo, voz) que necesita una frase."""
     voz = VOCES.get(linea["speaker"])
@@ -146,7 +198,18 @@ def main():
     parser = argparse.ArgumentParser(description="Genera las voces del juego con Deepgram.")
     parser.add_argument("--simular", action="store_true", help="no llama a la API; solo cuenta")
     parser.add_argument("--rehacer", nargs="*", default=[], help="ids de frases a regenerar")
+    parser.add_argument("--acabar", action="store_true", help="solo aplica el acabado a los audios que no lo tienen")
     argumentos = parser.parse_args()
+
+    acabadas = leer_acabadas()
+    if argumentos.acabar:
+        pendientes = [f for f in sorted(os.listdir(SALIDA)) if f.endswith(".mp3") and f not in acabadas]
+        for nombre in pendientes:
+            if acabar(os.path.join(SALIDA, nombre)):
+                acabadas.add(nombre)
+        guardar_acabadas(acabadas)
+        print("Acabado aplicado a %d audios." % len(pendientes))
+        return
 
     if not os.path.exists(GUION):
         sys.exit("No existe %s. Primero Fragmento > Voces > 1. Exportar guion." % GUION)
@@ -183,6 +246,9 @@ def main():
                 continue
             if generar(clave, voz, linea["text"], destino):
                 generadas += 1
+                if acabar(destino):
+                    acabadas.add(nombre + ".mp3")
+                    guardar_acabadas(acabadas)
                 registro[nombre] = firma(voz)
                 with open(REGISTRO, "w", encoding="utf-8") as archivo:
                     json.dump(registro, archivo, ensure_ascii=False, indent=1, sort_keys=True)

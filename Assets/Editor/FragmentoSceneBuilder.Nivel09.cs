@@ -88,12 +88,10 @@ public static partial class FragmentoSceneBuilder
             LevelHints = new[]
             {
                 "Conozco esta calle... y conozco este edificio. No sé por qué volví aquí.",
-                "Camina contra las escaleras de mano para subir por la fachada.",
             },
             LevelHintSpeakers = new[]
             {
                 DialogueSpeaker.Adan,
-                DialogueSpeaker.Default,
             },
             FragmentFiles = new[] { "Escalera", "Andamio", "Ala", "Terraza", "Balcon", "Azotea", "Nucleo" },
             FragmentTitles = new[]
@@ -198,7 +196,7 @@ public static partial class FragmentoSceneBuilder
         TextMeshProUGUI hint = CreateText("Volver", panelObject.transform, font, 34f, TextAlignmentOptions.Center);
         SetRect(hint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 90f), new Vector2(1600f, 80f));
         hint.color = new Color(0.38f, 0.33f, 0.28f);
-        hint.text = "Pulsa Espacio para volver al menú";
+        SetPrompt(hint, "Pulsa {continuar} para volver al menú", true);
 
         FinalCredits credits = canvas.AddComponent<FinalCredits>();
         credits.SetAppendAttemptsLine(true); // frase final: "Lo intentaste N veces. Y sigues aquí."
@@ -398,7 +396,7 @@ public static partial class FragmentoSceneBuilder
         CreateMotes("Polvo del vacio", level, new Vector3(0f, 20f, 20f), new Vector3(140f, 60f, 140f), materials.Star, new Color(1.2f, 1f, 1.3f, 0.35f), 300, 20f, 0.08f, 0.02f);
 
         // ================= PANORAMA: LOS OCHO RECUERDOS =================
-        BuildMemoryPanorama(level, city);
+        BuildMemoryPanorama(level, city, materials);
 
         // ================= CAMINO (para las pruebas) =================
         CreateFlatPathMarkers(level, new[]
@@ -416,7 +414,8 @@ public static partial class FragmentoSceneBuilder
 
     // Ocho islas-maqueta en un arco frente a la azotea (de oeste a este, en el orden del viaje de Adán).
     // Son solo decorado: ninguna pieza tiene collider.
-    private static void BuildMemoryPanorama(Transform level, CityMaterials city)
+    // Al recoger el fragmento de la azotea (salto_6) se encienden y flotan en orden (PanoramaAwakening).
+    private static void BuildMemoryPanorama(Transform level, CityMaterials city, Materials materials)
     {
         Transform panorama = new GameObject("Panorama de recuerdos").transform;
         panorama.SetParent(level, false);
@@ -434,6 +433,9 @@ public static partial class FragmentoSceneBuilder
             new Color(1f, 0.3f, 0.2f), new Color(1f, 0.85f, 0.6f), new Color(1f, 0.75f, 0.45f), new Color(1f, 0.8f, 0.6f),
         };
 
+        Transform[] islandRoots = new Transform[names.Length];
+        Renderer[] baseRenderers = new Renderer[names.Length];
+        Light[] glowLights = new Light[names.Length];
         for (int i = 0; i < names.Length; i++)
         {
             float angle = Mathf.Lerp(-62f, 62f, i / 7f) * Mathf.Deg2Rad;
@@ -445,15 +447,19 @@ public static partial class FragmentoSceneBuilder
             island.SetParent(panorama, false);
             island.position = center;
 
-            CreateVisualPart("Isla", island, PrimitiveType.Cylinder, new Vector3(0f, -0.5f, 0f), new Vector3(28f, 0.5f, 28f), Vector3.zero, turf);
+            // Base con material propio y emisión a negro: PanoramaAwakening la enciende con el color de la isla.
+            Material islandBase = GetOrCreateMaterial("SaltoMaquetaBase" + (i + 1), new Color(0.5f, 0.47f, 0.55f), Color.black, 0f, 0.2f);
+            GameObject baseObject = CreateVisualPart("Isla", island, PrimitiveType.Cylinder, new Vector3(0f, -0.5f, 0f), new Vector3(28f, 0.5f, 28f), Vector3.zero, islandBase);
+            islandRoots[i] = island;
+            baseRenderers[i] = baseObject.GetComponent<Renderer>();
             CreateVisualPart("Raiz", island, PrimitiveType.Sphere, new Vector3(0f, -6f, 0f), new Vector3(26f, 11f, 26f), Vector3.zero, rock);
             CreateVisualPart("Raiz baja", island, PrimitiveType.Sphere, new Vector3(1.5f, -12f, -1f), new Vector3(12f, 9f, 12f), Vector3.zero, rock);
 
             switch (i)
             {
                 case 0: BuildMaquetaSantuario(island); break;
-                case 1: BuildMaquetaCavernas(island, rock); break;
-                case 2: BuildMaquetaObservatorio(island); break;
+                case 1: BuildMaquetaCavernas(island, rock, materials); break;
+                case 2: BuildMaquetaObservatorio(island, materials); break;
                 case 3: BuildMaquetaGranja(island); break;
                 case 4: BuildMaquetaBosque(island); break;
                 case 5: BuildMaquetaCiudad(island, city); break;
@@ -463,11 +469,26 @@ public static partial class FragmentoSceneBuilder
 
             CreateZoneLight(island, center + Vector3.up * 10f, glows[i], 34f, 2.5f);
 
+            // Luz bajo la isla (apagada): ilumina la roca desde abajo cuando la isla despierta.
+            GameObject glowObject = new GameObject("Luz de despertar");
+            glowObject.transform.SetParent(island, false);
+            glowObject.transform.localPosition = new Vector3(0f, -4f, 0f);
+            Light glow = glowObject.AddComponent<Light>();
+            glow.type = LightType.Point;
+            glow.color = glows[i];
+            glow.range = 30f;
+            glow.intensity = 0f;
+            glow.shadows = LightShadows.None;
+            glow.enabled = false;
+            glowLights[i] = glow;
+
             // La maqueta mira hacia la azotea.
             Vector3 toViewer = SaltoViewpoint - center;
             toViewer.y = 0f;
             island.rotation = Quaternion.LookRotation(toViewer.normalized, Vector3.up);
         }
+
+        panorama.gameObject.AddComponent<PanoramaAwakening>().Setup(islandRoots, baseRenderers, glowLights, glows);
     }
 
     // 1. Santuario: anillo de pilares, un núcleo de luz y un arco de entrada.
@@ -488,9 +509,26 @@ public static partial class FragmentoSceneBuilder
         CreateVisualPart("Dintel", island, PrimitiveType.Cube, new Vector3(0f, 6.4f, 11f), new Vector3(6f, 0.8f, 1f), Vector3.zero, stone);
     }
 
-    // 2. Cavernas: bóveda de roca y picos de cristal.
-    private static void BuildMaquetaCavernas(Transform island, Material rock)
+    // 2. Cavernas: bóveda de roca, picos de cristal y las torretas de cristal que disparaban (con sus proyectiles).
+    private static void BuildMaquetaCavernas(Transform island, Material rock, Materials materials)
     {
+        Material turretCrystal = GetOrCreateMaterial("SaltoMaquetaTorreta", new Color(0.6f, 0.05f, 0.2f), new Color(1f, 0.1f, 0.3f), 2.5f, 0.7f);
+        Material shot = GetOrCreateMaterial("SaltoMaquetaProyectil", new Color(1f, 0.3f, 0.4f), new Color(1f, 0.15f, 0.3f), 4f, 0.5f);
+        Vector3[] turrets = { new Vector3(6f, 0f, 5f), new Vector3(-7f, 0f, 7f), new Vector3(9f, 0f, -6f) };
+        Vector3[] aims = { new Vector3(-1f, 0f, 0.4f), new Vector3(1f, 0f, -0.3f), new Vector3(-0.6f, 0f, 1f) };
+        for (int t = 0; t < turrets.Length; t++)
+        {
+            Vector3 foot = turrets[t];
+            CreateVisualPart("Torreta base", island, PrimitiveType.Cylinder, foot + new Vector3(0f, 0.9f, 0f), new Vector3(2.2f, 0.9f, 2.2f), Vector3.zero, rock);
+            CreateVisualPart("Torreta cristal", island, PrimitiveType.Cube, foot + new Vector3(0f, 2.8f, 0f), new Vector3(1.3f, 2.4f, 1.3f), new Vector3(0f, 45f, 0f), turretCrystal);
+            CreateVisualPart("Torreta punta", island, PrimitiveType.Sphere, foot + new Vector3(0f, 4.3f, 0f), Vector3.one * 1.1f, Vector3.zero, shot);
+            Vector3 aim = aims[t].normalized;
+            for (int b = 1; b <= 3; b++)
+            {
+                CreateVisualPart("Proyectil", island, PrimitiveType.Sphere, foot + new Vector3(0f, 4.3f, 0f) + aim * (b * 2.4f), Vector3.one * (0.75f - b * 0.12f), Vector3.zero, shot);
+            }
+        }
+
         Material crystal = GetOrCreateMaterial("SaltoMaquetaCristal", new Color(0.3f, 0.8f, 1f), new Color(0.3f, 0.8f, 1f), 2.4f, 0.85f);
         CreateVisualPart("Boveda", island, PrimitiveType.Sphere, new Vector3(-4f, 2f, -3f), new Vector3(14f, 10f, 12f), Vector3.zero, rock);
         CreateVisualPart("Boca", island, PrimitiveType.Sphere, new Vector3(-2f, 1.5f, 2f), new Vector3(6f, 5f, 3f), Vector3.zero, GetOrCreateMaterial("SaltoMaquetaSombra", new Color(0.03f, 0.03f, 0.05f), null, 0f, 0f));
@@ -503,8 +541,28 @@ public static partial class FragmentoSceneBuilder
     }
 
     // 3. Observatorio: torre cilíndrica con cúpula y arcos.
-    private static void BuildMaquetaObservatorio(Transform island)
+    // Con el haz rojo que barría el suelo (girando) y la columna de levitación del nivel 3.
+    private static void BuildMaquetaObservatorio(Transform island, Materials materials)
     {
+        Material beamRed = GetOrCreateMaterial("SaltoMaquetaHaz", new Color(1f, 0.15f, 0.1f), new Color(1f, 0.1f, 0.05f), 3.5f, 0.5f);
+        Material pillar = GetOrCreateMaterial("SaltoMaquetaPilarHaz", new Color(0.4f, 0.4f, 0.5f), null, 0f, 0.3f);
+        Material lift = GetOrCreateTransparentMaterial("SaltoMaquetaLevitacion", "Universal Render Pipeline/Lit", new Color(0.55f, 0.7f, 1f, 0.22f), new Color(0.5f, 0.65f, 1f), 1.6f, true);
+
+        Vector3 beamCenter = new Vector3(-8f, 0f, -7f);
+        CreateVisualPart("Pilar del haz", island, PrimitiveType.Cylinder, beamCenter + new Vector3(0f, 0.9f, 0f), new Vector3(1.2f, 0.9f, 1.2f), Vector3.zero, pillar);
+        Transform beamPivot = CreatePivot("Haz giratorio", island, beamCenter + new Vector3(0f, 0.5f, 0f));
+        CreateVisualPart("Haz", beamPivot, PrimitiveType.Cube, new Vector3(0f, 0f, 3.2f), new Vector3(0.35f, 0.35f, 6.4f), Vector3.zero, beamRed);
+        Spinner beamSpin = beamPivot.gameObject.AddComponent<Spinner>();
+        SerializedObject spin = new SerializedObject(beamSpin);
+        Property(spin, "axis").vector3Value = Vector3.up;
+        Property(spin, "degreesPerSecond").floatValue = 60f;
+        spin.ApplyModifiedPropertiesWithoutUndo();
+
+        Vector3 liftCenter = new Vector3(8f, 0f, -6f);
+        CreateVisualPart("Columna de levitacion", island, PrimitiveType.Cylinder, liftCenter + new Vector3(0f, 6f, 0f), new Vector3(4f, 6f, 4f), Vector3.zero, lift);
+        CreateVisualPart("Plataforma flotante", island, PrimitiveType.Cylinder, liftCenter + new Vector3(0f, 8f, 0f), new Vector3(2.4f, 0.2f, 2.4f), Vector3.zero, pillar);
+        CreateMotes("Motas de levitacion", island, island.position + liftCenter + new Vector3(0f, 6f, 0f), new Vector3(3.5f, 11f, 3.5f), materials.Star, new Color(1f, 1.2f, 1.8f, 0.7f), 60, 12f, 0.25f, 1.2f);
+
         Material wall = GetOrCreateMaterial("SaltoMaquetaMuro", new Color(0.7f, 0.68f, 0.75f), null, 0f, 0.25f);
         Material dome = GetOrCreateMaterial("SaltoMaquetaCupula", new Color(0.75f, 0.78f, 0.9f), new Color(0.4f, 0.5f, 0.9f), 0.7f, 0.6f);
         CreateVisualPart("Torre", island, PrimitiveType.Cylinder, new Vector3(0f, 4f, 0f), new Vector3(9f, 4f, 9f), Vector3.zero, wall);

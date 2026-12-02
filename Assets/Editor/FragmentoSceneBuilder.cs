@@ -131,6 +131,8 @@ public static partial class FragmentoSceneBuilder
     public static void BuildAllLevelsFromCommandLine()
     {
         BuildMainMenu();
+        BuildIntroNivel01();
+        BuildIntroNivel05();
         BuildScene();
         BuildNivel2();
         BuildNivel3();
@@ -144,6 +146,10 @@ public static partial class FragmentoSceneBuilder
         {
             BuildVoiceLibrary(); // las voces de Assets/Audio/Voces (ver FragmentoSceneBuilder.Voces.cs)
         }
+
+        // Al final: fotos de cada nivel y el menú otra vez, para que el selector de niveles las muestre.
+        CaptureLevelThumbnails();
+        BuildMainMenu();
     }
 
     /// <summary>Punto de entrada para regenerar por consola los niveles 5, 6 y 7 reordenados.</summary>
@@ -408,7 +414,7 @@ public static partial class FragmentoSceneBuilder
     // appearance: forma de materialización (Esfera, EsferaAnillos, Torso, HumanoideJardin, HumanoideTunica). Ver KaelBodyHeight.
     private static GameObject CreateKaelPrefab(Materials materials, string prefabName = "Kael", bool withRings = false, PlayerAppearance appearance = PlayerAppearance.Esfera)
     {
-        Material bodyMaterial = materials.Kael;
+        Material bodyMaterial = KaelBodyMaterial();
         float bodyHeight = KaelBodyHeight(appearance);
         GameObject root = new GameObject("Kael");
         root.tag = "Player";
@@ -447,7 +453,7 @@ public static partial class FragmentoSceneBuilder
         halo.transform.SetParent(visual.transform, false);
         halo.transform.localPosition = new Vector3(0f, bodyHeight / 2f, 0f);
         halo.transform.localScale = new Vector3(1.25f, Mathf.Max(1.25f, bodyHeight * 1.2f), 1.25f);
-        halo.GetComponent<Renderer>().sharedMaterial = materials.Halo;
+        halo.GetComponent<Renderer>().sharedMaterial = KaelHaloMaterial();
         Object.DestroyImmediate(halo.GetComponent<Collider>());
 
         if (withRings || appearance == PlayerAppearance.EsferaAnillos)
@@ -487,12 +493,13 @@ public static partial class FragmentoSceneBuilder
 
         GameObject lightObject = new GameObject("Luz");
         lightObject.transform.SetParent(root.transform, false);
-        lightObject.transform.localPosition = new Vector3(0f, bodyHeight * 0.7f, 0f);
+        // Encima de la cabeza (no dentro del cuerpo): así modela la silueta con luz y sombra en vez de taparla.
+        lightObject.transform.localPosition = new Vector3(0f, bodyHeight + 0.6f, 0f);
         Light light = lightObject.AddComponent<Light>();
         light.type = LightType.Point;
         light.color = new Color(0.4f, 0.95f, 1f);
         light.range = 9f;
-        light.intensity = 5f;
+        light.intensity = 2.5f; // ilumina el entorno sin lavar la silueta de Kael
         light.shadows = LightShadows.None;
 
         GameObject cameraTarget = new GameObject("CameraTarget");
@@ -908,6 +915,17 @@ public static partial class FragmentoSceneBuilder
 
     private static void PlaceFragment(GameObject prefab, string name, Vector3 position, FragmentData data)
     {
+        // Al abrir una escena nueva Unity puede descargar el asset (queda un "null falso"): se recarga por su id.
+        if (data == null && !ReferenceEquals(data, null))
+        {
+            int id = data.GetInstanceID();
+            data = EditorUtility.InstanceIDToObject(id) as FragmentData;
+            if (data == null)
+            {
+                data = AssetDatabase.LoadAssetAtPath<FragmentData>(AssetDatabase.GetAssetPath(id));
+            }
+        }
+
         if (data == null)
         {
             throw new System.Exception("Fragmento: FragmentData es null al colocar '" + name + "'.");
@@ -1539,6 +1557,7 @@ public static partial class FragmentoSceneBuilder
     // nextScene: ruta de la escena a la que lleva el portal (vacío = ninguna). totalFragments: solo para el texto inicial.
     private static void CreateHud(string nextScene, int totalFragments, bool useTypewriterBlip = false, string endTitle = "", string endSubtitle = "")
     {
+        EnsureButtonIcons(); // los mensajes pueden llevar iconos de botón (InputPrompts)
         TMP_FontAsset font = TMP_Settings.defaultFontAsset;
         if (font == null)
         {
@@ -1646,10 +1665,10 @@ public static partial class FragmentoSceneBuilder
         serialized.ApplyModifiedPropertiesWithoutUndo();
     }
 
-    // Tres corazones (círculos de Unity) arriba a la derecha.
+    // Tres corazones arriba a la derecha (sprite blanco Assets/UI/Corazon.png, teñido por LivesDisplay).
     private static void CreateLivesDisplay(Transform canvas)
     {
-        Sprite circle = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
+        Sprite circle = LoadUiSprite("Assets/UI/Corazon.png") ?? AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
         GameObject row = new GameObject("Vidas", typeof(RectTransform));
         row.transform.SetParent(canvas, false);
         SetRect(row.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-48f, -40f), new Vector2(220f, 60f));
@@ -1662,6 +1681,7 @@ public static partial class FragmentoSceneBuilder
             SetRect(heartObject.GetComponent<RectTransform>(), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-i * 72f, 0f), new Vector2(56f, 56f));
             Image image = heartObject.GetComponent<Image>();
             image.sprite = circle;
+            image.preserveAspect = true;
             image.color = new Color(1f, 0.15f, 0.2f);
             image.raycastTarget = false;
             hearts[i] = image;

@@ -83,9 +83,13 @@ public class VoiceLibrary : ScriptableObject
         return lookup.TryGetValue(Normalize(text), out entry);
     }
 
-    /// <summary>Forma común de un texto para compararlo (también la usa el constructor al exportar el guion).</summary>
+    /// <summary>
+    /// Forma común de un texto para compararlo (también la usa el constructor al exportar el guion). Se queda con
+    /// lo que se DICE (InputPrompts.Spoken): sin fichas de botón y, si hay "pantalla||voz", solo la parte hablada.
+    /// </summary>
     public static string Normalize(string text)
     {
+        text = InputPrompts.Spoken(text);
         return string.Join(" ", text.Split((char[])null, StringSplitOptions.RemoveEmptyEntries));
     }
 }

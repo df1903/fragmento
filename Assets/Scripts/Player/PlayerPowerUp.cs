@@ -77,7 +77,7 @@ public class PlayerPowerUp : MonoBehaviour
             return;
         }
 
-        GameEvents.RaiseMessageRequested("Aún no quieres irte");
+        GameEvents.RaiseMessageRequested("Aún no quieres irte.");
     }
 
     private void ApplyBonuses()

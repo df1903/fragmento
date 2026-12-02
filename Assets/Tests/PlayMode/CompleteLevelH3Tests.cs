@@ -189,7 +189,7 @@ public class CompleteLevelH3Tests : LevelTestBase
     }
 
     [UnityTest]
-    public IEnumerator Cruzar_el_portal_mientras_se_abre_tambien_termina_el_nivel()
+    public IEnumerator El_portal_no_se_cruza_hasta_acabar_la_animacion_y_la_narracion()
     {
         yield return LoadLevel();
         for (int id = 1; id <= 6; id++)
@@ -211,18 +211,31 @@ public class CompleteLevelH3Tests : LevelTestBase
             yield return null;
         }
         Assert.IsTrue(portal.IsOpen, "El portal debe abrirse con el fragmento 7.");
+        Assert.IsTrue(player.IsInputLocked, "Mientras se abre el portal y se narra el final, Kael no se mueve.");
 
-        // Kael lo atraviesa enseguida, con el disco aún creciendo (1.5 s), y sale por detrás.
+        // Aunque Kael llegara al disco mientras crece, todavía no cuenta: primero la historia.
         Teleport(new Vector3(2f, 12.55f, 185.5f));
         for (int i = 0; i < 4; i++)
         {
             yield return new WaitForFixedUpdate();
         }
+        Assert.IsFalse(completed, "El portal no se cruza antes de acabar la animación y la narración.");
         Teleport(new Vector3(2f, 12.55f, 181f));
-        yield return new WaitForSeconds(0.2f);
-        GameEvents.LevelCompleted -= onCompleted;
 
-        Assert.IsTrue(completed, "Cruzar el portal mientras se abre debe completar el nivel (antes había que volver a cruzarlo).");
+        timeout = 45f;
+        while (!portal.IsPassable && timeout > 0f)
+        {
+            timeout -= Time.deltaTime;
+            yield return null;
+        }
+        Assert.IsTrue(portal.IsPassable, "Al terminar todo, el portal se puede cruzar.");
+        yield return WaitForControl(0f);
+        Assert.IsFalse(string.IsNullOrEmpty(portal.ClosingMessage), "Cada nivel tiene su frase de cierre.");
+
+        Teleport(new Vector3(2f, 12.55f, 185.5f));
+        yield return new WaitForSeconds(0.3f);
+        GameEvents.LevelCompleted -= onCompleted;
+        Assert.IsTrue(completed, "Cruzar el portal ya abierto termina el nivel.");
     }
 
     [UnityTest]

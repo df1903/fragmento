@@ -192,6 +192,16 @@ public abstract class NivelesRealesTestsBase : LevelTestBase
         Press(keyboard.leftShiftKey);
         yield return new WaitForSeconds(1f);
         float running = player.HorizontalSpeed;
+        if (!player.CanSprint)
+        {
+            // El pueblo: Adán va cansado, no corre aunque se pulse Shift.
+            Release(keyboard.leftShiftKey);
+            Release(keyboard.wKey);
+            Assert.IsFalse(player.IsSprinting, "En este nivel no se puede correr.");
+            Assert.AreEqual(walking, running, 0.3f, "Shift no cambia la velocidad.");
+            yield break;
+        }
+
         Assert.IsTrue(player.IsSprinting);
         Release(keyboard.leftShiftKey);
         Release(keyboard.wKey);
@@ -664,10 +674,10 @@ public class Nivel06Tests : NivelesRealesTestsBase
         yield return LoadLevel();
         MovingPlatformActivate lift = FindByName<MovingPlatformActivate>("Montacargas de obra");
         float bottom = lift.transform.position.y;
-        yield return CollectAndWait(3, 0f);
+        CollectFragment(3); // se mide desde ya: la narración deja a Kael quieto unos segundos mientras sube
 
         float highest = bottom;
-        for (float t = 0f; t < 5f; t += Time.deltaTime)
+        for (float t = 0f; t < 12f; t += Time.deltaTime)
         {
             highest = Mathf.Max(highest, lift.transform.position.y);
             yield return null;
@@ -1353,7 +1363,7 @@ public class Nivel09Tests : NivelesRealesTestsBase
         Assert.IsNotNull(Object.FindFirstObjectByType<FinalCredits>());
         LevelHint hint = Object.FindFirstObjectByType<LevelHint>();
         Assert.IsNotNull(hint);
-        Assert.AreEqual(2, hint.HintCount, "Nivel 9 debe tener exactamente 2 pistas iniciales.");
+        Assert.AreEqual(1, hint.HintCount, "Nivel 9 tiene una sola pista inicial (la de las escaleras se quitó: aún no existen).");
 
         Fragment f3 = FindFragment(3);
         Assert.IsTrue(f3.Data.HasSequence && f3.Data.SequenceLines.Length == 2, "F3 debe tener secuencia de 2 líneas.");

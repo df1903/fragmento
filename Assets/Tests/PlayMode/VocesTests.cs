@@ -8,7 +8,7 @@ using UnityEngine.TestTools;
 /// QUÉ HACE
 ///   Pruebas de las voces: cada nivel tiene su reproductor con la librería, los textos que salen en pantalla
 ///   tienen voz y suenan al publicarse, otro personaje espera su turno sin cortar al que habla, y los hermanos y
-///   "Aún no quieres irte" (antes coros) son una sola voz.
+///   "Aún no quieres irte." (antes coros) son una sola voz.
 ///
 /// POR QUÉ EXISTE
 ///   La voz se busca por el texto exacto: si alguien cambia una frase en el constructor y no regenera las voces,
@@ -35,8 +35,12 @@ public class VocesTests : LevelTestBase
         {
             texts.Add(fragment.Data.Message);
         }
-        texts.Add("Aún no quieres irte");
-        texts.Add("El portal está abierto.");
+        texts.Add("Aún no quieres irte.");
+        ExitPortal portal = Object.FindFirstObjectByType<ExitPortal>();
+        if (portal != null && !string.IsNullOrEmpty(portal.ClosingMessage))
+        {
+            texts.Add(portal.ClosingMessage); // la frase de cierre del portal de este nivel
+        }
 
         foreach (string text in texts)
         {
@@ -77,8 +81,8 @@ public class VocesTests : LevelTestBase
         yield return LoadLevel();
         VoiceLibrary library = Object.FindFirstObjectByType<VoicePlayer>().Library;
 
-        // Los hermanos y "Aún no quieres irte…" (la conciencia) ya no son coros: un solo audio a tono normal.
-        foreach (string text in new[] { "¡Adán! ¡Ven a jugar al río!", "Aún no quieres irte…", "Aún no quieres irte" })
+        // Los hermanos, la familia ("Sabemos que aún no quieres irte.") y la conciencia: un solo audio a tono normal.
+        foreach (string text in new[] { "¡Adán! ¡Ven a jugar al río!", "Sabemos que aún no quieres irte.", "Aún no quieres irte." })
         {
             Assert.IsTrue(library.TryGet(text, out VoiceEntry entry), "Sin voz: " + text);
             Assert.AreEqual(1, entry.layers.Length, "Un solo audio: " + text);

@@ -47,6 +47,7 @@ public class LivesManager : MonoBehaviour
     private void OnDisable()
     {
         GameEvents.PlayerDied -= OnPlayerDied;
+        GameEvents.VoiceStarted -= OnVoiceStarted;
     }
 
     // Start corre después de todos los OnEnable: el HUD ya está suscrito y muestra los corazones llenos.
@@ -72,11 +73,26 @@ public class LivesManager : MonoBehaviour
         }
     }
 
+    // La pantalla negra dura lo que dure su voz (+ un respiro): antes se recargaba a los 1.8 s y la frase
+    // (2.9 s) se cortaba a la mitad. Sin voz (nivel 1) se usa restartDelay.
+    private float restartVoiceSeconds;
+
+    private void OnVoiceStarted(float seconds)
+    {
+        if (restarting)
+        {
+            restartVoiceSeconds = Mathf.Max(restartVoiceSeconds, seconds);
+        }
+    }
+
     private IEnumerator RestartLevel()
     {
+        GameEvents.VoiceStarted += OnVoiceStarted;
         GameEvents.RaiseCinematicStarted();
         GameEvents.RaiseLevelRestarting("Aún no quieres irte… vuelve a intentarlo", fadeOutSeconds);
-        yield return new WaitForSeconds(fadeOutSeconds + restartDelay);
+        float wait = Mathf.Max(fadeOutSeconds + restartDelay, restartVoiceSeconds + 0.8f);
+        yield return new WaitForSeconds(wait);
+        GameEvents.VoiceStarted -= OnVoiceStarted;
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 }

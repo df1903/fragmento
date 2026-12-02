@@ -30,8 +30,8 @@ public static partial class FragmentoSceneBuilder
     private static readonly Vector3 CorteEstrellasPosition = new Vector3(-3000f, 0f, 0f);
     private static readonly Vector3 CorteHermanosPosition = new Vector3(3000f, 0f, 3000f);
 
-    private const string HandPromptMadre = "Pulsa Espacio para abrazarla";
-    private const string HandPromptHermanos = "Pulsa Espacio para soltar la leña";
+    private const string HandPromptMadre = "Pulsa {mano} para abrazarla";
+    private const string HandPromptHermanos = "Pulsa {mano} para soltar la leña";
 
     // Materiales de luz de los recuerdos (se crean en BuildFallMemories).
     private static Material memoryWarm, memoryChild, memoryHand, memoryAdan, labelPlate;
@@ -155,7 +155,7 @@ public static partial class FragmentoSceneBuilder
                 riseTo = 4f,
                 lines = new[]
                 {
-                    new MemoryLine(1.2f, "Aún no quieres irte…", MemoryVoice.Recuerdo, 4f),
+                    new MemoryLine(1.2f, "Sabemos que aún no quieres irte.", MemoryVoice.Recuerdo, 4f), // la familia, con la voz de la madre
                     new MemoryLine(6f, "Una voz tranquila permanece contigo: todavía quieres volver a abrir los ojos.", MemoryVoice.Conciencia),
                 },
             },
@@ -563,7 +563,7 @@ public static partial class FragmentoSceneBuilder
         TextMeshProUGUI prompt = CreateText("Texto", promptObject.transform, font, 40f, TextAlignmentOptions.Center);
         SetRect(prompt.rectTransform, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
         prompt.color = Color.white;
-        prompt.text = HandPromptMadre;
+        prompt.text = InputPrompts.Display(HandPromptMadre, false);
         prompt.gameObject.AddComponent<SubtitleBackdrop>();
 
         // Durante la cinemática se ocultan los contadores y las vidas: solo quedan Adán y sus recuerdos.

@@ -227,6 +227,7 @@ public static partial class FragmentoSceneBuilder
             Spawn = ForestPoint(0f, -18f, 0.05f),
             Zones = new ZoneInfo[0],
             RespawnAtCheckpoint = true,
+            BakeNavMesh = true,
             CreateKael = m => CreateHumanKaelPrefab(m, forestReal, "Kael_Nivel5", PlayerAppearance.Bosque),
             TuneVolume = profile => TuneRealVolume(profile, 16f, -4f, 0.4f, 55f),
             BuildLayout = BuildBosqueLayout,
@@ -246,8 +247,8 @@ public static partial class FragmentoSceneBuilder
 
         new GameObject("Pistas del nivel").AddComponent<LevelHint>().Setup(
             "Hay sombras que persiguen porque nunca aprendimos a encararlas.",
-            "Mantén Shift para correr. Los lobos te oyen si corres.",
-            "Pulsa F para lanzar un Pulso de luz: enciende faros y aturde a los lobos.",
+            "Mantén {correr} para correr. Los lobos te oyen si corres.||Puedes correr, pero los lobos te oyen si corres.",
+            "Pulsa {luz} para lanzar un Pulso de luz: enciende faros y aturde a los lobos.||Lanza un Pulso de luz: enciende faros y aturde a los lobos.",
             "La hierba alta te esconde si caminas. Un faro encendido es refugio y punto de regreso.");
 
         // ================= TERRENO =================

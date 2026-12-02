@@ -47,6 +47,7 @@ public static partial class FragmentoSceneBuilder
         public Color AmbientFloor = Color.black;
         public float MoonIntensity;
         public Color MoonColor = new Color(0.72f, 0.8f, 1f); // fría por defecto; cálida en la casa (relleno de interior)
+        public string PortalLine = ""; // lo que dice la narradora cuando ya se puede cruzar el portal (ExitPortal)
     }
 
     // La tabla: un tema por nivel, a partir de su atmósfera (NARRATIVA_NIVELES.md).
@@ -61,6 +62,7 @@ public static partial class FragmentoSceneBuilder
                     Overlay = new Color(0.01f, 0.015f, 0.05f, 0.86f), Panel = new Color(0.02f, 0.04f, 0.09f, 0.92f),
                     Accent = new Color(0.35f, 0.95f, 1f), Text = new Color(0.85f, 0.97f, 1f),
                     Ambience = AmbienceMode.Neon, AmbienceTint = new Color(0.4f, 0.95f, 1f, 0.8f), AmbienceCount = 40, Neon = true,
+                    PortalLine = "La luz te reconoce. Ya puedes seguir.",
                     Music = "Nivel01_CalmAmbient1.mp3", MusicVolume = 0.45f,
                     AmbientFloor = new Color(0.34f, 0.37f, 0.5f), MoonIntensity = 0.75f,
                 };
@@ -71,6 +73,7 @@ public static partial class FragmentoSceneBuilder
                     Overlay = new Color(0.01f, 0.04f, 0.05f, 0.86f), Panel = new Color(0.02f, 0.07f, 0.08f, 0.92f),
                     Accent = new Color(0.3f, 0.85f, 0.85f), Text = new Color(0.82f, 0.96f, 0.95f),
                     Ambience = AmbienceMode.Motas, AmbienceTint = new Color(0.5f, 1f, 0.95f, 0.7f), AmbienceCount = 45,
+                    PortalLine = "El eco se apaga. Sigue la luz.",
                     Music = "Nivel02_CathedralInTheForest.ogg", MusicVolume = 0.55f,
                     AmbientFloor = new Color(0.36f, 0.41f, 0.46f), MoonIntensity = 0.85f,
                 };
@@ -81,6 +84,7 @@ public static partial class FragmentoSceneBuilder
                     Overlay = new Color(0.01f, 0.01f, 0.04f, 0.88f), Panel = new Color(0.03f, 0.03f, 0.09f, 0.92f),
                     Accent = new Color(0.75f, 0.8f, 1f), Text = new Color(0.9f, 0.92f, 1f),
                     Ambience = AmbienceMode.Estrellas, AmbienceTint = new Color(0.9f, 0.92f, 1f, 0.9f), AmbienceCount = 90,
+                    PortalLine = "Las estrellas te abren paso. Adelante.",
                     Music = "Nivel03_YoiyamiCoreTheme.mp3", MusicVolume = 0.5f,
                     AmbientFloor = new Color(0.37f, 0.4f, 0.54f), MoonIntensity = 0.9f,
                 };
@@ -91,6 +95,7 @@ public static partial class FragmentoSceneBuilder
                     Overlay = new Color(0.04f, 0.05f, 0.02f, 0.82f), Panel = new Color(0.09f, 0.1f, 0.05f, 0.92f),
                     Accent = new Color(0.95f, 0.82f, 0.45f), Text = new Color(0.98f, 0.95f, 0.85f),
                     Ambience = AmbienceMode.Luciernagas, AmbienceTint = new Color(1f, 0.9f, 0.5f, 0.9f), AmbienceCount = 35,
+                    PortalLine = "Las raíces ya no te retienen. Continúa.",
                     Music = "Nivel04_CalmTrackLoop.ogg", MusicVolume = 0.5f,
                     AmbientFloor = new Color(0.22f, 0.22f, 0.2f), MoonIntensity = 0f,
                 };
@@ -101,6 +106,7 @@ public static partial class FragmentoSceneBuilder
                     Overlay = new Color(0.01f, 0.03f, 0.015f, 0.88f), Panel = new Color(0.03f, 0.05f, 0.035f, 0.94f),
                     Accent = new Color(0.9f, 0.28f, 0.22f), Text = new Color(0.85f, 0.9f, 0.85f),
                     Ambience = AmbienceMode.Luciernagas, AmbienceTint = new Color(0.75f, 1f, 0.45f, 0.8f), AmbienceCount = 30,
+                    PortalLine = "El bosque te deja pasar.",
                     Music = "Nivel05_DarkForestTheme.mp3", MusicVolume = 0.5f,
                     AmbientFloor = new Color(0.58f, 0.6f, 0.68f), MoonIntensity = 1.6f,
                 };
@@ -111,6 +117,7 @@ public static partial class FragmentoSceneBuilder
                     Overlay = new Color(0.03f, 0.03f, 0.035f, 0.9f), Panel = new Color(0.07f, 0.07f, 0.08f, 0.95f),
                     Accent = new Color(1f, 0.78f, 0.35f), Text = new Color(0.92f, 0.9f, 0.86f),
                     Ambience = AmbienceMode.Barrido, AmbienceTint = new Color(1f, 0.9f, 0.6f, 0.6f), AmbienceCount = 1,
+                    PortalLine = "Las luces ya no te buscan. Adelante.",
                     Music = "Nivel06_Insistent.ogg", MusicVolume = 0.45f,
                     AmbientFloor = new Color(0.58f, 0.59f, 0.7f), MoonIntensity = 1.6f,
                 };
@@ -121,6 +128,7 @@ public static partial class FragmentoSceneBuilder
                     Overlay = new Color(0.05f, 0.06f, 0.08f, 0.9f), Panel = new Color(0.08f, 0.09f, 0.11f, 0.95f),
                     Accent = new Color(0.62f, 0.68f, 0.76f), Text = new Color(0.8f, 0.83f, 0.88f),
                     Ambience = AmbienceMode.Lluvia, AmbienceTint = new Color(0.7f, 0.78f, 0.9f, 0.45f), AmbienceCount = 90,
+                    PortalLine = "La lluvia amaina. Ya puedes seguir tu camino.",
                     Music = "Nivel07_LonelyVillageLluvia.ogg", MusicVolume = 0.55f,
                     AmbientFloor = new Color(0.58f, 0.6f, 0.68f), MoonIntensity = 1.6f,
                 };
@@ -131,6 +139,7 @@ public static partial class FragmentoSceneBuilder
                     Overlay = new Color(0.18f, 0.1f, 0.12f, 0.8f), Panel = new Color(0.3f, 0.17f, 0.2f, 0.92f),
                     Accent = new Color(1f, 0.8f, 0.55f), Text = new Color(1f, 0.95f, 0.9f),
                     Ambience = AmbienceMode.Motas, AmbienceTint = new Color(1f, 0.9f, 0.7f, 0.8f), AmbienceCount = 40,
+                    PortalLine = "La casa te deja ir. Ya puedes continuar.",
                     Music = "Nivel08_ForgetMeNotLoop.ogg", MusicVolume = 0.5f,
                     AmbientFloor = new Color(0.46f, 0.42f, 0.38f), MoonIntensity = 0.9f, MoonColor = new Color(1f, 0.9f, 0.76f),
                 };
@@ -162,12 +171,25 @@ public static partial class FragmentoSceneBuilder
         }
 
         CreateEventSystem();
+        // Debajo de la tarjeta de inicio y de la pausa (se dibujan en orden de creación).
+        CreateControlsPanel(canvas.transform, ControlHintsFor(presentation.LevelNumber), presentation.Accent);
+        if (Object.FindFirstObjectByType<LightPulse>() != null)
+        {
+            CreateLightPulseMeter(canvas.transform);
+        }
         CreateLevelIntroCard(canvas, presentation);
         CreatePauseMenu(canvas, presentation);
         CreateMusicPlayer(presentation.Music, presentation.MusicVolume);
         CreateVoicePlayer();
         CreateGameSounds();
         ApplyVisibility(presentation);
+
+        ExitPortal portal = Object.FindFirstObjectByType<ExitPortal>();
+        if (portal != null)
+        {
+            portal.SetClosingMessage(presentation.PortalLine);
+            EditorUtility.SetDirty(portal);
+        }
     }
 
     // El juego se presenta en una sala iluminada: en los niveles de noche o en penumbra la pantalla casi no se veía.
@@ -246,7 +268,7 @@ public static partial class FragmentoSceneBuilder
         SetRect(hintObject.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 110f), new Vector2(1200f, 60f));
         TextMeshProUGUI hint = CreateText("Texto", hintObject.transform, font, 32f, TextAlignmentOptions.Center);
         SetRect(hint.rectTransform, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
-        hint.text = "Pulsa Espacio para continuar";
+        SetPrompt(hint, "Pulsa {continuar} para continuar");
         hint.color = theme.Accent;
 
         GameObject whiteObject = new GameObject("Blanco de entrada", typeof(RectTransform), typeof(CanvasGroup), typeof(Image));
@@ -269,7 +291,8 @@ public static partial class FragmentoSceneBuilder
 
         GameObject eventSystem = new GameObject("EventSystem");
         eventSystem.AddComponent<EventSystem>();
-        eventSystem.AddComponent<InputSystemUIInputModule>();
+        // Un clic en el fondo no borra la selección: si no, el mando se quedaba sin botón al que navegar.
+        eventSystem.AddComponent<InputSystemUIInputModule>().deselectOnBackgroundClick = false;
     }
 
     private static MusicPlayer CreateMusicPlayer(string file, float volume)
@@ -365,11 +388,40 @@ public static partial class FragmentoSceneBuilder
 
         TextMeshProUGUI hint = CreateText("Ayuda", panel.transform, font, 22f, TextAlignmentOptions.Center);
         SetRect(hint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 22f), new Vector2(760f, 40f));
-        hint.text = "Esc para continuar";
+        SetPrompt(hint, "{pausa} para continuar");
         hint.color = moodColor;
+
+        // Aviso antes de salir: se pierde el progreso del nivel.
+        GameObject confirmObject = new GameObject("Aviso salir", typeof(RectTransform), typeof(CanvasGroup), typeof(Image), typeof(Outline));
+        confirmObject.transform.SetParent(root.transform, false);
+        SetRect(confirmObject.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(900f, 420f));
+        Color confirmColor = Color.Lerp(theme.Panel, Color.black, 0.3f);
+        confirmColor.a = 0.98f;
+        confirmObject.GetComponent<Image>().color = confirmColor;
+        confirmObject.GetComponent<Outline>().effectColor = new Color(theme.Accent.r, theme.Accent.g, theme.Accent.b, 0.9f);
+        confirmObject.GetComponent<Outline>().effectDistance = new Vector2(3f, 3f);
+        TextMeshProUGUI warning = CreateText("Aviso", confirmObject.transform, font, 36f, TextAlignmentOptions.Center);
+        SetRect(warning.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -40f), new Vector2(820f, 190f));
+        warning.text = "¿Volver al menú?\n<size=75%>Si sales, perderás el progreso que llevas en este nivel.</size>";
+        warning.color = theme.Text;
+        Button stay = CreateMenuButton(confirmObject.transform, "Boton cancelar", "Seguir jugando", font, new Vector2(-230f, -270f), theme.Accent, theme.Text, theme.Panel);
+        Button leave = CreateMenuButton(confirmObject.transform, "Boton salir", "Salir", font, new Vector2(230f, -270f), theme.Accent, theme.Text, theme.Panel);
+        ((RectTransform)stay.transform).sizeDelta = new Vector2(400f, 84f);
+        ((RectTransform)leave.transform).sizeDelta = new Vector2(400f, 84f);
+        // Navegación explícita: izquierda/derecha entre los dos botones del aviso (sin escaparse a la pausa).
+        Navigation stayNav = new Navigation { mode = Navigation.Mode.Explicit, selectOnRight = leave };
+        Navigation leaveNav = new Navigation { mode = Navigation.Mode.Explicit, selectOnLeft = stay };
+        stay.navigation = stayNav;
+        leave.navigation = leaveNav;
+        CanvasGroup confirmGroup = confirmObject.GetComponent<CanvasGroup>();
+        confirmGroup.alpha = 0f;
+        confirmGroup.interactable = false;
+        confirmGroup.blocksRaycasts = false;
 
         PauseMenu menu = canvas.AddComponent<PauseMenu>();
         menu.Setup(group, resume, toMenu, ambience, theme.ThemeName);
+        menu.SetupConfirm(confirmGroup, leave, stay);
+        canvas.AddComponent<UISelectionKeeper>().Setup(resume.gameObject);
         root.transform.SetAsLastSibling(); // por encima de todo el HUD
     }
 
@@ -686,9 +738,10 @@ public static partial class FragmentoSceneBuilder
         tagline.color = new Color(MenuText.r, MenuText.g, MenuText.b, 0.65f);
         tagline.textWrappingMode = TextWrappingModes.NoWrap;
 
-        CanvasGroup buttonsGroup = CreateMenuGroup(root, "Grupo botones", new Vector2(150f, -150f), new Vector2(560f, 240f));
-        Button play = CreateGlassButton(buttonsGroup.transform, "Boton jugar", "Jugar", font, new Vector2(0f, 60f));
-        Button quit = CreateGlassButton(buttonsGroup.transform, "Boton salir", "Salir", font, new Vector2(0f, -55f));
+        CanvasGroup buttonsGroup = CreateMenuGroup(root, "Grupo botones", new Vector2(150f, -170f), new Vector2(560f, 360f));
+        Button play = CreateGlassButton(buttonsGroup.transform, "Boton jugar", "Jugar", font, new Vector2(0f, 115f));
+        Button levels = CreateGlassButton(buttonsGroup.transform, "Boton niveles", "Niveles", font, new Vector2(0f, 0f));
+        Button quit = CreateGlassButton(buttonsGroup.transform, "Boton salir", "Salir", font, new Vector2(0f, -115f));
 
         CanvasGroup hintGroup = CreateMenuGroup(root, "Grupo ayuda", Vector2.zero, new Vector2(1400f, 40f));
         RectTransform hintRect = (RectTransform)hintGroup.transform;
@@ -696,10 +749,16 @@ public static partial class FragmentoSceneBuilder
         hintRect.anchoredPosition = new Vector2(158f, 48f);
         TextMeshProUGUI hint = CreateText("Ayuda", hintGroup.transform, font, 24f, TextAlignmentOptions.Left);
         SetRect(hint.rectTransform, Vector2.zero, Vector2.one, new Vector2(0f, 0.5f), Vector2.zero, Vector2.zero);
-        hint.text = "Ratón, flechas o mando  ·  Enter para elegir";
+        SetPrompt(hint, "{navegar} elegir   ·   {confirmar} aceptar");
         hint.color = new Color(MenuText.r, MenuText.g, MenuText.b, 0.5f);
 
-        canvasObject.AddComponent<MainMenu>().Setup(play, quit, System.IO.Path.GetFileNameWithoutExtension(IntroNivel01ScenePath));
+        // Selector de niveles (encima de todo; empieza oculto).
+        CanvasGroup levelSelect = CreateLevelSelect(root, font, out Button[] cards, out string[] cardScenes, out Button back);
+
+        MainMenu mainMenu = canvasObject.AddComponent<MainMenu>();
+        mainMenu.Setup(play, quit, System.IO.Path.GetFileNameWithoutExtension(IntroNivel01ScenePath));
+        mainMenu.SetupLevelSelect(levels, levelSelect, buttonsGroup, cards, cardScenes, back);
+        canvasObject.AddComponent<UISelectionKeeper>().Setup(play.gameObject);
         canvasObject.AddComponent<MenuIntro>().Setup(
             new[] { titleGroup, lineGroup, subtitleGroup, buttonsGroup, hintGroup },
             new[] { 0.4f, 1.1f, 1.4f, 1.9f, 2.6f },

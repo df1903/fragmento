@@ -5,9 +5,10 @@ using UnityEngine;
 /// QUÉ HACE
 ///   El Portal de Salida: está sellado (disco apagado, sin trigger) hasta que el Núcleo se restaura.
 ///   Entonces el disco de luz crece y, si Kael lo cruza, avisa con GameEvents.LevelCompleted.
-///   El paso se acepta desde el instante en que el portal empieza a abrirse (no al terminar la animación) y
-///   también si Kael ya estaba dentro: antes, quien corría hacia él justo tras la cinemática lo atravesaba
-///   mientras el disco aún crecía y tenía que volver a cruzarlo.
+///   Mientras se abre, Kael se queda quieto (una cinemática) hasta que acaben LAS DOS cosas: la animación (núcleo,
+///   onda de luz y disco) y la narración del último fragmento. Solo entonces se puede cruzar y suena la frase de
+///   cierre propia del nivel ("Closing Message"). Antes el portal se podía cruzar en cuanto empezaba a abrirse y
+///   quien corría se saltaba la historia (o caía por detrás del arco).
 ///
 /// POR QUÉ EXISTE
 ///   Regla del juego: "el Portal está sellado hasta restaurar el Núcleo". Solo escucha CoreRestored; no conoce
@@ -32,12 +33,30 @@ public class ExitPortal : MonoBehaviour
     [Tooltip("Segundos que tarda el disco en abrirse.")]
     [SerializeField] private float openSeconds = 1.5f;
 
+    [Tooltip("Frase de la narradora cuando ya se puede cruzar (distinta en cada nivel). Vacía = no dice nada.")]
+    [TextArea] [SerializeField] private string closingMessage = "";
+
     private Collider trigger;
     private bool isOpen;
+    private bool passable;
     private bool completed;
+    private bool narrating;
+    private bool coreEventFinished;
     private Vector3 openScale;
 
+    /// <summary>True desde que el núcleo se restaura (el portal empieza a abrirse).</summary>
     public bool IsOpen => isOpen;
+
+    /// <summary>True cuando ya terminó de abrirse y de narrarse el final: se puede cruzar.</summary>
+    public bool IsPassable => passable;
+
+    public string ClosingMessage => closingMessage;
+
+    /// <summary>Configura la frase de cierre desde código (lo usa el constructor de escena).</summary>
+    public void SetClosingMessage(string message)
+    {
+        closingMessage = message;
+    }
 
     private void Awake()
     {
@@ -60,11 +79,29 @@ public class ExitPortal : MonoBehaviour
     private void OnEnable()
     {
         GameEvents.CoreRestored += Open;
+        GameEvents.DialogueSequenceChanged += OnNarrationChanged;
+        GameEvents.WorldEventFinished += OnWorldEventFinished;
     }
 
     private void OnDisable()
     {
         GameEvents.CoreRestored -= Open;
+        GameEvents.DialogueSequenceChanged -= OnNarrationChanged;
+        GameEvents.WorldEventFinished -= OnWorldEventFinished;
+    }
+
+    private void OnNarrationChanged(bool playing)
+    {
+        narrating = playing;
+    }
+
+    // El evento del núcleo (su onda de luz) termina después de CoreRestored.
+    private void OnWorldEventFinished(string eventId)
+    {
+        if (isOpen)
+        {
+            coreEventFinished = true;
+        }
     }
 
     private void Open()
@@ -75,12 +112,12 @@ public class ExitPortal : MonoBehaviour
         }
 
         isOpen = true;
-        trigger.enabled = true; // ya se puede cruzar mientras el disco crece
         StartCoroutine(OpenAnimation());
     }
 
     private IEnumerator OpenAnimation()
     {
+        GameEvents.RaiseCinematicStarted(); // Kael quieto hasta que acabe todo el cierre
         if (sealedVisual != null)
         {
             sealedVisual.SetActive(false);
@@ -106,22 +143,34 @@ public class ExitPortal : MonoBehaviour
             openVisual.localScale = openScale;
         }
 
-        // Si F7 tiene una secuencia multi-línea en curso, espera a que termine antes de anunciar el portal
-        // para no pisar ni el HUD ni el audio de los diálogos finales. El portal ya está abierto y usable.
-        FragmentManager fragmentManager = FindFirstObjectByType<FragmentManager>();
-        float waitElapsed = 0f;
-        while (fragmentManager != null && fragmentManager.IsPlayingDialogueSequence && waitElapsed < 20f)
+        // Espera a que termine la onda de luz del núcleo...
+        for (float waited = 0f; !coreEventFinished && waited < 8f; waited += Time.deltaTime)
         {
-            waitElapsed += Time.deltaTime;
             yield return null;
         }
 
-        if (waitElapsed > 0f)
+        // ...y a que la narradora acabe la historia del último fragmento (lo que dure más de las dos cosas).
+        float narrationWait = 0f;
+        while (narrating && narrationWait < 45f)
         {
-            yield return new WaitForSeconds(0.45f);
+            narrationWait += Time.deltaTime;
+            yield return null;
         }
 
-        GameEvents.RaiseMessageRequested("El portal está abierto.");
+        if (narrationWait > 0f)
+        {
+            yield return new WaitForSeconds(0.4f);
+        }
+
+        passable = true;
+        trigger.enabled = true;
+        if (!string.IsNullOrEmpty(closingMessage))
+        {
+            GameEvents.RaiseSpeakerChanged(DialogueSpeaker.Default);
+            GameEvents.RaiseMessageRequested(closingMessage);
+        }
+
+        GameEvents.RaiseCinematicEnded();
     }
 
     private void OnTriggerEnter(Collider other)
@@ -137,7 +186,7 @@ public class ExitPortal : MonoBehaviour
 
     private void TryComplete(Collider other)
     {
-        if (!isOpen || completed || other.GetComponentInParent<PlayerController>() == null)
+        if (!passable || completed || other.GetComponentInParent<PlayerController>() == null)
         {
             return;
         }

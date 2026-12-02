@@ -119,7 +119,7 @@ public static partial class FragmentoSceneBuilder
         TextMeshProUGUI hintText = CreateText("Texto ayuda", hintHolder.transform, font, 24f, TextAlignmentOptions.Center);
         SetRect(hintText.rectTransform, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
         hintText.color = new Color(0.75f, 0.85f, 0.95f, 0.85f);
-        hintText.text = "Clic  ·  Espacio  ·  Enter";
+        SetPrompt(hintText, "Clic  ·  {continuar}  ·  {confirmar}");
 
         GameObject fadeObject = new GameObject("Fundido", typeof(RectTransform), typeof(CanvasGroup), typeof(Image));
         fadeObject.transform.SetParent(canvasObject.transform, false);

@@ -148,8 +148,9 @@ public static partial class FragmentoSceneBuilder
             KillY = -40f,
             Spawn = VillagePoint(0f, -20f, 0.05f),
             Zones = new ZoneInfo[0],
+            BakeNavMesh = true,
             RespawnAtCheckpoint = true,
-            CreateKael = m => CreateHumanKaelPrefab(m, villageReal, "Kael_Nivel7", PlayerAppearance.Pueblo),
+            CreateKael = m => CreateHumanKaelPrefab(m, villageReal, "Kael_Nivel7", PlayerAppearance.Pueblo, false, 0.6f), // cansado: sin correr y al 60 %
             TuneVolume = profile => TuneRealVolume(profile, -14f, -20f, 0.4f, 45f),
             OnKaelPlaced = (context, kael) => CreateRain(kael, context.Materials.Star, ChurchInteriorBounds, ChurchTowerBounds),
             BuildLayout = BuildAldeaLayout,
@@ -180,8 +181,8 @@ public static partial class FragmentoSceneBuilder
         villageHints.Setup(
             "Hace mucho que no volvía al pueblo... No ha cambiado nada. Sigue siendo el mismo de toda la vida, como si se hubiera detenido en el tiempo.",
             "El mismo ambiente lúgubre de siempre. Todo es igual... y aun así, todo se siente extraño.",
-            "Los Ecos solo se mueven cuando no los miras. Gira la cámara con Q y E.",
-            "Pulsa F: el Pulso de luz los detiene y enciende los faroles. Shift para correr.");
+            "Los Ecos solo se mueven cuando no los miras.",
+            "Pulsa {luz}: el Pulso de luz los detiene y enciende los faroles.||El Pulso de luz los detiene y enciende los faroles.");
         villageHints.SetupSpeakers(DialogueSpeaker.Adan, DialogueSpeaker.Adan, DialogueSpeaker.Default, DialogueSpeaker.Default);
 
         // ================= TERRENO, CALLE Y AGUA =================

@@ -110,7 +110,7 @@ public static partial class FragmentoSceneBuilder
             CreateFragmentData(6, fragmentNames[5], "Fragmento de la Cima",
                 "Ya casi llegas.", "cristal_6", new Color(1f, 0.75f, 0.25f)),
             CreateFragmentData(7, fragmentNames[6], "Fragmento del Núcleo",
-                "¿Ya empiezas a recordar? Aunque creo que todavía es muy pronto para eso.", "nucleo_7", new Color(1f, 0.75f, 0.25f)),
+                "¿Empiezas a recordar…? Creo que todavía es muy pronto para eso.", "nucleo_7", new Color(1f, 0.75f, 0.25f)),
         };
         AssetDatabase.SaveAssets();
 

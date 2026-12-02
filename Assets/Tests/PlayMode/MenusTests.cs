@@ -157,7 +157,12 @@ public class MenuPausaTests : LevelTestBase
 
         yield return ClickAt(mouse, pause.ButtonScreenPoint(false));
         yield return null;
-        Assert.AreEqual("MenuInicio", SceneManager.GetActiveScene().name, "Clic en Volver al menú: carga el menú de inicio.");
+        Assert.IsTrue(pause.IsConfirming, "Clic en Volver al menú: primero avisa de que se pierde el progreso.");
+        Assert.AreEqual("Nivel01_Santuario", SceneManager.GetActiveScene().name, "Sin confirmar no sale del nivel.");
+
+        yield return ClickAt(mouse, pause.ConfirmScreenPoint());
+        yield return null;
+        Assert.AreEqual("MenuInicio", SceneManager.GetActiveScene().name, "Clic en Salir: carga el menú de inicio.");
         Assert.AreEqual(1f, Time.timeScale);
     }
 
@@ -192,6 +197,14 @@ public class MenuPausaTests : LevelTestBase
         Assert.IsTrue(PauseMenu.IsPaused);
 
         pause.GoToMenu();
+        yield return null;
+        Assert.IsTrue(pause.IsConfirming, "Antes de salir pregunta (se pierde el progreso del nivel).");
+        pause.CancelGoToMenu();
+        Assert.IsFalse(pause.IsConfirming, "Cancelar vuelve a la pausa.");
+        Assert.IsTrue(PauseMenu.IsPaused, "Cancelar no reanuda el juego: sigue en pausa.");
+
+        pause.GoToMenu();
+        pause.ConfirmGoToMenu();
         yield return null;
         yield return null;
         Assert.AreEqual("MenuInicio", SceneManager.GetActiveScene().name);

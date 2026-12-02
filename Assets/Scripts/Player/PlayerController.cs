@@ -36,6 +36,9 @@ public class PlayerController : MonoBehaviour
     [Tooltip("Cuánto más rápido va al correr (1.5 = un 50 % más).")]
     [SerializeField] private float sprintMultiplier = 1.5f;
 
+    [Tooltip("Multiplicador fijo del nivel (0.6 en el pueblo: Adán camina cansado). Se combina con SpeedMultiplier.")]
+    [SerializeField] private float levelSpeedMultiplier = 1f;
+
     [Tooltip("Objeto visual de Kael. Gira hacia donde camina (la raíz no gira, para no mover la cámara).")]
     [SerializeField] private Transform visual;
 
@@ -89,6 +92,12 @@ public class PlayerController : MonoBehaviour
 
     /// <summary>Input de movimiento del último Update (x = derecha, y = adelante). Lo usa la cámara para alinearse.</summary>
     public Vector2 MoveInput { get; private set; }
+
+    /// <summary>True si en este nivel se puede correr.</summary>
+    public bool CanSprint => canSprint;
+
+    /// <summary>Multiplicador de velocidad propio del nivel (ver levelSpeedMultiplier).</summary>
+    public float LevelSpeedMultiplier => levelSpeedMultiplier;
 
     /// <summary>Multiplicador de velocidad al caminar (lo sube <see cref="PlayerPowerUp"/> con cada muerte).</summary>
     public float SpeedMultiplier { get; set; } = 1f;
@@ -263,7 +272,7 @@ public class PlayerController : MonoBehaviour
         MoveDirection = moveDirection;
         float acceleration = isGrounded ? groundAcceleration : airAcceleration;
         float sprint = IsSprinting ? sprintMultiplier : 1f;
-        Vector3 targetVelocity = moveDirection * moveSpeed * SpeedMultiplier * sprint;
+        Vector3 targetVelocity = moveDirection * moveSpeed * levelSpeedMultiplier * SpeedMultiplier * sprint;
         if (IsClimbing)
         {
             // En la escalera: solo cuenta empujar hacia la pared (para pasar arriba al llegar al borde); nada de

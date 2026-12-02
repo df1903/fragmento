@@ -1,4 +1,5 @@
 using System.IO;
+using Unity.AI.Navigation;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -88,6 +89,7 @@ public static partial class FragmentoSceneBuilder
         public System.Action<LevelContext, Transform> OnKaelPlaced; // algo que debe seguir a Kael (la lluvia)
         public bool RespawnAtCheckpoint;                            // reaparecer en el último faro encendido
         public System.Action<GameObject> AfterHud;                  // cambios en el HUD (los créditos del final)
+        public bool BakeNavMesh;                                    // hornea la NavMesh de los enemigos de suelo (lobos, Ecos)
     }
 
     // Lo que necesita un nivel para armar su recorrido.
@@ -352,6 +354,10 @@ public static partial class FragmentoSceneBuilder
         }
 
         AddLevelPresentation(theme.ScenePath); // pausa con su tema y música, por encima de todo el HUD
+        if (theme.BakeNavMesh)
+        {
+            BakeEnemyNavMesh(theme.ScenePath, kael);
+        }
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene, theme.ScenePath);
@@ -449,6 +455,29 @@ public static partial class FragmentoSceneBuilder
         light.shadows = LightShadows.None;
     }
 
+    // ------------------------------------------------------------------ NavMesh de los enemigos
+
+    // Hornea la malla por la que caminan lobos y Ecos (NavPathFollower) a partir de los colliders sólidos del
+    // nivel: casas, rocas, troncos y cubos quedan como huecos que rodear, y las puertas como pasos. Kael no cuenta
+    // (es móvil). El agente "Humanoid" está ajustado en ProjectSettings/NavMeshAreas (radio 0.4, sube 0.4 m):
+    // no trepa escalones de bloques ni escaleras, como antes. La malla se guarda junto a la escena.
+    private static void BakeEnemyNavMesh(string scenePath, GameObject kael)
+    {
+        kael.AddComponent<NavMeshModifier>().ignoreFromBuild = true;
+
+        NavMeshSurface surface = new GameObject("NavMesh de enemigos").AddComponent<NavMeshSurface>();
+        surface.collectObjects = CollectObjects.All;
+        surface.useGeometry = UnityEngine.AI.NavMeshCollectGeometry.PhysicsColliders;
+        surface.layerMask = ~0;
+        surface.agentTypeID = 0;
+        surface.BuildNavMesh();
+
+        string assetPath = Path.ChangeExtension(scenePath, null) + "_NavMesh.asset";
+        AssetDatabase.DeleteAsset(assetPath);
+        AssetDatabase.CreateAsset(surface.navMeshData, assetPath);
+        Debug.Log("NavMesh horneada: " + assetPath);
+    }
+
     // ------------------------------------------------------------------ Kael por etapas
 
     // Altura del cuerpo según la apariencia: la esfera mide 1 m y la silueta completa 1.7 m.
@@ -462,9 +491,23 @@ public static partial class FragmentoSceneBuilder
 
     // Torso: torso y cabeza sobre una cola de luz. HumanoideJardin: + brazos y piernas. HumanoideTunica: + túnica, cinturón, bufanda y capa.
     // Todo son primitivas sin collider (el CharacterController es el collider).
+    // Material del cuerpo de Kael en los niveles 1-4. "LuzKael" (emisión x5) se queda para el orbe de las
+    // intros y el menú; aquí la emisión es baja para que el Bloom no queme la silueta y se lea la forma
+    // (esfera, torso, humanoide) que Kael va ganando nivel a nivel.
+    private static Material KaelBodyMaterial()
+    {
+        return GetOrCreateMaterial("CuerpoKael", new Color(0.5f, 0.88f, 1f), new Color(0.3f, 0.85f, 1f), 1.3f, 0.75f);
+    }
+
+    // Halo más tenue que "HaloKael" (el del menú): envuelve sin tapar lo que hay dentro.
+    private static Material KaelHaloMaterial()
+    {
+        return GetOrCreateTransparentMaterial("HaloKaelSuave", "Universal Render Pipeline/Lit", new Color(0.4f, 0.95f, 1f, 0.05f), new Color(0.3f, 0.9f, 1f), 0.5f, false);
+    }
+
     private static void CreateKaelHumanoid(Transform visual, Materials materials, PlayerAppearance appearance)
     {
-        Material light = materials.Kael;
+        Material light = KaelBodyMaterial();
         Material cloth = materials.Cloth;
 
         if (appearance == PlayerAppearance.Torso)

@@ -31,7 +31,8 @@ public static partial class FragmentoSceneBuilder
 
     // Apariencia semántica por entorno: Bosque (piel con brillo), Pueblo (capucha y zurrón),
     // Ciudad (chaqueta y halo tenue), Hogar (jersey, sin capa ni luz), Patio (pijama, sin capa ni luz).
-    private static GameObject CreateHumanKaelPrefab(Materials materials, RealMaterials real, string prefabName, PlayerAppearance appearance)
+    // canSprint/speedMultiplier: el pueblo (nivel 7) no deja correr y camina al 60 % para simular el cansancio.
+    private static GameObject CreateHumanKaelPrefab(Materials materials, RealMaterials real, string prefabName, PlayerAppearance appearance, bool canSprint = true, float speedMultiplier = 1f)
     {
         bool human = appearance != PlayerAppearance.Bosque;
         bool isCity = appearance == PlayerAppearance.Ciudad;
@@ -253,7 +254,8 @@ public static partial class FragmentoSceneBuilder
         PlayerController player = root.AddComponent<PlayerController>();
         SerializedObject serialized = new SerializedObject(player);
         Property(serialized, "visual").objectReferenceValue = visual;
-        Property(serialized, "canSprint").boolValue = true;
+        Property(serialized, "canSprint").boolValue = canSprint;
+        Property(serialized, "levelSpeedMultiplier").floatValue = speedMultiplier;
         serialized.ApplyModifiedPropertiesWithoutUndo();
 
         root.AddComponent<MovingPlatformCarrier>();

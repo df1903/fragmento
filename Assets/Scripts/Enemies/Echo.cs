@@ -5,6 +5,8 @@ using UnityEngine;
 ///   Eco (nivel 7): la silueta de un aldeano que ya no está. SOLO se mueve cuando la cámara no lo mira. Si llega
 ///   hasta Kael, lo mata. El Pulso de luz lo deja inmóvil unos segundos y no cruza la luz de un farol encendido.
 ///
+///   Camina por la NavMesh del nivel (NavPathFollower): rodea las casas y entra por las puertas.
+///
 /// POR QUÉ EXISTE
 ///   Es un enemigo de tensión: no se le gana corriendo, sino vigilándolo. Obliga a girar la cámara (Q/E o clic
 ///   derecho) y a decidir a cuál mirar cuando hay varios. La regla es una sola comparación: ¿está en pantalla?
@@ -30,6 +32,12 @@ public class Echo : Hazard
 
     private Camera view;
     private float frozenUntil;
+    private NavPathFollower navigator;
+
+    private void Awake()
+    {
+        navigator = new NavPathFollower(transform);
+    }
 
     /// <summary>Solo para pruebas: fuerza si se le ve (true), no se le ve (false) o se calcula con la cámara (null).</summary>
     public bool? SeenOverride { get; set; }
@@ -82,6 +90,31 @@ public class Echo : Hazard
         }
 
         Vector3 direction = toPlayer / distance;
+
+        // Por la NavMesh: rodea casas y muros y entra por las puertas. Sin malla, en línea recta como antes.
+        if (navigator != null && navigator.Step(Player.transform.position, speed, Beacon.IsInSafeLight, out bool moved))
+        {
+            if (moved)
+            {
+                direction = navigator.LastDirection;
+            }
+        }
+        else
+        {
+            StepStraight(direction);
+        }
+
+        if (body != null)
+        {
+            body.rotation = Quaternion.LookRotation(direction, Vector3.up);
+        }
+
+        TryKill(transform.position + Vector3.up * 0.9f, killRadius);
+    }
+
+    // Movimiento antiguo (sin NavMesh): recto hacia Kael, pegado al suelo con un rayo.
+    private void StepStraight(Vector3 direction)
+    {
         Vector3 next = transform.position + direction * speed * Time.deltaTime;
         if (!Beacon.IsInSafeLight(next))
         {
@@ -92,13 +125,6 @@ public class Echo : Hazard
 
             transform.position = next;
         }
-
-        if (body != null)
-        {
-            body.rotation = Quaternion.LookRotation(direction, Vector3.up);
-        }
-
-        TryKill(transform.position + Vector3.up * 0.9f, killRadius);
     }
 
     // ¿El pecho del Eco cae dentro de la imagen de la cámara? (delante de ella y dentro de los bordes de la pantalla)

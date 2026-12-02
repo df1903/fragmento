@@ -9,7 +9,7 @@ using UnityEngine;
 /// POR QUÉ EXISTE
 ///   Da dureza al inicio del nivel. Es una "máquina de estados" mínima (Patrulla, Persecución, Aviso,
 ///   Embestida, Descanso) sin NavMesh ni paquetes extra. El aviso y el descanso hacen que sea justo:
-///   siempre se puede esquivar si se reacciona.
+///   siempre se puede esquivar si se reacciona. No atraviesa columnas ni cubos: se desliza por ellos.
 ///
 /// CÓMO SE USA
 ///   Lo coloca el constructor de escenas. Ajustes en el Inspector: radios, velocidades y tiempos.
@@ -182,11 +182,61 @@ public class RedSentinel : Hazard
 
     private void Move(Vector3 delta)
     {
+        delta = AvoidSolids(delta);
         Vector3 next = transform.position + delta;
         next.x = Mathf.Clamp(next.x, allowedArea.min.x, allowedArea.max.x);
         next.z = Mathf.Clamp(next.z, allowedArea.min.z, allowedArea.max.z);
         transform.position = next;
     }
+
+    // No atraviesa lo sólido (columnas, cubos, muros): si el paso choca, se desliza a lo largo de la superficie
+    // en vez de cruzarla. Kael, los triggers y su propio cuerpo no cuentan.
+    private Vector3 AvoidSolids(Vector3 delta)
+    {
+        delta.y = 0f;
+        for (int attempt = 0; attempt < 2; attempt++)
+        {
+            float length = delta.magnitude;
+            if (length < 0.0001f)
+            {
+                return Vector3.zero;
+            }
+
+            RaycastHit[] hits = Physics.SphereCastAll(transform.position, BodyRadius, delta / length, length + 0.05f, ~0, QueryTriggerInteraction.Ignore);
+            bool blocked = false;
+            Vector3 normal = Vector3.zero;
+            float nearest = float.MaxValue;
+            foreach (RaycastHit hit in hits)
+            {
+                Collider col = hit.collider;
+                if (col == null || col.transform.IsChildOf(transform) || col.GetComponentInParent<PlayerController>() != null || hit.distance <= 0f)
+                {
+                    continue; // distance 0: ya lo tocaba al empezar (el suelo bajo sus pies)
+                }
+
+                Vector3 flatNormal = new Vector3(hit.normal.x, 0f, hit.normal.z);
+                if (flatNormal.sqrMagnitude < 0.25f || hit.distance >= nearest)
+                {
+                    continue; // casi horizontal: es suelo o rampa, no un muro
+                }
+
+                nearest = hit.distance;
+                normal = flatNormal.normalized;
+                blocked = true;
+            }
+
+            if (!blocked)
+            {
+                return delta;
+            }
+
+            delta = Vector3.ProjectOnPlane(delta, normal); // resbala por el muro
+        }
+
+        return Vector3.zero;
+    }
+
+    private const float BodyRadius = 0.45f;
 
     protected override void OnDisable()
     {

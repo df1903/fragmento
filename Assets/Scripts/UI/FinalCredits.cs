@@ -29,13 +29,14 @@ public class FinalCredits : MonoBehaviour
     [SerializeField] private string[] lines = new string[0];
 
     [SerializeField] private float fadeSeconds = 2.5f;
-    [SerializeField] private float lineSeconds = 3.2f;
+    [Tooltip("Segundos mínimos que se queda cada frase. Las largas se quedan más (ver SecondsFor): con 3.2 s no se alcanzaban a leer.")]
+    [SerializeField] private float lineSeconds = 5.5f;
     [Tooltip("Escena a la que vuelve al terminar: el menú de inicio.")]
     [SerializeField] private string firstSceneName = "MenuInicio";
     [SerializeField] private string closingTitle = "Fragmento";
     [Tooltip("Si está marcado, la última frase antes del título es \"Lo intentaste N veces. Y sigues aquí.\" con los intentos de la partida.")]
     [SerializeField] private bool appendAttemptsLine;
-    [SerializeField] private float attemptsLineSeconds = 5f;
+    [SerializeField] private float attemptsLineSeconds = 7f;
 
     private bool canRestart;
 
@@ -126,9 +127,9 @@ public class FinalCredits : MonoBehaviour
         foreach (string text in lines)
         {
             line.text = text;
-            yield return FadeLine(0f, 1f, 0.6f);
-            yield return new WaitForSeconds(lineSeconds);
-            yield return FadeLine(1f, 0f, 0.6f);
+            yield return FadeLine(0f, 1f, 1f);
+            yield return new WaitForSeconds(SecondsFor(text));
+            yield return FadeLine(1f, 0f, 0.9f);
         }
 
         if (appendAttemptsLine)
@@ -143,6 +144,12 @@ public class FinalCredits : MonoBehaviour
         yield return FadeLine(0f, 1f, 1f);
         hint.gameObject.SetActive(true);
         canRestart = true;
+    }
+
+    // Tiempo de lectura: el mínimo de lineSeconds y unos 14 caracteres por segundo para las frases largas.
+    private float SecondsFor(string text)
+    {
+        return Mathf.Max(lineSeconds, 1.5f + (text != null ? text.Length : 0) / 14f);
     }
 
     private IEnumerator FadeLine(float from, float to, float seconds)

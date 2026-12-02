@@ -8,9 +8,9 @@ using UnityEngine;
 ///
 /// POR QUÉ EXISTE
 ///   Es un enemigo de sigilo, distinto a las sombras que embisten: se evita escondiéndose en la hierba alta,
-///   se deja atrás corriendo y se frena con la luz. Sigue el terreno con un rayo hacia abajo (sin NavMesh).
-///   Es un animal de suelo: no sube escaleras, escalones ni lianas (no trepa más de un paso pequeño) y no
-///   se apoya sobre Kael; si algo le corta el paso, intenta rodearlo.
+///   se deja atrás corriendo y se frena con la luz. Camina por la NavMesh del nivel (NavPathFollower): rodea
+///   casas, rocas y troncos en vez de atravesarlos. Es un animal de suelo: la malla no sube escalones altos,
+///   escaleras ni lianas. Sin NavMesh (pruebas) vuelve a su movimiento antiguo: rayo hacia abajo y rodeos.
 ///
 /// CÓMO SE USA
 ///   Se coloca en su guarida (posición inicial). "Body" es el hijo visual que gira hacia donde va.
@@ -88,8 +88,11 @@ public class ShadowWolf : Hazard
         prowlRadius = radius;
     }
 
+    private NavPathFollower navigator;
+
     private void Awake()
     {
+        navigator = new NavPathFollower(transform);
         den = transform.position;
         prowlTarget = den;
     }
@@ -208,6 +211,16 @@ public class ShadowWolf : Hazard
         }
 
         direction.Normalize();
+        if (navigator != null && navigator.Step(destination, speed, Beacon.IsInSafeLight, out bool moved))
+        {
+            if (moved && body != null)
+            {
+                Quaternion look = Quaternion.LookRotation(navigator.LastDirection, Vector3.up);
+                body.rotation = Quaternion.RotateTowards(body.rotation, look, 540f * Time.deltaTime);
+            }
+            return;
+        }
+
         foreach (float detour in DetourAngles)
         {
             Vector3 tryDirection = Quaternion.Euler(0f, detour, 0f) * direction;

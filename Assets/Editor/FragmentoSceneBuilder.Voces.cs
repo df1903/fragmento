@@ -40,10 +40,9 @@ public static partial class FragmentoSceneBuilder
     // Frases que dicen los scripts del juego (no el constructor). Si se cambia el texto allí, cambiarlo aquí.
     private static readonly string[,] FixedVoiceLines =
     {
-        { "El portal está abierto.", SpeakerNarrador },                                          // ExitPortal
         { "Faro encendido. Aquí reaparecerás.", SpeakerNarrador },                               // Beacon
         { "¡La Sombra del Olvido sube! Corre escaleras arriba, hacia la luz.", SpeakerNarrador }, // RisingShadow
-        { "Aún no quieres irte", SpeakerNarrador },                                              // PlayerPowerUp
+        { "Aún no quieres irte.", SpeakerNarrador },                                             // PlayerPowerUp
         { "Aún no quieres irte… vuelve a intentarlo", SpeakerNarrador },                         // LivesManager
     };
 
@@ -53,7 +52,7 @@ public static partial class FragmentoSceneBuilder
         { "La madre", SpeakerMadre },
         { "Los hermanos", SpeakerHermanos },
         { "El padre se va", SpeakerPadre },
-        { "La voz", SpeakerNarrador }, // "Aún no quieres irte…" es la conciencia
+        { "La voz", SpeakerMadre }, // "Sabemos que aún no quieres irte.": la familia entera, con la voz de la madre
     };
 
     [System.Serializable]
@@ -155,6 +154,12 @@ public static partial class FragmentoSceneBuilder
                         AddVoiceLine(script, seen, line.text, speaker, level + " / recuerdo " + beat.name);
                     }
                 }
+            }
+
+            // La frase de cierre de cada portal ("ya puedes continuar"), distinta en cada nivel.
+            foreach (ExitPortal portal in Object.FindObjectsByType<ExitPortal>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                AddVoiceLine(script, seen, portal.ClosingMessage, SpeakerNarrador, level + " / portal");
             }
 
             foreach (FallFinaleSequence finale in Object.FindObjectsByType<FallFinaleSequence>(FindObjectsInactive.Include, FindObjectsSortMode.None))

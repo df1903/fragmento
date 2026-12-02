@@ -72,11 +72,22 @@ public class CameraEventShot : MonoBehaviour
     private void OnEnable()
     {
         GameEvents.EventShotRequested += OnShotRequested;
+        GameEvents.DialogueSequenceChanged += OnNarrationChanged;
     }
 
     private void OnDisable()
     {
         GameEvents.EventShotRequested -= OnShotRequested;
+        GameEvents.DialogueSequenceChanged -= OnNarrationChanged;
+    }
+
+    // True mientras se narra un fragmento: la toma se mantiene hasta que acaba la voz (frases largas como la del
+    // último fragmento del nivel 9 dejan ver la panorámica entera en vez de volver a Kael a mitad del audio).
+    private bool narrating;
+
+    private void OnNarrationChanged(bool playing)
+    {
+        narrating = playing;
     }
 
     private void OnShotRequested(Transform focus, float seconds)
@@ -107,6 +118,10 @@ public class CameraEventShot : MonoBehaviour
 
         shotCamera.Priority = activePriority;
         yield return new WaitForSeconds(seconds);
+        for (float waited = 0f; narrating && waited < 40f; waited += Time.deltaTime)
+        {
+            yield return null;
+        }
 
         shotCamera.Priority = 0;
         yield return new WaitForSeconds(returnSeconds);

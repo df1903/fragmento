@@ -108,6 +108,8 @@ public class HUDController : MonoBehaviour
         GameEvents.MessageRequested += OnMessageRequested;
         GameEvents.SpeakerChanged += OnSpeakerChanged;
         GameEvents.LevelRestarting += OnLevelRestarting;
+        GameEvents.VoiceStarted += OnVoiceStarted;
+        GameEvents.InputDeviceChanged += OnInputDeviceChanged;
     }
 
     private void OnDisable()
@@ -117,6 +119,26 @@ public class HUDController : MonoBehaviour
         GameEvents.MessageRequested -= OnMessageRequested;
         GameEvents.SpeakerChanged -= OnSpeakerChanged;
         GameEvents.LevelRestarting -= OnLevelRestarting;
+        GameEvents.VoiceStarted -= OnVoiceStarted;
+        GameEvents.InputDeviceChanged -= OnInputDeviceChanged;
+    }
+
+    // Hasta cuándo suena la voz de la frase actual: el texto no se va antes de que termine de decirse
+    // (antes duraba 4 s fijos y las frases largas seguían sonando sin subtítulo).
+    private float voiceEndsAt;
+
+    private void OnVoiceStarted(float seconds)
+    {
+        voiceEndsAt = Time.time + seconds;
+    }
+
+    private IEnumerator HoldMessage()
+    {
+        float until = Time.time + messageDuration;
+        while (Time.time < until || Time.time < voiceEndsAt + 0.3f)
+        {
+            yield return null;
+        }
     }
 
     private void Start()
@@ -160,7 +182,22 @@ public class HUDController : MonoBehaviour
         {
             StopCoroutine(messageRoutine);
         }
-        messageRoutine = StartCoroutine(ShowMessage(FormatMessageWithSpeaker(speaker, message)));
+        rawMessage = message;
+        rawSpeaker = speaker;
+        messageRoutine = StartCoroutine(ShowMessage(FormatMessageWithSpeaker(speaker, InputPrompts.Display(message))));
+    }
+
+    // Último mensaje tal cual llegó (con sus fichas de botón): si el jugador cambia de mando a teclado mientras
+    // está en pantalla, se vuelve a escribir con los iconos nuevos.
+    private string rawMessage;
+    private DialogueSpeaker rawSpeaker;
+
+    private void OnInputDeviceChanged(bool gamepad)
+    {
+        if (messageText != null && InputPrompts.HasTokens(rawMessage) && messageGroup != null && messageGroup.alpha > 0f)
+        {
+            messageText.text = FormatMessageWithSpeaker(rawSpeaker, InputPrompts.Display(rawMessage));
+        }
     }
 
     private static string FormatMessageWithSpeaker(DialogueSpeaker speaker, string message)
@@ -189,7 +226,7 @@ public class HUDController : MonoBehaviour
         {
             messageText.maxVisibleCharacters = int.MaxValue;
             yield return Fade(messageGroup.alpha, 1f);
-            yield return new WaitForSeconds(messageDuration);
+            yield return HoldMessage();
             yield return Fade(1f, 0f);
 
             messageRoutine = null;
@@ -261,7 +298,7 @@ public class HUDController : MonoBehaviour
         messageGroup.alpha = 1f;
         messageText.maxVisibleCharacters = int.MaxValue;
 
-        yield return new WaitForSeconds(messageDuration);
+        yield return HoldMessage();
         yield return Fade(1f, 0f);
 
         messageRoutine = null;

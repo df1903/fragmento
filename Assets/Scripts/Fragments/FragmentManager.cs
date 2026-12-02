@@ -23,11 +23,18 @@ public class FragmentManager : MonoBehaviour
 
     // Un HashSet no admite repetidos: Add() devuelve false si el id ya estaba.
     private readonly HashSet<int> collectedIds = new HashSet<int>();
-    private Coroutine dialogueSequenceRoutine;
+    private Coroutine narrationRoutine;
+    private bool holdingCinematic;
+    private bool isSequence;
 
     public int CollectedCount => collectedIds.Count;
     public int TotalFragments => totalFragments;
-    public bool IsPlayingDialogueSequence => dialogueSequenceRoutine != null;
+
+    /// <summary>True mientras suena una secuencia de varias líneas de un fragmento.</summary>
+    public bool IsPlayingDialogueSequence => narrationRoutine != null && isSequence;
+
+    /// <summary>True mientras se narra un fragmento (una frase o una secuencia): el jugador está quieto.</summary>
+    public bool IsNarrating => narrationRoutine != null;
 
     private void OnEnable()
     {
@@ -37,6 +44,12 @@ public class FragmentManager : MonoBehaviour
     private void OnDisable()
     {
         GameEvents.FragmentCollected -= OnFragmentCollected;
+        if (narrationRoutine != null)
+        {
+            StopCoroutine(narrationRoutine);
+            narrationRoutine = null;
+            EndNarration(); // no deja al jugador bloqueado si el gestor se apaga a mitad
+        }
     }
 
     // Start corre después de todos los OnEnable: el HUD ya está suscrito y puede mostrar "0 / 7".
@@ -61,27 +74,30 @@ public class FragmentManager : MonoBehaviour
 
         GameEvents.RaiseFragmentCountChanged(collectedIds.Count, totalFragments);
 
-        if (dialogueSequenceRoutine != null)
+        if (narrationRoutine != null)
         {
-            StopCoroutine(dialogueSequenceRoutine);
-            dialogueSequenceRoutine = null;
+            StopCoroutine(narrationRoutine);
+            EndNarration();
         }
 
-        if (data.HasSequence)
-        {
-            dialogueSequenceRoutine = StartCoroutine(PlayDialogueSequence(data.SequenceLines));
-        }
-        else
-        {
-            GameEvents.RaiseSpeakerChanged(data.Speaker);
-            GameEvents.RaiseMessageRequested(data.Message);
-        }
-
+        narrationRoutine = StartCoroutine(Narrate(data));
         GameEvents.RaiseWorldEventRequested(data.EventId);
     }
 
-    private IEnumerator PlayDialogueSequence(DialogueLine[] lines)
+    // Narra el fragmento (una frase o una secuencia) y mantiene al jugador quieto hasta que termina la voz:
+    // así no se recoge otro fragmento a mitad del audio (que lo cortaba o lo dejaba en cola, descuadrado), ni se
+    // cruza el portal antes de escuchar la historia. La cámara de evento también espera a esta narración.
+    private IEnumerator Narrate(FragmentData data)
     {
+        isSequence = data.HasSequence;
+        holdingCinematic = true;
+        GameEvents.RaiseCinematicStarted();
+        GameEvents.RaiseDialogueSequenceChanged(true);
+
+        DialogueLine[] lines = data.HasSequence
+            ? data.SequenceLines
+            : new[] { new DialogueLine(data.Speaker, data.Message) };
+
         VoicePlayer voices = FindFirstObjectByType<VoicePlayer>();
         for (int i = 0; i < lines.Length; i++)
         {
@@ -112,11 +128,34 @@ public class FragmentManager : MonoBehaviour
                     silenceAfterVoice += dt;
                 }
 
+                if (elapsed > 40f)
+                {
+                    break; // seguro: nunca deja al jugador bloqueado para siempre
+                }
+
                 yield return null;
             }
         }
 
-        GameEvents.RaiseSpeakerChanged(DialogueSpeaker.Default);
-        dialogueSequenceRoutine = null;
+        if (isSequence)
+        {
+            GameEvents.RaiseSpeakerChanged(DialogueSpeaker.Default);
+        }
+
+        EndNarration();
+        narrationRoutine = null;
+    }
+
+    private void EndNarration()
+    {
+        if (!holdingCinematic)
+        {
+            return;
+        }
+
+        holdingCinematic = false;
+        isSequence = false;
+        GameEvents.RaiseDialogueSequenceChanged(false);
+        GameEvents.RaiseCinematicEnded();
     }
 }

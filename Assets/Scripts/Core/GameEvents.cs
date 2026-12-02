@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 /// <summary>
 /// QUÉ HACE
@@ -36,6 +37,27 @@ public static class GameEvents
 
     /// <summary>Termina ese momento y el jugador recupera el control.</summary>
     public static event Action CinematicEnded;
+
+    /// <summary>Empezó a sonar una voz; lleva la duración del clip en segundos (lo lanza VoicePlayer).</summary>
+    public static event Action<float> VoiceStarted;
+
+    /// <summary>Empieza (true) o termina (false) una secuencia de diálogo de un fragmento (FragmentManager).</summary>
+    public static event Action<bool> DialogueSequenceChanged;
+
+    /// <summary>El Pulso de luz se usó y empieza a recargarse durante esos segundos (lo lanza LightPulse).</summary>
+    public static event Action<float> LightPulseCharging;
+
+    /// <summary>El jugador cambió de dispositivo: true = mando, false = teclado y ratón (InputDeviceTracker).</summary>
+    public static event Action<bool> InputDeviceChanged;
+
+    /// <summary>En la caída del nivel 9 se apaga la primera luz del recuerdo de la ciudad (LightsSwitchOff).</summary>
+    public static event Action MemoryLightsOff;
+
+    public static void RaiseVoiceStarted(float seconds) => VoiceStarted?.Invoke(seconds);
+    public static void RaiseDialogueSequenceChanged(bool playing) => DialogueSequenceChanged?.Invoke(playing);
+    public static void RaiseLightPulseCharging(float seconds) => LightPulseCharging?.Invoke(seconds);
+    public static void RaiseInputDeviceChanged(bool gamepad) => InputDeviceChanged?.Invoke(gamepad);
+    public static void RaiseMemoryLightsOff() => MemoryLightsOff?.Invoke();
 
     /// <summary>Hay un texto corto para mostrar al jugador en el HUD.</summary>
     public static event Action<string> MessageRequested;
@@ -91,8 +113,27 @@ public static class GameEvents
     public static void RaiseFragmentCountChanged(int collected, int total) => FragmentCountChanged?.Invoke(collected, total);
     public static void RaiseWorldEventRequested(string eventId) => WorldEventRequested?.Invoke(eventId);
     public static void RaiseWorldEventFinished(string eventId) => WorldEventFinished?.Invoke(eventId);
-    public static void RaiseCinematicStarted() => CinematicStarted?.Invoke();
-    public static void RaiseCinematicEnded() => CinematicEnded?.Invoke();
+    /// <summary>
+    /// Cuántas cinemáticas siguen abiertas (Started sin su Ended). CinematicEnded solo se lanza al cerrarse la
+    /// última: así una cámara de evento que acaba no devuelve el control mientras sigue el cierre del nivel.
+    /// Se pone a 0 al descargar una escena (el portal y el reinicio abren una cinemática que nunca cierran).
+    /// </summary>
+    public static int CinematicDepth { get; private set; }
+
+    public static void RaiseCinematicStarted()
+    {
+        CinematicDepth++;
+        CinematicStarted?.Invoke();
+    }
+
+    public static void RaiseCinematicEnded()
+    {
+        CinematicDepth = Mathf.Max(0, CinematicDepth - 1);
+        if (CinematicDepth == 0)
+        {
+            CinematicEnded?.Invoke();
+        }
+    }
     public static void RaiseMessageRequested(string message) => MessageRequested?.Invoke(message);
     public static void RaiseSpeakerChanged(DialogueSpeaker speaker) => SpeakerChanged?.Invoke(speaker);
     public static void RaiseSubtitleShown(string text) => SubtitleShown?.Invoke(text);
@@ -139,5 +180,18 @@ public static class GameEvents
         LevelCompleted = null;
         EventShotRequested = null;
         LightPulsed = null;
+        VoiceStarted = null;
+        DialogueSequenceChanged = null;
+        LightPulseCharging = null;
+        InputDeviceChanged = null;
+        MemoryLightsOff = null;
+        CinematicDepth = 0;
+        SceneManager.sceneUnloaded -= OnSceneUnloaded;
+        SceneManager.sceneUnloaded += OnSceneUnloaded;
+    }
+
+    private static void OnSceneUnloaded(Scene scene)
+    {
+        CinematicDepth = 0;
     }
 }
